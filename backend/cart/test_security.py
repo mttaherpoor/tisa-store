@@ -41,3 +41,16 @@ class CartSecurityTests(TestCase):
 
         self.assertEqual(response.status_code, 302)
         self.assertNotIn(str(self.product.id), self.client.session["cart"])
+
+    def test_iteration_does_not_store_product_objects_in_session(self):
+        session = self.client.session
+        session["cart"] = {str(self.product.id): {"quantity": 1}}
+        session.save()
+
+        response = self.client.get(reverse("cart:cart_detail"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            self.client.session["cart"],
+            {str(self.product.id): {"quantity": 1}},
+        )

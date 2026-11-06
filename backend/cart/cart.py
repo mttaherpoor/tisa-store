@@ -58,12 +58,9 @@ class Cart:
         product_ids = self.cart.keys()
         products = Product.objects.filter(id__in=product_ids)
 
-        cart = self.cart.copy()
-
         for product in products:
-            cart[str(product.id)]['product_obj'] = product
-
-        for item in cart.values():
+            item = self.cart[str(product.id)].copy()
+            item['product_obj'] = product
             item['total_price'] = item['product_obj'].price * item['quantity']
             yield item
 
@@ -75,9 +72,11 @@ class Cart:
         self.save()
 
     def get_total_price(self):
-        product_ids = self.cart.keys()
-
-        return sum(item['quantity'] * item['product_obj'].price for item in self.cart.values())
+        products = Product.objects.filter(id__in=self.cart.keys())
+        return sum(
+            self.cart[str(product.id)]['quantity'] * product.price
+            for product in products
+        )
 
     def is_empty(self):
         return not self.cart
