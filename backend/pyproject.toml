@@ -40,4 +40,6 @@ dependencies = [
     # Production server
     "gunicorn>=21",
     "setuptools>=84.2.1",
+    "djangorestframework==3.15.2",
+    "drf-spectacular==0.28.0",
 ]

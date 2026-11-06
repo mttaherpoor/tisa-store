@@ -63,6 +63,8 @@ INSTALLED_APPS = [
     "rosetta",
     "jalali_date",
     "django_ckeditor_5",
+    "rest_framework",
+    "drf_spectacular",
     # "django_cleanup.apps.CleanupConfig",
 
     # local apps
@@ -75,6 +77,7 @@ INSTALLED_APPS = [
     "payment",
     "blog",
     'learning',
+    'apis',
 ]
 
 INSTALLED_APPS += [
@@ -259,6 +262,36 @@ CKEDITOR_5_CONFIGS = ckeditor.CKEDITOR_5_CONFIGS
 CKEDITOR_5_FILE_UPLOAD_PERMISSION = ckeditor.CKEDITOR_5_FILE_UPLOAD_PERMISSION
 
 ZARINPAL_MERCHANT_ID = env("DJANGO_ZARINPAL_MERCHANT_ID")
+
+# REST API
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.SessionAuthentication",
+    ],
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.AllowAny",
+    ],
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_PAGINATION_CLASS": "apis.pagination.DefaultPageNumberPagination",
+    "PAGE_SIZE": 20,
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "60/minute",
+        "user": "120/minute",
+    },
+    "EXCEPTION_HANDLER": "apis.exceptions.api_exception_handler",
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "TisaVista API",
+    "DESCRIPTION": "Versioned REST API for the TisaVista platform.",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "SCHEMA_PATH_PREFIX": r"/api/v1",
+}
 
 #minio
 DATA_UPLOAD_MAX_MEMORY_SIZE = 5242880000  # 5GB
