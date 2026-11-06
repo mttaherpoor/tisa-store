@@ -205,6 +205,10 @@ TisaVista یک برنامهٔ Django server-rendered با PostgreSQL، django-al
 
 ### فاز ۲ — اصلاح ایرادهای بحرانی در Django موجود
 
+**وضعیت اجرا: تکمیل‌شده روی شاخه `codex/phase-2-django-stabilization`**
+
+خروجی نهایی فاز: mutationهای حساس فقط POST، محدودسازی محتوای غیرفعال، checkout اتمیک، cart تا تأیید پرداخت محفوظ، مالکیت سفارش و Zarinpal harden، RTL و مسیرهای UI اصلاح، پروفایل متصل به سفارش/wishlist/ticket واقعی و ۵۸ تست Django سبز.
+
 - تبدیل mutationهای GET به POST + CSRF
 - محدودکردن product غیرفعال و blog draft
 - atomic کردن checkout و جلوگیری از پاک‌شدن زودهنگام cart
