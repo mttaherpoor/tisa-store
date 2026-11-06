@@ -4,7 +4,8 @@
 
 
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+{% get_current_language as current_language %}
+<html lang="{{ current_language }}" dir="{% if current_language == 'fa' %}rtl{% else %}ltr{% endif %}">
 
 <head>
   <meta charset="utf-8">

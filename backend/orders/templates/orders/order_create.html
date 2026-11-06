@@ -72,7 +72,7 @@
                     </td>
                     <td class="text-end">
                       {{ item.product_obj.price|intcomma:False|translate_number }}
-                      {% trans "$" %}
+                      {% trans "Toman" %}
                     </td>
                   </tr>
                 {% endfor %}
@@ -82,7 +82,7 @@
                   <td>{% trans "Amount Due" %}</td>
                   <td class="text-end">
                     {{ cart.get_total_price|intcomma:False|translate_number }}
-                    {% trans "$" %}
+                    {% trans "Toman" %}
                   </td>
                 </tr>
               </tfoot>

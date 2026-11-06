@@ -61,7 +61,7 @@
 
                                 <span class="mini-cart__product__quantity">
                                     {{ item.product_obj.price|intcomma:False|translate_number }}
-                                    {% trans "$" %}
+                                    {% trans "Toman" %}
                                     × {{ item.quantity|translate_number }}
                                 </span>
                             </div>
@@ -81,7 +81,7 @@
 
                     <span class="ammount">
                         {{ cart.get_total_price|intcomma:False|translate_number }}
-                        {% trans "$" %}
+                        {% trans "Toman" %}
                     </span>
                 </div>
 

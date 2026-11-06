@@ -48,7 +48,7 @@
             </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" href="{% url 'product-list' %}">
+            <a class="nav-link{% if request.resolver_match.url_name == 'learning_path_list' %} active{% endif %}" href="{% url 'learning_path_list' %}">
               <i class="bi bi-map me-1"></i>{% trans "Learning Paths" %}
             </a>
           </li>

@@ -7,6 +7,7 @@ from django.urls import reverse
 from products.models import Category, Product
 
 from .models import Order, OrderItem
+from .forms import OrderForm
 
 
 class CheckoutTransactionTests(TestCase):
@@ -33,6 +34,9 @@ class CheckoutTransactionTests(TestCase):
             "first_name": "Test", "last_name": "Buyer",
             "phone_number": "09120000000", "order_notes": "",
         }
+
+    def test_checkout_form_includes_address(self):
+        self.assertIn("address", OrderForm().fields)
 
     def test_successful_checkout_keeps_cart_until_payment_confirmation(self):
         response = self.client.post(reverse("order_create"), self.checkout_data())

@@ -62,6 +62,7 @@ class ProductTest(TestCase):
     def test_page_title_on_product_list_page(self):
         response = self.client.get(reverse("product-list"))
         self.assertContains(response, self.product1.title)
+        self.assertContains(response, "Toman")
 
     def test_product_detail_url(self):
         response = self.client.get(f"/products/{self.product1.slug}/")
