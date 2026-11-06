@@ -1,9 +1,7 @@
-import os
 from django.test import TestCase
 from django.contrib.auth import get_user_model
 from .models import Category, Product
 from django.shortcuts import reverse
-from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils.text import slugify
 
 
@@ -22,9 +20,6 @@ class ProductTest(TestCase):
             short_description="Short description",
             price=99.99,
             inventory=10,
-            image=SimpleUploadedFile(
-                name="test_image.jpg", content=b"", content_type="image/jpeg"
-            ),
             active=True,
         )
         cls.product2 = Product.objects.create(
@@ -35,19 +30,8 @@ class ProductTest(TestCase):
             short_description="Short description 2",
             price=99.99,
             inventory=3,
-            image=SimpleUploadedFile(
-                name="test_image2.jpg", content=b"", content_type="image/jpeg"
-            ),
             active=False,
         )
-
-    @classmethod
-    def tearDownClass(cls):
-        super().tearDownClass()
-        for product in [cls.product1, cls.product2]:
-            if product.image and hasattr(product.image, "path"):
-                if os.path.exists(product.image.path):
-                    os.remove(product.image.path)
 
     # def tearDown(self):   for def setUp(self):
     #     # Delete the file from the filesystem
@@ -80,23 +64,69 @@ class ProductTest(TestCase):
         self.assertContains(response, self.product1.title)
 
     def test_product_detail_url(self):
-        response = self.client.get(f"/products/{self.product1.id}/")
+        response = self.client.get(f"/products/{self.product1.slug}/")
         self.assertEqual(response.status_code, 200)
 
     def test_product_detail_url_by_name(self):
-        response = self.client.get(reverse("product-detail", args=[self.product1.id]))
+        response = self.client.get(reverse("product-detail", args=[self.product1.slug]))
         self.assertEqual(response.status_code, 200)
 
     def test_product_details_on_product_detail_page(self):
-        response = self.client.get(f"/products/{self.product1.id}/")
+        response = self.client.get(f"/products/{self.product1.slug}/")
         self.assertContains(response, self.product1.title)
         self.assertContains(response, self.product1.title)
 
     def test_status_404_if_product_id_not_exist(self):
-        response = self.client.get(reverse("product-detail", args=[999]))
+        response = self.client.get(reverse("product-detail", args=["missing-product"]))
         self.assertEqual(response.status_code, 404)
 
     def test_draft_product_not_show_in_products_list(self):
         response = self.client.get(reverse("product-list"))
         self.assertContains(response, self.product1.title)
         self.assertNotContains(response, self.product2.title)
+
+
+class ProductSecurityTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        from .models import Wishlist
+
+        cls.Wishlist = Wishlist
+        cls.user = get_user_model().objects.create_user(
+            username="security-user",
+            email="security@example.com",
+            password="test-password-123",
+        )
+        category = Category.objects.create(title="Security")
+        cls.active_product = Product.objects.create(
+            title="Active product", category=category, slug="active-product",
+            description="Active", price=100, inventory=1, active=True,
+        )
+        cls.inactive_product = Product.objects.create(
+            title="Inactive product", category=category, slug="inactive-product",
+            description="Inactive", price=100, inventory=1, active=False,
+        )
+
+    def test_inactive_product_detail_is_not_public(self):
+        response = self.client.get(self.inactive_product.get_absolute_url())
+        self.assertEqual(response.status_code, 404)
+
+    def test_wishlist_mutations_reject_get(self):
+        self.client.force_login(self.user)
+        add_response = self.client.get(reverse("add_to_wishlist", args=[self.active_product.id]))
+        remove_response = self.client.get(reverse("remove_from_wishlist", args=[self.active_product.id]))
+        self.assertEqual(add_response.status_code, 405)
+        self.assertEqual(remove_response.status_code, 405)
+        self.assertFalse(self.Wishlist.objects.exists())
+
+    def test_wishlist_add_accepts_post_for_active_product(self):
+        self.client.force_login(self.user)
+        response = self.client.post(reverse("add_to_wishlist", args=[self.active_product.id]))
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(self.Wishlist.objects.filter(user=self.user, product=self.active_product).exists())
+
+    def test_wishlist_rejects_inactive_product(self):
+        self.client.force_login(self.user)
+        response = self.client.post(reverse("add_to_wishlist", args=[self.inactive_product.id]))
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(self.Wishlist.objects.exists())

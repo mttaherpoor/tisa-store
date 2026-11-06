@@ -38,7 +38,7 @@ class ProductListView(generic.ListView):
                 Q(title__icontains=search_query) | Q(description__icontains=search_query)
             )
 
-        return queryset
+        return queryset.order_by("-datetime_created")
 
 
 class ProductDetailView(generic.DetailView):
