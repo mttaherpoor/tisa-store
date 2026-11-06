@@ -1,10 +1,11 @@
 from django.contrib import messages
 from django.db.models import Q
-from django.http import HttpResponse
-from django.shortcuts import get_object_or_404, reverse, render,redirect
+from django.shortcuts import get_object_or_404, redirect
 from django.utils.translation import gettext as _
 from django.views import generic
 from django.contrib.auth.decorators import login_required
+from django.utils.decorators import method_decorator
+from django.views.decorators.http import require_POST
 
 from .models import Product, Comment, Category,Wishlist
 from .forms import CommentForm
@@ -47,12 +48,16 @@ class ProductDetailView(generic.DetailView):
     slug_field = "slug"
     slug_url_kwarg = "slug"
 
+    def get_queryset(self):
+        return Product.objects.filter(active=True)
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["comment_form"] = CommentForm()
         return context
 
 
+@method_decorator(login_required, name="dispatch")
 class CommentCreateView(generic.CreateView):
     model = Comment
     form_class = CommentForm
@@ -65,7 +70,7 @@ class CommentCreateView(generic.CreateView):
         obj.author = self.request.user
 
         product_slug = self.kwargs["slug"]
-        product = get_object_or_404(Product, slug=product_slug)
+        product = get_object_or_404(Product, slug=product_slug, active=True)
         obj.product = product
 
         messages.success(self.request, _("Comment successfully created"))
@@ -74,13 +79,15 @@ class CommentCreateView(generic.CreateView):
 
 
 @login_required
+@require_POST
 def add_to_wishlist(request, product_id):
-    product = get_object_or_404(Product, id=product_id)
+    product = get_object_or_404(Product, id=product_id, active=True)
     Wishlist.objects.get_or_create(user=request.user, product=product)
     return redirect(request.META.get('HTTP_REFERER', '/'))
 
 @login_required
+@require_POST
 def remove_from_wishlist(request, product_id):
-    product = get_object_or_404(Product, id=product_id)
+    product = get_object_or_404(Product, id=product_id, active=True)
     Wishlist.objects.filter(user=request.user, product=product).delete()
     return redirect(request.META.get('HTTP_REFERER', '/'))

@@ -4,6 +4,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy 
 from django.utils.translation import gettext as _
 from django.views import generic
+from django.utils.decorators import method_decorator
+from django.contrib.auth.decorators import login_required
 
 from .forms import CategoryForm, PostForm , CommentForm 
 from .models import Category, Post, Comment
@@ -41,6 +43,9 @@ class PostDetailView(generic.DetailView):
     model = Post
     template_name = "blog/post_detail.html"
     context_object_name = "post"
+
+    def get_queryset(self):
+        return Post.objects.filter(status="pub")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -116,6 +121,7 @@ class PostDeleteView(LoginRequiredMixin, UserPassesTestMixin, generic.DeleteView
 #         messages.success(self.request, "کامنت شما ثبت شد و پس از تأیید نمایش داده می‌شود.")
 
 
+@method_decorator(login_required, name="dispatch")
 class CommentCreateView(generic.CreateView):
     model = Comment
     form_class = CommentForm
@@ -128,7 +134,7 @@ class CommentCreateView(generic.CreateView):
         obj.author = self.request.user
 
         post_slug = self.kwargs["slug"]
-        post = get_object_or_404(Post, slug=post_slug)
+        post = get_object_or_404(Post, slug=post_slug, status="pub")
         obj.post = post
 
         messages.success(self.request, _("Comment successfully created"))

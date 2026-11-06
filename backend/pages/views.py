@@ -1,7 +1,4 @@
 from django.contrib import messages
-from django.core.mail import send_mail
-from django.http import HttpResponse
-from django.shortcuts import render
 from django.urls import reverse_lazy
 from django.views.generic import TemplateView
 from django.views.generic.edit import FormView
@@ -50,13 +47,3 @@ class ContactUsPageView(FormView):
         context = super().get_context_data(**kwargs)
         context['signup_url'] = reverse_lazy('account_signup')  # example
         return context
-
-
-def send_email(request):
-    subject = 'موضوع ایمیل'
-    message = 'این یک پیام آزمایشی است.'
-    from_email = 'tisavista@gmail.com'
-    recipient_list = ['mttaherpoor@gmail.com']  # آدرس ایمیل گیرنده
-
-    send_mail(subject, message, from_email, recipient_list)
-    return HttpResponse("ایمیل ارسال شد!")

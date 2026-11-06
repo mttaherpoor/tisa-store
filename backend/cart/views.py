@@ -37,6 +37,7 @@ def add_to_cart_view(request, product_id):
     return redirect('product-list')
     return redirect('cart:cart_detail')
 
+@require_POST
 def remove_from_cart(request, product_id):
     cart = Cart(request)
 
