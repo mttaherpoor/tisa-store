@@ -1,19 +1,14 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
-from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import Prefetch
-from django.http import HttpResponse, Http404, HttpResponseForbidden, JsonResponse
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404,render
 from django.views import View
 from django.views.generic import TemplateView
 
 import boto3
-
-import os
-from datetime import timedelta
 
 from products.models import Video, VideoFile
 from orders.models import Order,OrderItem
@@ -40,8 +35,17 @@ class ProfileDetailView(LoginRequiredMixin, TemplateView):
             .order_by("-datetime_created")
         )
 
-        # تیکت‌ها با select_related برای کاربر
-        context["tickets"] = Ticket.objects.filter(user=user).select_related("user").order_by("-datetime_created")
+        context["wishlist_items"] = (
+            user.wishlist.select_related("product")
+            .filter(product__active=True)
+            .order_by("-datetime_created")
+        )
+        context["tickets"] = Ticket.objects.filter(user=user).order_by("-datetime_created")
+        context["paid_orders_count"] = context["orders"].count()
+        context["wishlist_count"] = context["wishlist_items"].count()
+        context["open_tickets_count"] = context["tickets"].exclude(
+            status=Ticket.TICKET_STATUS_CLOSED
+        ).count()
 
         return context
 

@@ -51,13 +51,17 @@
       </aside>
 
       <!-- Main Tabs -->
-      <main class="col-lg-9">
+      <div class="col-lg-9">
         <div class="tab-content">
 
           <!-- Dashboard -->
           <div class="tab-pane fade show active" id="dashboard">
-            <h5 class="fw-bold mb-3">آخرین خریدها</h5>
-            <!-- محتوای داشبورد -->
+            <h5 class="fw-bold mb-3">نمای کلی حساب</h5>
+            <div class="row g-3">
+              <div class="col-md-4"><div class="card p-4 h-100"><span class="text-muted small">خریدهای موفق</span><strong class="fs-3">{{ paid_orders_count|translate_number }}</strong></div></div>
+              <div class="col-md-4"><div class="card p-4 h-100"><span class="text-muted small">علاقه‌مندی‌ها</span><strong class="fs-3">{{ wishlist_count|translate_number }}</strong></div></div>
+              <div class="col-md-4"><div class="card p-4 h-100"><span class="text-muted small">تیکت‌های باز</span><strong class="fs-3">{{ open_tickets_count|translate_number }}</strong></div></div>
+            </div>
           </div>
 
           <!-- Profile Info -->
@@ -81,7 +85,25 @@
             <div class="card p-3 shadow-sm">
               <h5 class="fw-bold mb-4">سوابق خرید</h5>
               <p class="text-muted mb-4">در این بخش می‌توانید دوره‌های خریداری‌شده و فایل‌های آموزشی آن‌ها را مشاهده کنید.</p>
-              <!-- جدول سفارش‌ها -->
+              {% for order in orders %}
+                <div class="border rounded p-3 mb-3">
+                  <div class="d-flex justify-content-between flex-wrap gap-2 mb-3">
+                    <strong>سفارش #{{ order.id|translate_number }}</strong>
+                    <span class="text-muted small">{{ order.datetime_created|to_jalali:"%Y/%m/%d"|translate_number }}</span>
+                  </div>
+                  {% for item in order.items.all %}
+                    <div class="d-flex justify-content-between align-items-center gap-3 py-2 border-top">
+                      <div>
+                        <a href="{{ item.product.get_absolute_url }}" class="fw-semibold text-decoration-none">{{ item.product.title }}</a>
+                        <div class="small text-muted">{{ item.price|intcomma:False|translate_number }} تومان</div>
+                      </div>
+                      <a href="{% url 'video-file-list' item.id %}" class="btn btn-outline-primary btn-sm">فایل‌های دوره</a>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% empty %}
+                <div class="alert alert-light border mb-0">هنوز خرید موفقی ثبت نشده است.</div>
+              {% endfor %}
             </div>
           </div>
 
@@ -90,7 +112,17 @@
             <div class="card p-3 shadow-sm">
               <h5 class="fw-bold mb-4">علاقه‌مندی‌ها</h5>
               <p class="text-muted mb-4">دوره‌هایی که برای بررسی یا خرید در آینده ذخیره کرده‌اید.</p>
-              <!-- لیست علاقه‌مندی‌ها -->
+              {% for wishlist_item in wishlist_items %}
+                <div class="d-flex justify-content-between align-items-center gap-3 border-bottom py-3">
+                  <a href="{{ wishlist_item.product.get_absolute_url }}" class="fw-semibold text-decoration-none">{{ wishlist_item.product.title }}</a>
+                  <form method="post" action="{% url 'remove_from_wishlist' wishlist_item.product.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger btn-sm">حذف</button>
+                  </form>
+                </div>
+              {% empty %}
+                <div class="alert alert-light border mb-0">فهرست علاقه‌مندی‌های شما خالی است.</div>
+              {% endfor %}
             </div>
           </div>
 
@@ -112,12 +144,29 @@
             <div class="card p-4 shadow-sm">
               <h5 class="fw-bold mb-4">پشتیبانی</h5>
               <p class="text-muted mb-4">سؤال یا مشکلی دارید؟ از طریق ارسال تیکت با تیم پشتیبانی تیساویستا در ارتباط باشید.</p>
-              <!-- فرم ارسال تیکت و لیست تیکت‌ها -->
+              <form method="post" class="mb-5">
+                {% csrf_token %}
+                {{ ticket_form|crispy }}
+                <button type="submit" class="btn btn-primary">ارسال تیکت</button>
+              </form>
+              <h6 class="fw-bold mb-3">تیکت‌های قبلی</h6>
+              {% for ticket in tickets %}
+                <div class="border rounded p-3 mb-3">
+                  <div class="d-flex justify-content-between gap-2 mb-2">
+                    <strong>{{ ticket.get_subject_display }}</strong>
+                    <span class="badge {% if ticket.status == 'c' %}text-bg-secondary{% elif ticket.status == 'p' %}text-bg-warning{% else %}text-bg-success{% endif %}">{{ ticket.get_status_display }}</span>
+                  </div>
+                  <p class="mb-2">{{ ticket.message }}</p>
+                  {% if ticket.admin_reply %}<div class="bg-light rounded p-3"><strong>پاسخ پشتیبانی:</strong> {{ ticket.admin_reply }}</div>{% endif %}
+                </div>
+              {% empty %}
+                <div class="alert alert-light border mb-0">هنوز تیکتی ثبت نکرده‌اید.</div>
+              {% endfor %}
             </div>
           </div>
 
         </div>
-      </main>
+      </div>
     </div>
   </div>
 </section>
