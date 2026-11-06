@@ -218,6 +218,10 @@ TisaVista یک برنامهٔ Django server-rendered با PostgreSQL، django-al
 
 ### فاز ۳ — پایهٔ REST API و OpenAPI
 
+**وضعیت اجرا: تکمیل‌شده روی شاخه `codex/phase-3-api-foundation`**
+
+خروجی نهایی فاز: DRF و `drf-spectacular`، API root نسخه‌دار، health check، session authentication بدون JWT، pagination، throttling، error envelope مشترک، schema/Swagger/ReDoc معتبر و ۶۵ تست Django سبز.
+
 - افزودن DRF، مسیر مرکزی `/api/v1/` و `drf-spectacular`
 - حفظ session authentication و CSRF؛ بدون JWT
 - permission، pagination، throttling و error envelope مشترک
