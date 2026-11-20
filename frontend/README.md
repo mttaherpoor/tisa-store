@@ -23,3 +23,5 @@ pnpm types
 ```
 
 Commit both `api-schema.yml` and `src/schema.d.ts` when the API changes. Public API requests are read-only and share session cookies. Future mutations must explicitly include the Django CSRF token; they are outside this phase.
+
+Phase 6 also mounts React panels inside the existing account tabs and cart page. Orders and password changes retain their existing Django flow. Product actions use `/api/v1/cart/` and `/api/v1/wishlist/`. All mutations read the current CSRF cookie immediately before sending the request. The cart GET initializes the guest session/CSRF cookie. Profile email and username are read-only in this API; email changes continue through the existing account flow. Profile images retain the 5 MB backend validation. Ticket responses and statuses are read-only; only subject/message can be submitted. Account lists follow pagination until all pages are loaded.

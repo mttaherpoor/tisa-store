@@ -2,6 +2,7 @@
 
 {% load wishlist_tags %}
 {% load static %}
+{% load home_assets %}
 {% load i18n %}
 {% load persian_translation_tags %}
 {% load jalali_tags %}
@@ -66,6 +67,8 @@
 
           <!-- Profile Info -->
           <div class="tab-pane fade" id="profile-info">
+<div data-account-section="profile">
+
             <div class="card p-4 shadow-sm">
               <h5 class="fw-bold mb-4">اطلاعات حساب کاربری</h5>
               <p class="text-muted mb-4">اطلاعات شخصی و تصویر پروفایل خود را به‌روزرسانی کنید.</p>
@@ -78,7 +81,9 @@
                 </div>
               </form>
             </div>
-          </div>
+
+</div>
+</div>
 
           <!-- Orders -->
           <div class="tab-pane fade" id="orders">
@@ -109,6 +114,8 @@
 
           <!-- Wishlist -->
           <div class="tab-pane fade" id="wishlist">
+<div data-account-section="wishlist">
+
             <div class="card p-3 shadow-sm">
               <h5 class="fw-bold mb-4">علاقه‌مندی‌ها</h5>
               <p class="text-muted mb-4">دوره‌هایی که برای بررسی یا خرید در آینده ذخیره کرده‌اید.</p>
@@ -124,7 +131,9 @@
                 <div class="alert alert-light border mb-0">فهرست علاقه‌مندی‌های شما خالی است.</div>
               {% endfor %}
             </div>
-          </div>
+
+</div>
+</div>
 
           <!-- Security -->
           <div class="tab-pane fade" id="security">
@@ -141,6 +150,8 @@
 
           <!-- Support -->
           <div class="tab-pane fade" id="support">
+<div data-account-section="tickets">
+
             <div class="card p-4 shadow-sm">
               <h5 class="fw-bold mb-4">پشتیبانی</h5>
               <p class="text-muted mb-4">سؤال یا مشکلی دارید؟ از طریق ارسال تیکت با تیم پشتیبانی تیساویستا در ارتباط باشید.</p>
@@ -163,7 +174,9 @@
                 <div class="alert alert-light border mb-0">هنوز تیکتی ثبت نکرده‌اید.</div>
               {% endfor %}
             </div>
-          </div>
+
+</div>
+</div>
 
         </div>
       </div>
@@ -172,3 +185,5 @@
 </section>
 
 {% endblock %}
+
+{% block extra_js %}{% home_assets %}{% endblock %}

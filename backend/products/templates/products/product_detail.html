@@ -1,6 +1,7 @@
 {% extends "_base.html" %}
 
 {% load static %}
+{% load home_assets %}
 {% load wishlist_tags %}
 {% load i18n %}
 {% load crispy_forms_tags %}
@@ -24,6 +25,7 @@
 {% endblock extra_css %}
 
 {% block content %}
+
 
 <!-- Hero -->
 <section class="py-5 bg-light">
@@ -56,6 +58,7 @@
             {{ product.price|intcomma:False|translate_number| default:"0" }} {% trans "Toman" %}
           </h2>
           
+          <div data-product-actions="{{ product.id }}">
           <form action="{% url 'cart:cart_add' product.id %}" method="post">
             {% csrf_token %}
             <input type="hidden" name="quantity" value="1">
@@ -63,6 +66,7 @@
               <i class="bi bi-cart-plus me-2"></i> {% trans "Enroll in the Course" %}
             </button>
           </form>
+          </div>
         </div>
       </div>
     </div>
@@ -146,3 +150,5 @@
 </section>
 
 {% endblock %}
+
+{% block extra_js %}{% home_assets %}{% endblock %}

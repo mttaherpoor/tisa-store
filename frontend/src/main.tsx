@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { HomeSection, type SectionConfig } from './HomeSection';
 import './style.css';
+import { Account } from './Account';
+import { Cart } from './Cart';
+import { ProductActions } from './ProductActions';
 
 const client = new QueryClient();
 function Island({ host, config }: { host: HTMLElement; config: SectionConfig }) {
@@ -21,4 +24,17 @@ for (const host of document.querySelectorAll<HTMLElement>('[data-home-section]')
   target.className = 'tisa-home';
   host.before(target);
   createRoot(target).render(<QueryClientProvider client={client}><Island host={host} config={{ kind: kind as SectionConfig['kind'], endpoint, detailBase, locale: document.documentElement.lang }} /></QueryClientProvider>);
+}
+
+for (const host of document.querySelectorAll<HTMLElement>('[data-account-section], [data-cart-panel], [data-product-actions]')) {
+  const target = document.createElement('div');
+  target.className = 'tisa-home';
+  host.before(target);
+  const section = host.dataset.accountSection;
+  const content = host.hasAttribute('data-cart-panel') ? <Cart /> : host.hasAttribute('data-product-actions') ? <ProductActions productId={Number(host.dataset.productActions)} /> : <Account section={section as 'profile' | 'tickets' | 'wishlist'} />;
+  function Panel() {
+    useLayoutEffect(() => { host.style.display = 'none'; }, []);
+    return content;
+  }
+  createRoot(target).render(<QueryClientProvider client={client}><Panel /></QueryClientProvider>);
 }
