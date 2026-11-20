@@ -218,6 +218,27 @@ paths:
               schema:
                 $ref: '#/components/schemas/FAQ'
           description: ''
+  /api/v1/files/{id}/download/:
+    post:
+      operationId: files_download_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9]+$
+        required: true
+      tags:
+      - files
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DownloadLink'
+          description: ''
   /api/v1/health/:
     get:
       operationId: api_health
@@ -325,6 +346,130 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Profile'
+          description: ''
+  /api/v1/orders/:
+    get:
+      operationId: orders_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - orders
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedOrderList'
+          description: ''
+  /api/v1/orders/{id}/:
+    get:
+      operationId: orders_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9]+$
+        required: true
+      tags:
+      - orders
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+  /api/v1/orders/{id}/files/:
+    get:
+      operationId: orders_files_list
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9]+$
+        required: true
+      tags:
+      - orders
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PurchasedFile'
+          description: ''
+  /api/v1/orders/{id}/pay/:
+    post:
+      operationId: orders_pay_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9]+$
+        required: true
+      tags:
+      - orders
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentStart'
+          description: ''
+  /api/v1/orders/checkout/:
+    post:
+      operationId: orders_checkout_create
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Checkout'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Checkout'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Checkout'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
           description: ''
   /api/v1/posts/:
     get:
@@ -703,6 +848,37 @@ components:
           default: 1
       required:
       - product_id
+    Checkout:
+      type: object
+      properties:
+        checkout_key:
+          type: string
+          format: uuid
+        first_name:
+          type: string
+          title: نام
+          maxLength: 100
+        last_name:
+          type: string
+          title: نام خانوادگی
+          maxLength: 100
+        phone_number:
+          type: string
+          title: شماره موبایل
+          maxLength: 15
+        address:
+          type: string
+          title: آدرس کامل
+          maxLength: 700
+        order_notes:
+          type: string
+          title: یادداشت سفارش
+          maxLength: 700
+      required:
+      - checkout_key
+      - first_name
+      - last_name
+      - phone_number
     DifficultyEnum:
       enum:
       - begin
@@ -713,6 +889,17 @@ components:
         * `begin` - Beginner
         * `inter` - Intermediate
         * `advnc` - Advanced
+    DownloadLink:
+      type: object
+      properties:
+        download_url:
+          type: string
+          format: uri
+        expires_in:
+          type: integer
+      required:
+      - download_url
+      - expires_in
     FAQ:
       type: object
       properties:
@@ -736,6 +923,86 @@ components:
       - answer
       - id
       - question
+    Order:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        is_paid:
+          type: boolean
+          title: پرداخت شده؟
+        first_name:
+          type: string
+          title: نام
+          maxLength: 100
+        last_name:
+          type: string
+          title: نام خانوادگی
+          maxLength: 100
+        phone_number:
+          type: string
+          title: شماره موبایل
+          maxLength: 15
+        address:
+          type: string
+          title: آدرس کامل
+          maxLength: 700
+        order_notes:
+          type: string
+          title: یادداشت سفارش
+          maxLength: 700
+        datetime_created:
+          type: string
+          format: date-time
+          readOnly: true
+          title: ایجاد‌شد
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+          readOnly: true
+        total_price:
+          type: integer
+          readOnly: true
+      required:
+      - datetime_created
+      - first_name
+      - id
+      - items
+      - last_name
+      - phone_number
+      - total_price
+    OrderItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        product_id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+        quantity:
+          type: integer
+          readOnly: true
+        price:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+      required:
+      - id
+      - price
+      - product_id
+      - quantity
+      - slug
+      - title
     PaginatedBlogCategoryList:
       type: object
       required:
@@ -805,6 +1072,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/FAQ'
+    PaginatedOrderList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'
     PaginatedPathList:
       type: object
       required:
@@ -1002,6 +1292,14 @@ components:
       - slug
       - steps
       - title
+    PaymentStart:
+      type: object
+      properties:
+        payment_url:
+          type: string
+          format: uri
+      required:
+      - payment_url
     Post:
       type: object
       properties:
@@ -1115,6 +1413,22 @@ components:
       - email
       - id
       - username
+    PurchasedFile:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        filename:
+          type: string
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+      required:
+      - filename
+      - id
+      - title
     StatusEnum:
       enum:
       - o

@@ -2,12 +2,13 @@ from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
 from rest_framework.routers import SimpleRouter
 
-from core.views import ApiRootView, HealthCheckView, MeView, TicketViewSet
+from core.views import ApiRootView, HealthCheckView, MeView, TicketViewSet, PurchasedFileViewSet
 from products.views import ProductViewSet, ProductCategoryViewSet, WishlistViewSet
 from blog.views import PostViewSet, BlogCategoryViewSet
 from learning.views import PathViewSet
 from pages.views import FAQViewSet
 from cart.views import CartViewSet
+from orders.views import OrderViewSet
 
 app_name = "apis"
 
@@ -21,7 +22,8 @@ urlpatterns = [
 ]
 
 for application, resources in [
-    ("core", [("tickets", TicketViewSet, "ticket")]),
+    ("core", [("tickets", TicketViewSet, "ticket"), ("files", PurchasedFileViewSet, "purchased-file")]),
+    ("orders", [("orders", OrderViewSet, "order")]),
     ("cart", [("cart", CartViewSet, "cart")]),
     ("products", [("wishlist", WishlistViewSet, "wishlist"), ("products", ProductViewSet, "product"), ("product-categories", ProductCategoryViewSet, "product-category")]),
     ("blog", [("posts", PostViewSet, "post"), ("blog-categories", BlogCategoryViewSet, "blog-category")]),

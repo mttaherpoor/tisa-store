@@ -5,6 +5,7 @@ from django.utils.translation import gettext as _
 
 class Order(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, verbose_name=_('User'))
+    checkout_key = models.UUIDField(null=True, blank=True, unique=True, editable=False)
     is_paid = models.BooleanField(_('Is Paid?'), default=False)
 
     first_name = models.CharField(_('First Name'), max_length=100)
@@ -36,4 +37,3 @@ class OrderItem(models.Model):
 
     def __str__(self):
         return f'OrderItem {self.id}: {self.product} x {self.quantity} (price:{self.price})'
-

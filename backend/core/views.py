@@ -88,35 +88,15 @@ class ProfileDetailView(LoginRequiredMixin, TemplateView):
 class VideoDownloadURLView(LoginRequiredMixin, View):
 
     def get(self, request, file_id):
-        video_file = get_object_or_404(
-            VideoFile.objects.select_related("video__product").filter(
-                id=file_id,
-                video__product__orderitem__order__user=request.user,
-                video__product__orderitem__order__is_paid=True,
-            )
-        )
-
-        s3 = boto3.client(
-            "s3",
-            endpoint_url=settings.AWS_S3_ENDPOINT_URL,
-            aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
-            aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY,
-            region_name=settings.AWS_S3_REGION_NAME,
-        )
-
-        url = s3.generate_presigned_url(
-            ClientMethod="get_object",
-            Params={
-                "Bucket": settings.AWS_STORAGE_BUCKET_NAME,
-                "Key": video_file.file.name,
-                "ResponseContentDisposition": (
-                    f'attachment; filename="{video_file.filename or video_file.file.name}"'
-                ),
-            },
-            ExpiresIn=600,
-        )
-
-        return JsonResponse({"download_url": url})
+        from .services import purchased_file, download_link
+        file = purchased_file(request.user, file_id)
+        from rest_framework.exceptions import APIException
+        try:
+            response = JsonResponse({'download_url': download_link(file)})
+        except APIException as exc:
+            response = JsonResponse({'error': str(exc.detail)}, status=exc.status_code)
+        response['Cache-Control'] = 'no-store'
+        return response
 
 
 class VideoFilesListView(LoginRequiredMixin, View):
@@ -164,6 +144,7 @@ class ApiRootView(APIView):
         return Response(
             {
                 "version": "v1",
+                "orders": request.build_absolute_uri(reverse("apis:orders:order-list")),
                 "me": request.build_absolute_uri(reverse("apis:me")),
                 "cart": request.build_absolute_uri(reverse("apis:cart:cart-list")),
                 "tickets": request.build_absolute_uri(reverse("apis:core:ticket-list")),
@@ -222,3 +203,25 @@ class TicketViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
+
+
+from django.views.decorators.cache import never_cache
+from django.utils.decorators import method_decorator
+from rest_framework.decorators import action
+from drf_spectacular.utils import extend_schema
+from .serializers import DownloadLinkSerializer
+from .services import purchased_file, download_link
+
+
+@method_decorator(never_cache, name='dispatch')
+class PurchasedFileViewSet(viewsets.GenericViewSet):
+    lookup_value_regex = r'[0-9]+'
+    queryset = VideoFile.objects.none()
+    permission_classes = [IsAuthenticated]
+    serializer_class = DownloadLinkSerializer
+
+    @extend_schema(request=None, responses=DownloadLinkSerializer)
+    @action(detail=True, methods=['post'])
+    def download(self, request, pk=None):
+        file = purchased_file(request.user, pk)
+        return Response({'download_url': download_link(file), 'expires_in': 600})

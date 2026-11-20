@@ -20,3 +20,24 @@ class TicketSerializer(serializers.ModelSerializer):
         model = Ticket
         fields = ('id', 'subject', 'message', 'status', 'admin_reply', 'datetime_created')
         read_only_fields = ('id', 'status', 'admin_reply', 'datetime_created')
+
+
+from pathlib import PurePosixPath
+from products.models import VideoFile
+
+
+class PurchasedFileSerializer(serializers.ModelSerializer):
+    filename = serializers.SerializerMethodField()
+    title = serializers.CharField(source='video.title', read_only=True)
+
+    def get_filename(self, obj) -> str:
+        return PurePosixPath(obj.filename or obj.file.name).name
+
+    class Meta:
+        model = VideoFile
+        fields = ('id', 'filename', 'title')
+
+
+class DownloadLinkSerializer(serializers.Serializer):
+    download_url = serializers.URLField()
+    expires_in = serializers.IntegerField()
