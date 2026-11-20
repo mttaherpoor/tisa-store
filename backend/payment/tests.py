@@ -78,7 +78,7 @@ class PaymentSecurityTests(TestCase):
         self.client.force_login(self.user)
         self.set_order_session(order)
         post.return_value = Mock(
-            json=Mock(return_value={"data": {"authority": "authority-1"}, "errors": []}),
+            json=Mock(return_value={"data": {"code": 100, "authority": "authority-1"}, "errors": []}),
             raise_for_status=Mock(),
         )
 

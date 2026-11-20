@@ -1,0 +1,196 @@
+from unittest.mock import Mock, patch
+from uuid import uuid4
+import requests
+from django.contrib.auth import get_user_model
+from django.test import TestCase, override_settings
+from rest_framework.test import APIClient
+from products.models import Category, Product, Video, VideoFile
+from .models import Order, OrderItem
+
+
+@override_settings(DEBUG=True, ZARINPAL_MERCHANT_ID='mock-merchant')
+class OrderApiTests(TestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.user = User.objects.create_user(username='buyer', email='buyer@example.com', password='test-pass')
+        self.other = User.objects.create_user(username='stranger', email='stranger@example.com')
+        category = Category.objects.create(title='GIS')
+        self.product = Product.objects.create(title='Course', slug='course', category=category, price=500, inventory=10)
+        video = Video.objects.create(product=self.product, title='Lesson')
+        self.file = VideoFile.objects.create(video=video, file='protected/course/lesson.mp4', filename='lesson.mp4')
+        self.client = APIClient(enforce_csrf_checks=True)
+        self.client.force_login(self.user)
+        self.client.get('/api/v1/me/')
+        self.headers = {'HTTP_X_CSRFTOKEN': self.client.cookies['csrftoken'].value}
+        session = self.client.session
+        session['cart'] = {str(self.product.pk): {'quantity': 1}}
+        session.save()
+        self.data = {'checkout_key': str(uuid4()), 'first_name':'Test', 'last_name':'Buyer', 'phone_number':'09120000000'}
+
+    def checkout(self):
+        return self.client.post('/api/v1/orders/checkout/', self.data, format='json', **self.headers)
+
+    def order(self):
+        response = self.checkout()
+        self.assertEqual(response.status_code, 201)
+        return Order.objects.get(pk=response.data['id'])
+
+    @patch('core.services.boto3.client')
+    @patch('payment.services.requests.post')
+    def test_checkout_payment_callback_and_download_end_to_end(self, post, s3):
+        order = self.order()
+        self.assertEqual(self.checkout().status_code, 200)
+        self.assertEqual(Order.objects.count(), 1)
+        post.return_value = Mock(raise_for_status=Mock(), json=Mock(return_value={'data':{'code':100,'authority':'mock-authority'}}))
+        url = f'/api/v1/orders/{order.pk}/pay/'
+        self.assertEqual(self.client.post(url, **self.headers).status_code, 200)
+        self.assertEqual(self.client.post(url, **self.headers).status_code, 200)
+        self.assertEqual(post.call_count, 1)
+        self.assertEqual(post.call_args.kwargs['json']['amount'], 5000)
+        self.assertTrue(self.client.session['cart'])
+        post.return_value.json.return_value = {'data':{'code':100,'ref_id':123}}
+        self.client.get('/payment/callback/', {'Authority':'mock-authority','Status':'OK'})
+        self.client.get('/payment/callback/', {'Authority':'mock-authority','Status':'OK'})
+        self.assertEqual(post.call_count, 2)
+        order.refresh_from_db()
+        self.assertTrue(order.is_paid)
+        self.assertFalse(self.client.session.get('cart'))
+        files = self.client.get(f'/api/v1/orders/{order.pk}/files/')
+        self.assertEqual(files.status_code, 200)
+        self.assertNotIn('protected/', str(files.data))
+        self.assertNotIn('download_url', str(files.data))
+        s3.return_value.generate_presigned_url.return_value = 'https://storage.example/signed-test'
+        response = self.client.post(f'/api/v1/files/{self.file.pk}/download/', **self.headers)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['expires_in'], 600)
+        self.assertIn('no-store', response['Cache-Control'])
+        self.assertEqual(s3.return_value.generate_presigned_url.call_args.kwargs['ExpiresIn'], 600)
+
+    def test_ownership_and_unpaid_entitlements(self):
+        order = self.order()
+        self.assertEqual(self.client.get(f'/api/v1/orders/{order.pk}/files/').status_code, 403)
+        self.assertEqual(self.client.post(f'/api/v1/files/{self.file.pk}/download/', **self.headers).status_code, 404)
+        order.user = self.other
+        order.is_paid = True
+        order.save()
+        for path in (f'/api/v1/orders/{order.pk}/', f'/api/v1/orders/{order.pk}/files/'):
+            self.assertEqual(self.client.get(path).status_code, 404)
+        self.assertEqual(self.client.get('/api/v1/orders/').data['count'], 0)
+        self.assertEqual(self.client.post(f'/api/v1/orders/{order.pk}/pay/', **self.headers).status_code, 404)
+        self.assertEqual(self.client.post(f'/api/v1/files/{self.file.pk}/download/', **self.headers).status_code, 404)
+
+    def test_mutations_require_csrf_and_orders_are_readonly(self):
+        order = self.order()
+        for url in ('/api/v1/orders/checkout/', f'/api/v1/orders/{order.pk}/pay/', f'/api/v1/files/{self.file.pk}/download/'):
+            self.assertEqual(self.client.post(url, self.data, format='json').status_code, 403)
+        self.assertEqual(self.client.patch(f'/api/v1/orders/{order.pk}/', {'is_paid':True}, format='json', **self.headers).status_code, 405)
+
+    def test_checkout_snapshots_price_and_ignores_client_payment_state(self):
+        self.data.update({'price':1,'is_paid':True,'user':self.other.pk})
+        order = self.order()
+        self.assertFalse(order.is_paid)
+        self.assertEqual(order.user, self.user)
+        self.product.price = 999
+        self.product.save()
+        self.assertEqual(order.get_total_price(), 500)
+        payload = self.client.get(f'/api/v1/orders/{order.pk}/').data
+        for field in ('zarinpal_authority','zarinpal_data','zarinpal_ref_id','checkout_key','user'):
+            self.assertNotIn(field, payload)
+
+    def test_idempotency_rejects_changed_payload(self):
+        self.order()
+        self.data['first_name'] = 'Different'
+        self.assertEqual(self.checkout().status_code, 409)
+        self.assertEqual(Order.objects.count(), 1)
+
+    def test_checkout_rejects_inactive_or_missing_products(self):
+        self.product.active = False
+        self.product.save()
+        self.assertEqual(self.checkout().status_code, 400)
+        self.assertEqual(Order.objects.count(), 0)
+
+    @patch('orders.services.OrderItem.objects.bulk_create', side_effect=RuntimeError('rollback'))
+    def test_checkout_is_atomic(self, create):
+        with self.assertRaises(RuntimeError):
+            self.checkout()
+        self.assertEqual(Order.objects.count(), 0)
+        self.assertTrue(self.client.session['cart'])
+
+    @patch('payment.services.requests.post', side_effect=requests.Timeout)
+    def test_gateway_timeout_does_not_mark_paid_or_clear_cart(self, post):
+        order = self.order()
+        self.assertEqual(self.client.post(f'/api/v1/orders/{order.pk}/pay/', **self.headers).status_code, 502)
+        order.refresh_from_db()
+        self.assertFalse(order.is_paid)
+        self.assertFalse(order.zarinpal_authority)
+        self.assertTrue(self.client.session['cart'])
+        self.assertEqual(post.call_count, 1)
+
+    @patch('payment.services.requests.post')
+    def test_callback_preserves_new_cart_items_and_accepts_verified_101(self, post):
+        order = self.order()
+        order.zarinpal_authority = 'verified-already'
+        order.save()
+        session = self.client.session
+        session['cart'] = {str(self.product.pk): {'quantity':3}}
+        session.save()
+        post.return_value = Mock(raise_for_status=Mock(), json=Mock(return_value={'data':{'code':101,'ref_id':456}}))
+        self.client.get('/payment/callback/', {'Authority':'verified-already','Status':'OK'})
+        order.refresh_from_db()
+        self.assertTrue(order.is_paid)
+        self.assertEqual(self.client.session['cart'][str(self.product.pk)]['quantity'], 2)
+        self.client.get('/payment/callback/', {'Authority':'verified-already','Status':'OK'})
+        self.assertEqual(self.client.session['cart'][str(self.product.pk)]['quantity'], 2)
+
+    @patch('core.services.boto3.client')
+    def test_legacy_download_uses_same_entitlement_and_no_cache(self, s3):
+        order = self.order()
+        order.is_paid = True
+        order.save()
+        s3.return_value.generate_presigned_url.return_value = 'https://storage.example/signed-test'
+        response = self.client.get(f'/accounts/api/video/{self.file.pk}/stream/')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('no-store', response['Cache-Control'])
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.get(f'/accounts/api/video/{self.file.pk}/stream/').status_code, 404)
+
+    @patch('payment.services.requests.post')
+    def test_cancelled_callback_and_missing_reference_do_not_grant_access(self, post):
+        order = self.order()
+        order.zarinpal_authority = 'cancelled'
+        order.save()
+        self.client.get('/payment/callback/', {'Authority':'cancelled','Status':'NOK'})
+        post.assert_not_called()
+        post.return_value = Mock(raise_for_status=Mock(), json=Mock(return_value={'data':{'code':100}}))
+        self.client.get('/payment/callback/', {'Authority':'cancelled','Status':'OK'})
+        order.refresh_from_db()
+        self.assertFalse(order.is_paid)
+        self.assertTrue(self.client.session['cart'])
+
+    def test_anonymous_cannot_list_orders_or_request_files(self):
+        client = APIClient()
+        self.assertEqual(client.get('/api/v1/orders/').status_code, 403)
+        self.assertEqual(client.post(f'/api/v1/files/{self.file.pk}/download/').status_code, 403)
+
+    @patch('core.services.boto3.client')
+    def test_signing_failure_returns_retryable_error_without_caching(self, s3):
+        from botocore.exceptions import BotoCoreError
+        order = self.order()
+        order.is_paid = True
+        order.save()
+        s3.side_effect = BotoCoreError()
+        response = self.client.post(f'/api/v1/files/{self.file.pk}/download/', **self.headers)
+        self.assertEqual(response.status_code, 503)
+        self.assertIn('no-store', response['Cache-Control'])
+
+    def test_checkout_key_cannot_be_replayed_by_another_user(self):
+        self.order()
+        self.client.force_login(self.other)
+        self.client.get('/api/v1/me/')
+        self.headers = {'HTTP_X_CSRFTOKEN': self.client.cookies['csrftoken'].value}
+        self.assertEqual(self.checkout().status_code, 409)
+        self.assertEqual(Order.objects.count(), 1)
+
+    def test_non_numeric_order_and_file_identifiers_return_404(self):
+        self.assertEqual(self.client.get('/api/v1/orders/invalid/').status_code, 404)
+        self.assertEqual(self.client.post('/api/v1/files/invalid/download/', **self.headers).status_code, 404)

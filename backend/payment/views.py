@@ -43,9 +43,16 @@ def _finish_paid_order_session(request, order):
         return
 
     cart = Cart(request)
-    if len(cart):
-        cart.clear()
-    request.session.pop("order_id", None)
+    for item in order.items.all():
+        key = str(item.product_id)
+        if key in cart.cart:
+            remaining = cart.cart[key]['quantity'] - item.quantity
+            if remaining > 0:
+                cart.cart[key]['quantity'] = remaining
+            else:
+                cart.cart.pop(key)
+    cart.save()
+    request.session.pop('order_id', None)
 
 
 @login_required
@@ -58,44 +65,13 @@ def payment_process(request: HttpRequest):
         is_paid=False,
     )
 
-    method = _zarinpal_method()
-    rial_total_price = order.get_total_price() * 10
-    request_data = {
-        "merchant_id": settings.ZARINPAL_MERCHANT_ID,
-        "amount": rial_total_price,
-        "description": f"#{order.id}:{order.user.first_name} {order.user.last_name}",
-        "callback_url": request.build_absolute_uri(
-            reverse("payment:payment_callback")
-        ),
-    }
-
+    from .services import start_payment, GatewayUnavailable
+    from orders.services import OrderConflict
     try:
-        response = requests.post(
-            f"https://{method}.zarinpal.com/pg/v4/payment/request.json",
-            json=request_data,
-            headers=_zarinpal_headers(),
-            timeout=ZARINPAL_TIMEOUT_SECONDS,
-        )
-        payload = _read_zarinpal_response(response)
-    except (requests.RequestException, ValueError, TypeError):
-        logger.exception("Zarinpal payment request failed for order %s", order.id)
-        messages.error(request, "ارتباط با درگاه پرداخت برقرار نشد. دوباره تلاش کنید.")
-        return redirect("order_create")
-
-    data = payload.get("data")
-    authority = data.get("authority") if isinstance(data, dict) else None
-    if not authority:
-        logger.warning(
-            "Zarinpal rejected payment request for order %s: %s",
-            order.id,
-            payload.get("errors"),
-        )
-        messages.error(request, "درگاه پرداخت درخواست را نپذیرفت.")
-        return redirect("order_create")
-
-    order.zarinpal_authority = authority
-    order.save(update_fields=["zarinpal_authority", "datetime_modified"])
-    return redirect(f"https://{method}.zarinpal.com/pg/StartPay/{authority}")
+        return redirect(start_payment(request, order.pk))
+    except (GatewayUnavailable, OrderConflict) as exc:
+        messages.error(request, str(exc.detail))
+        return redirect('order_create')
 
 
 def payment_callback_view(request: HttpRequest):
@@ -148,7 +124,11 @@ def payment_callback_view(request: HttpRequest):
         return redirect("home")
 
     payment_code = data.get("code")
-    if payment_code not in (100, 101):
+    reference = data.get("ref_id")
+    valid_reference = (not isinstance(reference, bool) and isinstance(reference, (str, int))
+                       and str(reference).isascii() and str(reference).isdigit()
+                       and len(str(reference)) <= 150 and int(reference) > 0)
+    if payment_code not in (100, 101) or not valid_reference:
         error = payload.get("errors") or data
         logger.warning(
             "Zarinpal rejected verification for order %s: %s",
