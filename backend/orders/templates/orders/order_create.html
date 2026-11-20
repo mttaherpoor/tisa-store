@@ -2,6 +2,7 @@
 
 {% load persian_translation_tags %}
 {% load i18n %}
+{% load home_assets %}
 {% load crispy_forms_tags %}
 {% load humanize %}
 
@@ -16,11 +17,13 @@
     <p class="lead mb-0">
       {% trans "Review your information and complete the payment to finalize your registration." %}
     </p>
+    </div>
   </div>
 </section>
 
 <section class="py-5">
   <div class="container">
+    <div data-checkout-panel>
     <div class="row g-5 mt-4">
 
       <!-- Checkout Form -->
@@ -108,6 +111,9 @@
       </div>
 
     </div>
+    </div>
   </div>
 </section>
 {% endblock %}
+
+{% block extra_js %}{% home_assets %}{% endblock %}

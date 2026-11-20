@@ -5,6 +5,8 @@ import { HomeSection, type SectionConfig } from './HomeSection';
 import './style.css';
 import { Account } from './Account';
 import { Cart } from './Cart';
+import { Checkout } from './Checkout';
+import { Orders } from './Orders';
 import { ProductActions } from './ProductActions';
 
 const client = new QueryClient();
@@ -26,15 +28,25 @@ for (const host of document.querySelectorAll<HTMLElement>('[data-home-section]')
   createRoot(target).render(<QueryClientProvider client={client}><Island host={host} config={{ kind: kind as SectionConfig['kind'], endpoint, detailBase, locale: document.documentElement.lang }} /></QueryClientProvider>);
 }
 
-for (const host of document.querySelectorAll<HTMLElement>('[data-account-section], [data-cart-panel], [data-product-actions]')) {
+for (const host of document.querySelectorAll<HTMLElement>('[data-account-section], [data-cart-panel], [data-product-actions], [data-checkout-panel], [data-orders-panel]')) {
   const target = document.createElement('div');
   target.className = 'tisa-home';
   host.before(target);
   const section = host.dataset.accountSection;
-  const content = host.hasAttribute('data-cart-panel') ? <Cart /> : host.hasAttribute('data-product-actions') ? <ProductActions productId={Number(host.dataset.productActions)} /> : <Account section={section as 'profile' | 'tickets' | 'wishlist'} />;
+  const content = host.hasAttribute('data-orders-panel') ? <Orders /> : host.hasAttribute('data-checkout-panel') ? <Checkout /> : host.hasAttribute('data-cart-panel') ? <Cart /> : host.hasAttribute('data-product-actions') ? <ProductActions productId={Number(host.dataset.productActions)} /> : <Account section={section as 'profile' | 'tickets' | 'wishlist'} />;
   function Panel() {
     useLayoutEffect(() => { host.style.display = 'none'; }, []);
     return content;
   }
   createRoot(target).render(<QueryClientProvider client={client}><Panel /></QueryClientProvider>);
 }
+
+function activateAccountTab() {
+  if (!location.hash) return;
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-bs-toggle="pill"]')) {
+    if (link.getAttribute('href') === location.hash) { link.click(); break; }
+  }
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', activateAccountTab, { once: true });
+else activateAccountTab();
+window.addEventListener('hashchange', activateAccountTab);

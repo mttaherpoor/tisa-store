@@ -1,0 +1,22 @@
+import { afterEach, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+const { get, post } = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
+vi.mock('./account-api', () => ({ accountApi: { get, post }, errorMessage: () => 'خطای شبکه' }));
+import { Checkout } from './Checkout';
+afterEach(() => { cleanup(); get.mockReset(); post.mockReset(); sessionStorage.clear(); });
+it('reuses the checkout key after a network failure and waits for explicit payment', async () => {
+  get.mockImplementation((url: string) => Promise.resolve({ data: url.includes('/me/') ? { id:1, first_name:'Test', last_name:'Buyer' } : { items:[{product:{id:1,title:'GIS'},quantity:1}], total_price:500 } }));
+  post.mockRejectedValueOnce(new Error('lost response')).mockResolvedValueOnce({ data: { id:9, is_paid:false, total_price:500 } });
+  render(<QueryClientProvider client={new QueryClient({ defaultOptions:{queries:{retry:false}} })}><Checkout /></QueryClientProvider>);
+  fireEvent.change(await screen.findByLabelText('تلفن'), { target:{value:'09120000000'} });
+  fireEvent.click(screen.getByRole('button', {name:'ثبت سفارش'}));
+  expect(await screen.findByRole('alert')).toHaveTextContent('خطای شبکه');
+  expect(post).toHaveBeenCalledTimes(1);
+  const key = post.mock.calls[0][1].checkout_key;
+  fireEvent.click(screen.getByRole('button', {name:'ثبت سفارش'}));
+  expect(await screen.findByRole('button', {name:'پرداخت با زرین‌پال'})).toBeInTheDocument();
+  await waitFor(() => expect(post).toHaveBeenCalledTimes(2));
+  expect(post.mock.calls[1][1].checkout_key).toBe(key);
+  expect(post.mock.calls.every(call => call[0] === '/api/v1/orders/checkout/')).toBe(true);
+});

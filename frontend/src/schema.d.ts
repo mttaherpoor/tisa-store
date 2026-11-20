@@ -132,6 +132,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/files/{id}/download/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["files_download_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health/": {
         parameters: {
             query?: never;
@@ -194,6 +210,86 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["me_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/orders/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["orders_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["orders_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{id}/files/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["orders_files_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{id}/pay/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["orders_pay_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/checkout/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["orders_checkout_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/posts/": {
@@ -380,6 +476,20 @@ export interface components {
             /** @default 1 */
             quantity: number;
         };
+        Checkout: {
+            /** Format: uuid */
+            checkout_key: string;
+            /** نام */
+            first_name: string;
+            /** نام خانوادگی */
+            last_name: string;
+            /** شماره موبایل */
+            phone_number: string;
+            /** آدرس کامل */
+            address?: string;
+            /** یادداشت سفارش */
+            order_notes?: string;
+        };
         /**
          * @description * `begin` - Beginner
          *     * `inter` - Intermediate
@@ -387,6 +497,11 @@ export interface components {
          * @enum {string}
          */
         DifficultyEnum: "begin" | "inter" | "advnc";
+        DownloadLink: {
+            /** Format: uri */
+            download_url: string;
+            expires_in: number;
+        };
         FAQ: {
             readonly id: number;
             /** سؤال */
@@ -398,6 +513,37 @@ export interface components {
              * Format: int64
              */
             order?: number;
+        };
+        Order: {
+            readonly id: number;
+            /** پرداخت شده؟ */
+            is_paid?: boolean;
+            /** نام */
+            first_name: string;
+            /** نام خانوادگی */
+            last_name: string;
+            /** شماره موبایل */
+            phone_number: string;
+            /** آدرس کامل */
+            address?: string;
+            /** یادداشت سفارش */
+            order_notes?: string;
+            /**
+             * ایجاد‌شد
+             * Format: date-time
+             */
+            readonly datetime_created: string;
+            readonly items: components["schemas"]["OrderItem"][];
+            readonly total_price: number;
+        };
+        OrderItem: {
+            readonly id: number;
+            readonly product_id: number;
+            readonly title: string;
+            readonly slug: string;
+            readonly quantity: number;
+            /** Format: int64 */
+            price: number;
         };
         PaginatedBlogCategoryList: {
             /** @example 123 */
@@ -443,6 +589,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["FAQ"][];
+        };
+        PaginatedOrderList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Order"][];
         };
         PaginatedPathList: {
             /** @example 123 */
@@ -557,6 +718,10 @@ export interface components {
             difficulty?: components["schemas"]["DifficultyEnum"];
             readonly steps: components["schemas"]["Step"][];
         };
+        PaymentStart: {
+            /** Format: uri */
+            payment_url: string;
+        };
         Post: {
             readonly id: number;
             slug: string;
@@ -600,6 +765,11 @@ export interface components {
             last_name?: string;
             /** Format: uri */
             profile_image?: string;
+        };
+        PurchasedFile: {
+            readonly id: number;
+            readonly filename: string;
+            readonly title: string;
         };
         /**
          * @description * `o` - Open
@@ -865,6 +1035,28 @@ export interface operations {
             };
         };
     };
+    files_download_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this video file. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DownloadLink"];
+                };
+            };
+        };
+    };
     api_health: {
         parameters: {
             query?: never;
@@ -973,6 +1165,129 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Profile"];
+                };
+            };
+        };
+    };
+    orders_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedOrderList"];
+                };
+            };
+        };
+    };
+    orders_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this order. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Order"];
+                };
+            };
+        };
+    };
+    orders_files_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this order. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchasedFile"][];
+                };
+            };
+        };
+    };
+    orders_pay_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this order. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentStart"];
+                };
+            };
+        };
+    };
+    orders_checkout_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Checkout"];
+                "application/x-www-form-urlencoded": components["schemas"]["Checkout"];
+                "multipart/form-data": components["schemas"]["Checkout"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Order"];
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Order"];
                 };
             };
         };
