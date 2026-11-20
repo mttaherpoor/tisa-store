@@ -9,3 +9,8 @@ staticfiles/
 htmls/
 Lvenv/
 media/
+
+# Frontend build artifacts
+frontend/node_modules/
+backend/static/home/
+frontend/coverage/
