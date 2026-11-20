@@ -12,3 +12,17 @@ class ProductSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
         fields = ("id", "slug", "title", "short_description", "description", "price", "image", "category")
+
+
+from .models import Wishlist
+
+
+class WishlistSerializer(serializers.ModelSerializer):
+    product = ProductSerializer(read_only=True)
+    product_id = serializers.PrimaryKeyRelatedField(
+        queryset=Product.objects.filter(active=True), source='product', write_only=True
+    )
+
+    class Meta:
+        model = Wishlist
+        fields = ('id', 'product', 'product_id')

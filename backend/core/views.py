@@ -164,6 +164,10 @@ class ApiRootView(APIView):
         return Response(
             {
                 "version": "v1",
+                "me": request.build_absolute_uri(reverse("apis:me")),
+                "cart": request.build_absolute_uri(reverse("apis:cart:cart-list")),
+                "tickets": request.build_absolute_uri(reverse("apis:core:ticket-list")),
+                "wishlist": request.build_absolute_uri(reverse("apis:products:wishlist-list")),
                 "health": request.build_absolute_uri(reverse("apis:health")),
                 "schema": request.build_absolute_uri(reverse("apis:schema")),
                 "docs": request.build_absolute_uri(reverse("apis:swagger-ui")),
@@ -187,3 +191,34 @@ class HealthCheckView(APIView):
     )
     def get(self, request):
         return Response({"status": "ok", "api_version": "v1"})
+
+
+from django.middleware.csrf import get_token
+from rest_framework import generics, mixins, viewsets
+from rest_framework.permissions import IsAuthenticated
+from .serializers import ProfileSerializer, TicketSerializer
+
+
+class MeView(generics.RetrieveUpdateAPIView):
+    serializer_class = ProfileSerializer
+    permission_classes = [IsAuthenticated]
+    http_method_names = ['get', 'patch', 'head', 'options']
+
+    def get_object(self):
+        get_token(self.request)
+        return self.request.user
+
+
+class TicketViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
+                    mixins.CreateModelMixin, viewsets.GenericViewSet):
+    queryset = Ticket.objects.none()
+    serializer_class = TicketSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return Ticket.objects.none()
+        return Ticket.objects.filter(user=self.request.user).order_by('-datetime_created', '-pk')
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)

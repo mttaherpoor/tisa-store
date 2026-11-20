@@ -2,15 +2,17 @@ from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
 from rest_framework.routers import SimpleRouter
 
-from core.views import ApiRootView, HealthCheckView
-from products.views import ProductViewSet, ProductCategoryViewSet
+from core.views import ApiRootView, HealthCheckView, MeView, TicketViewSet
+from products.views import ProductViewSet, ProductCategoryViewSet, WishlistViewSet
 from blog.views import PostViewSet, BlogCategoryViewSet
 from learning.views import PathViewSet
 from pages.views import FAQViewSet
+from cart.views import CartViewSet
 
 app_name = "apis"
 
 urlpatterns = [
+    path("v1/me/", MeView.as_view(), name="me"),
     path("v1/", ApiRootView.as_view(), name="root"),
     path("v1/health/", HealthCheckView.as_view(), name="health"),
     path("schema/", SpectacularAPIView.as_view(), name="schema"),
@@ -19,7 +21,9 @@ urlpatterns = [
 ]
 
 for application, resources in [
-    ("products", [("products", ProductViewSet, "product"), ("product-categories", ProductCategoryViewSet, "product-category")]),
+    ("core", [("tickets", TicketViewSet, "ticket")]),
+    ("cart", [("cart", CartViewSet, "cart")]),
+    ("products", [("wishlist", WishlistViewSet, "wishlist"), ("products", ProductViewSet, "product"), ("product-categories", ProductCategoryViewSet, "product-category")]),
     ("blog", [("posts", PostViewSet, "post"), ("blog-categories", BlogCategoryViewSet, "blog-category")]),
     ("learning", [("learning-paths", PathViewSet, "learning-path")]),
     ("pages", [("faqs", FAQViewSet, "faq")]),

@@ -110,3 +110,27 @@ class ProductViewSet(PublicViewSet):
 class ProductCategoryViewSet(PublicViewSet):
     queryset = ProductCategory.objects.order_by("pk")
     serializer_class = ProductCategorySerializer
+
+
+from rest_framework import mixins, viewsets
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from .serializers import WishlistSerializer
+
+
+class WishlistViewSet(mixins.ListModelMixin, mixins.CreateModelMixin,
+                      mixins.DestroyModelMixin, viewsets.GenericViewSet):
+    queryset = Wishlist.objects.none()
+    serializer_class = WishlistSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return Wishlist.objects.none()
+        return Wishlist.objects.filter(user=self.request.user, product__active=True).select_related('product__category').order_by('-datetime_created', '-pk')
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        item, created = Wishlist.objects.get_or_create(user=request.user, product=serializer.validated_data['product'])
+        return Response(self.get_serializer(item).data, status=201 if created else 200)
