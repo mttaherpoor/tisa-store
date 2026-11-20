@@ -2,6 +2,7 @@
 {% load static %}
 {% load i18n %}
 {% load humanize %}
+{% load home_assets %}
 
 {% block page_title %}
 {% trans "TisaVista | Spatial Intelligence for Planning & Decision Support" %}
@@ -240,7 +241,7 @@
       {% trans "Featured Learning Paths" %}
     </h2>
 
-    <div class="row g-4">
+    <div class="row g-4" data-home-section data-kind="learning-paths" data-endpoint="{% url 'apis:learning:learning-path-list' %}?page_size=3" data-detail-base="{% url 'learning_path_list' %}">
       {% for learning_path in featured_learning_paths %}
       <div class="col-md-4">
         <article class="card h-100 shadow-sm border-0">
@@ -300,7 +301,7 @@
         <p class="lead mb-5">{% trans "Start learning today — no payment required" %}</p>
       </div>
 
-      <div class="row g-4">  
+      <div class="row g-4" data-home-section data-kind="posts" data-endpoint="{% url 'apis:blog:post-list' %}?page_size=3&amp;free_resources=true" data-detail-base="{% url 'post-list' %}">
         {% for post in posts %}
           <div class="col-md-6 col-lg-4">
             <article class="card h-100 shadow-sm border-0">
@@ -336,6 +337,23 @@
     </div>
   </section>
   
+
+<section class="py-5"><div class="container">
+  <h2 class="text-center display-5 fw-bold mb-5">{% trans "Professional Courses" %}</h2>
+  <div class="row g-4" data-home-section data-kind="products" data-endpoint="{% url 'apis:products:product-list' %}?page_size=3" data-detail-base="{% url 'product-list' %}">
+    {% for product in products %}<div class="col-md-4"><article class="card h-100"><div class="card-body">
+      <h3 class="h5">{{ product.title }}</h3><p>{{ product.short_description }}</p>
+      <p>{{ product.price|intcomma }} {% trans "Toman" %}</p><a href="{{ product.get_absolute_url }}">{% trans "View details" %}</a>
+    </div></article></div>{% empty %}<p>{% trans "No products available yet." %}</p>{% endfor %}
+  </div>
+</div></section>
+<section class="py-5 bg-light"><div class="container">
+  <h2 class="text-center display-5 fw-bold mb-5">{% trans "Frequently Asked Questions" %}</h2>
+  <div data-home-section data-kind="faqs" data-endpoint="{% url 'apis:pages:faq-list' %}?page_size=100" data-detail-base="/">
+    {% for faq in faqs %}<details><summary>{{ faq.question }}</summary><p>{{ faq.answer }}</p></details>{% empty %}<p>{% trans "No questions available yet." %}</p>{% endfor %}
+  </div>
+</div></section>
+
 <!-- Final CTA -->
 <section class="py-5 text-center text-white"
           style="background:#0F172A;">
@@ -351,3 +369,4 @@
   </div>
 </section>  
 {% endblock %}
+{% block extra_js %}{% home_assets %}{% endblock %}

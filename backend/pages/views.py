@@ -15,8 +15,8 @@ class HomePageView(TemplateView):
     template_name = "pages/home.html"
 
     def get_context_data(self, **kwargs):
-        products = Product.objects.all()[:3]
-        posts = Post.objects.all()[:3]
+        products = Product.objects.filter(active=True).select_related("category").order_by("-datetime_created", "-pk")[:3]
+        posts = Post.objects.filter(status="pub", is_free_resource=True).order_by("-datetime_created", "-pk")[:3]
         faqs = FAQ.objects.all()
         featured_learning = LearningPath.objects.filter(is_active=True).order_by("order", "title")[:3]
 
