@@ -77,7 +77,6 @@ INSTALLED_APPS = [
     "payment",
     "blog",
     'learning',
-    'apis',
 ]
 
 INSTALLED_APPS += [
@@ -272,7 +271,7 @@ REST_FRAMEWORK = {
         "rest_framework.permissions.AllowAny",
     ],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
-    "DEFAULT_PAGINATION_CLASS": "apis.pagination.DefaultPageNumberPagination",
+    "DEFAULT_PAGINATION_CLASS": "config.api.DefaultPageNumberPagination",
     "PAGE_SIZE": 20,
     "DEFAULT_THROTTLE_CLASSES": [
         "rest_framework.throttling.AnonRateThrottle",
@@ -282,7 +281,7 @@ REST_FRAMEWORK = {
         "anon": "60/minute",
         "user": "120/minute",
     },
-    "EXCEPTION_HANDLER": "apis.exceptions.api_exception_handler",
+    "EXCEPTION_HANDLER": "config.api.api_exception_handler",
 }
 
 SPECTACULAR_SETTINGS = {

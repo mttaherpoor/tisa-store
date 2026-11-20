@@ -47,3 +47,17 @@ class ContactUsPageView(FormView):
         context = super().get_context_data(**kwargs)
         context['signup_url'] = reverse_lazy('account_signup')  # example
         return context
+
+
+# Public read-only API
+from config.api import PublicViewSet
+from rest_framework.exceptions import ValidationError
+from drf_spectacular.utils import extend_schema_view, extend_schema, OpenApiParameter
+from django.db.models import Prefetch
+from .models import FAQ
+from .serializers import FAQSerializer
+
+class FAQViewSet(PublicViewSet):
+    queryset = FAQ.objects.order_by("order", "pk")
+    serializer_class = FAQSerializer
+    search_fields = ["question", "answer"]

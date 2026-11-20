@@ -91,3 +91,22 @@ def remove_from_wishlist(request, product_id):
     product = get_object_or_404(Product, id=product_id, active=True)
     Wishlist.objects.filter(user=request.user, product=product).delete()
     return redirect(request.META.get('HTTP_REFERER', '/'))
+
+
+# Public read-only API
+from config.api import PublicViewSet
+from rest_framework.exceptions import ValidationError
+from drf_spectacular.utils import extend_schema_view, extend_schema, OpenApiParameter
+from django.db.models import Prefetch
+from .models import Product, Category as ProductCategory
+from .serializers import ProductCategorySerializer, ProductSerializer
+
+@extend_schema_view(list=extend_schema(parameters=[OpenApiParameter("category", int)]))
+class ProductViewSet(PublicViewSet):
+    queryset = Product.objects.filter(active=True).select_related("category").order_by("-datetime_created", "-pk")
+    serializer_class = ProductSerializer
+    lookup_field = "slug"
+
+class ProductCategoryViewSet(PublicViewSet):
+    queryset = ProductCategory.objects.order_by("pk")
+    serializer_class = ProductCategorySerializer

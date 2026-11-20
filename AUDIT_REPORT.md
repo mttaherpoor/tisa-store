@@ -230,6 +230,16 @@ TisaVista یک برنامهٔ Django server-rendered با PostgreSQL، django-al
 
 ### فاز ۴ — APIهای عمومی read-only
 
+**وضعیت اجرا: تکمیل پیاده‌سازی و تست محلی، ۲۰ نوامبر ۲۰۲۶**
+
+شاخهٔ فاز: `codex/phase-4-public-api`. serializerها در `serializers.py` و ViewSetها در `views.py` اپ‌های products، blog، learning و pages قرار دارند. پوشهٔ apis فقط `urls.py` دارد؛ namespaceهای هر اپ زیر namespace اصلی apis ثبت شده‌اند (برای نمونه `apis:products:product-list`). ابزارهای مشترک API در `config/api.py` و تست‌های API در core نگهداری می‌شوند.
+
+مسیرهای عمومی صفحه‌بندی‌شدهٔ `/api/v1/products/`، `/api/v1/product-categories/`، `/api/v1/posts/`، `/api/v1/blog-categories/`، `/api/v1/learning-paths/` و `/api/v1/faqs/` اضافه شدند؛ هر منبع endpoint جزئیات نیز دارد (محصول، مقاله و مسیر با slug؛ سایر منابع با ID). گام‌ها داخل مسیر یادگیری ارائه می‌شوند. جست‌وجوی `search`، فیلتر `category` برای محصول/مقاله و `free_resources=true|false` برای مقاله فراهم است. قیمت مطابق مدل به تومان است.
+
+محصول غیرفعال، مقالهٔ draft و مسیر غیرفعال حتی در جزئیات در دسترس نیستند؛ ارجاع گام به محصول غیرفعال null است. فیلدهای نویسنده، PDF و رسانهٔ محافظت‌شده منتشر نمی‌شوند. ارتباط‌ها با select_related/prefetch_related بارگیری می‌شوند. API root پیوند منابع را ارائه می‌کند.
+
+اعتبارسنجی: ۷۰ تست Django موفق (شامل ۵ تست جدید کاتالوگ و ۷ تست پایهٔ API) با SQLite موقت و تنظیمات آزمایشی؛ OpenAPI با `--validate --fail-on-warn` بدون خطا/هشدار تولید شد. این دور روی PostgreSQL یا مرورگر اجرا نشده است. تغییرات پایان خطوط قبلی دست‌نخورده ماندند.
+
 - products/categories، learning paths/steps، blog/categories و FAQ
 - فقط active/published؛ بهینه‌سازی `select_related/prefetch_related`
 - تست permission، filtering، pagination و query count

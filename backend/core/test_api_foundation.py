@@ -3,7 +3,7 @@ from django.test import TestCase
 from django.urls import reverse
 from rest_framework.exceptions import ValidationError
 
-from .exceptions import api_exception_handler
+from config.api import api_exception_handler
 
 
 class ApiFoundationTests(TestCase):
@@ -44,7 +44,7 @@ class ApiFoundationTests(TestCase):
     def test_api_uses_shared_exception_handler(self):
         self.assertEqual(
             settings.REST_FRAMEWORK["EXCEPTION_HANDLER"],
-            "apis.exceptions.api_exception_handler",
+            "config.api.api_exception_handler",
         )
 
     def test_exception_handler_returns_stable_error_envelope(self):

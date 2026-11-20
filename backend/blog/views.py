@@ -153,3 +153,32 @@ class CategoryCreateView(LoginRequiredMixin, UserPassesTestMixin, generic.Create
     # فقط ادمین‌ها اجازه ایجاد پست داشته باشن
     def test_func(self):
         return self.request.user.is_staff
+
+
+# Public read-only API
+from config.api import PublicViewSet
+from rest_framework.exceptions import ValidationError
+from drf_spectacular.utils import extend_schema_view, extend_schema, OpenApiParameter
+from django.db.models import Prefetch
+from .models import Post, Category as BlogCategory
+from .serializers import BlogCategorySerializer, PostSerializer
+
+@extend_schema_view(list=extend_schema(parameters=[OpenApiParameter("category", int), OpenApiParameter("free_resources", bool)]))
+class PostViewSet(PublicViewSet):
+    queryset = Post.objects.filter(status="pub").select_related("category").order_by("-datetime_created", "-pk")
+    serializer_class = PostSerializer
+    lookup_field = "slug"
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        value = self.request.query_params.get("free_resources")
+        if value is not None:
+            if value not in ("true", "false"):
+                raise ValidationError({"free_resources": "Expected true or false."})
+            queryset = queryset.filter(is_free_resource=value == "true")
+        return queryset
+
+class BlogCategoryViewSet(PublicViewSet):
+    queryset = BlogCategory.objects.order_by("pk")
+    serializer_class = BlogCategorySerializer
+    search_fields = ["name"]
