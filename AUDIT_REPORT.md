@@ -247,6 +247,14 @@ TisaVista یک برنامهٔ Django server-rendered با PostgreSQL، django-al
 
 ### فاز ۵ — React از هوم‌پیج
 
+**وضعیت اجرا: پیاده‌سازی محلی روی `codex/phase-5-react-home`؛ بررسی بصری مرورگر باقی است.**
+
+پایهٔ Vite، React، TypeScript strict، pnpm، Tailwind، Axios و TanStack Query در `frontend/` اضافه شد. چهار جزیرهٔ React برای مسیرهای یادگیری، منابع رایگان، دوره‌ها و FAQ از API واقعی same-origin استفاده می‌کنند؛ معرفی، تیم، metadata و آدرس `/` در Django باقی مانده‌اند. محتوای server-rendered در نبود JavaScript یا build در دسترس است. هوم‌پیج اکنون فقط محصول فعال و مقالهٔ منتشرشدهٔ رایگان را نمایش می‌دهد.
+
+برچسب‌های فارسی/انگلیسی، اعداد محلی، حالت loading/empty/error، تلاش دوباره، لینک‌های قابل دسترسی، شبکهٔ responsive و FAQ با کنترل native صفحه‌کلید اضافه شد. typeهای frontend از schema واقعی در `api-schema.yml` تولید می‌شوند. build هش‌دار در `backend/static/home/` قرار می‌گیرد و template tag آن را از manifest بارگذاری می‌کند؛ راهنمای build پیش از collectstatic در `frontend/README.md` ثبت شده است.
+
+اعتبارسنجی: build و TypeScript موفق؛ ۵ تست React برای loading، داده/لینک/قیمت، empty، بازیابی خطا و FAQ امن؛ ۷۱ تست Django با SQLite موقت موفق. ابزار مرورگر هنگام راه‌اندازی با خطای داخلی Statsig متوقف شد؛ تأیید بصری responsive و آزمون واقعی صفحه‌کلید هنوز انجام نشده است. این مرحله روی PostgreSQL یا production اجرا نشده و تغییرات روی برنچ فاز پنجم کامیت شده‌اند.
+
 - Vite + React + TypeScript strict + Tailwind + TanStack Query
 - شروع از هوم‌پیج طبق تصمیم کاربر، ترجیحاً به‌شکل island/hybrid برای حفظ SEO و URL فعلی
 - طراحی RTL واقعی، loading/empty/error، responsive و accessibility
