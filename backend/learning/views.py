@@ -29,7 +29,7 @@ class LearningPathDetailView(ActiveLearningPathMixin, DetailView):
 
 
 # Public read-only API
-from config.api import PublicViewSet
+from config.viewsets import PublicViewSet
 from rest_framework.exceptions import ValidationError
 from drf_spectacular.utils import extend_schema_view, extend_schema, OpenApiParameter
 from django.db.models import Prefetch

@@ -225,3 +225,19 @@ class PurchasedFileViewSet(viewsets.GenericViewSet):
     def download(self, request, pk=None):
         file = purchased_file(request.user, pk)
         return Response({'download_url': download_link(file), 'expires_in': 600})
+
+
+class ReadinessView(APIView):
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    throttle_classes = []
+
+    @extend_schema(operation_id='api_readiness', tags=['system'], responses={200: dict, 503: dict})
+    def get(self, request):
+        from django.db import connection, DatabaseError
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute('SELECT 1')
+        except DatabaseError:
+            return Response({'status': 'unavailable'}, status=503)
+        return Response({'status': 'ready'})
