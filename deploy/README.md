@@ -1,0 +1,71 @@
+# Release and rollback
+
+The production image builds React with the locked pnpm dependencies, then copies its hashed assets and manifest into Django. Both Compose files now use the repository root as their build context. `.env`, local environments, credentials and node_modules are excluded from the context.
+
+## Configuration
+
+Keep secrets in the existing untracked `.env`. Required deployment values include the existing Django/database/mail/Zarinpal variables and:
+
+- `DOCKER_COMPOSE_DJANGO_DEBUG=False` and a strong unique Django secret.
+- `DOCKER_COMPOSE_DJANGO_ALLOWED_HOSTS`: the public hostname plus `localhost` for the container health check.
+- `DOCKER_COMPOSE_DJANGO_CSRF_TRUSTED_ORIGINS`: exact public HTTPS origin(s).
+- `DJANGO_SITE_URL`: public HTTPS origin used for canonical URLs and sitemap, e.g. `https://tisavista.ir`.
+- `DJANGO_S3_ENDPOINT_URL`: public HTTPS endpoint reachable by customers, e.g. `https://files.example.com`. A private `minio:9000` hostname produces download links that browsers cannot reach. Keep the videos bucket private; never add anonymous bucket access.
+- `DJANGO_MEDIA_ROOT=/app/media` for the mounted public image volume (the container default).
+- `DJANGO_SECURE_SSL_REDIRECT=True` in HTTPS production. For a deliberately local HTTP smoke check only, set this false and use the existing preview settings; secure session/CSRF cookies require HTTPS in production.
+- `DJANGO_HSTS_SECONDS`: default 0. Enable a bounded value only after validating TLS and rollback for the deployed hostname. Subdomain/preload HSTS remains disabled by default.
+
+`edge` binds only to `127.0.0.1:8088` by default (`TISA_HTTP_PORT` changes it). A trusted host TLS proxy forwards the public hostname and replaces X-Forwarded-Proto with `https`. Do not expose this internal HTTP listener directly to the Internet. The proxy routes all Django/API/auth/callback paths to one backend. Hashed Vite assets are immutable; other static assets have a short cache lifetime. Public image uploads are served as attachments with nosniff; protected course storage is never mounted in Nginx.
+
+The existing external network `shared_net` and volumes `tisa_db`, `tisa_static`, `tisa_media`, `tisa_protected` are retained. Confirm these names refer to the intended environment before release. No production resources are provisioned automatically.
+
+## Validate and build
+
+```sh
+cd frontend
+pnpm install --frozen-lockfile
+pnpm build
+pnpm test
+cd ../backend
+python manage.py test core products blog learning pages cart orders payment --settings=config.test_settings --noinput
+python manage.py spectacular --settings=config.test_settings --validate --fail-on-warn --file ../api-schema.yml
+cd ../frontend
+pnpm types
+cd ..
+docker compose config --quiet
+export TISA_IMAGE=tisa-store:release-YYYYMMDD-N
+docker compose build backend
+```
+
+Use PostgreSQL for release tests by setting `TISA_TEST_POSTGRES_HOST`, `TISA_TEST_POSTGRES_DB`, `TISA_TEST_POSTGRES_USER`, `TISA_TEST_POSTGRES_PASSWORD` and optionally `TISA_TEST_POSTGRES_PORT`. These are separate from application database settings. Test runners create/delete a test database; the role must have CREATEDB. The row-locking tests intentionally skip on SQLite.
+
+## Release
+
+1. Record the previous immutable image tag, current migration list and current volume names. Keep the previous image locally or in your registry.
+2. Back up the database and public/protected media before schema changes; verify that the backup can be restored into a separate database. For a running database service:
+
+   ```sh
+   mkdir -p backups
+   docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > backups/pre-release.dump
+   ```
+
+3. Review `python manage.py migrate --plan` in the candidate image, then run `docker compose run --rm backend python manage.py migrate --noinput` with the intended `.env`/image tag. Phase 7 adds only a nullable UUID checkout key; earlier orders remain valid.
+4. Start the release with `docker compose up -d backend edge`. The backend collects static files before Gunicorn starts. Wait for container readiness (`/api/v1/ready/` checks the database); `/api/v1/health/` only checks process liveness.
+5. Over the final HTTPS origin verify home, product/blog/path detail pages, CSS/JS, `/robots.txt`, `/sitemap.xml`, login/CSRF, cart, profile and ownership denials. Use mocked/sandbox payment and an isolated order for checkout/callback/download; do not use production payment credentials for a smoke test.
+6. Verify logs with `docker compose logs --tail=100 backend edge`. Keep access logs private and rotate them through the Docker logging driver or host policy; do not log tokens, payment payloads or signed download URLs.
+
+Gunicorn uses a bounded 60-second timeout; gateway HTTP calls have their existing 10-second timeout. Readiness failures return a generic 503 without database connection details.
+
+## Rollback
+
+Stop writes if a schema/data problem is suspected. Set `TISA_IMAGE` to the recorded previous tag and run `docker compose up -d --no-build backend edge`. Startup collects that image's static assets into the shared static volume; keep older hashed assets until old browser sessions expire. The nullable checkout-key migration can remain in place when reverting to phase 6 code. Never reverse migrations or restore a database backup on an active system without assessing newer orders and payments first. Restore backups only in a coordinated maintenance window after preserving any newer transactions.
+
+## Verification limits
+
+Local test results and browser checks are recorded in `AUDIT_REPORT.md`. CI browser tests use isolated fixtures and gateway mocks; they do not verify a production TLS proxy, real payment credentials or real S3 bucket policy. Those environment-specific checks must be completed on the target deployment before opening it to customers.
+
+The Docker user `app` must be able to write the public media/static volumes. If the previous deployment wrote public uploads to `/var/www/media`, copy those files into the retained media volume before switching to `/app/media`; changing a mount path does not move existing files. Check this in staging and keep the old container/backup until migration is verified.
+
+Browser suite: `TISA_E2E_PYTHON=/absolute/path/to/python pnpm --dir frontend test:e2e` after installing Chromium with Playwright. It starts its own server on port 8099 and seeds only `/tmp/tisa-e2e.sqlite3`. The seeding command refuses normal application settings. CI runs both desktop and mobile projects. This suite is separate from Vitest; only `src/**/*.test.{ts,tsx}` belongs to the component suite.
+
+`check --deploy` may report HSTS subdomain/preload warnings with the deliberately conservative defaults. Do not silence them by enabling these options before every affected subdomain has working HTTPS and an operational rollback plan.

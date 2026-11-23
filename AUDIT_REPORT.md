@@ -298,6 +298,16 @@ React به checkout، اقدام جداگانهٔ پرداخت، سفارش‌ه
 
 ### فاز ۸ — کیفیت و استقرار
 
+**وضعیت اجرا: پیاده‌سازی روی `codex/phase-8-release-quality`، ۲۳ نوامبر ۲۰۲۶؛ ثبت در کامیت‌های موضوعی. انتشار عمومی انجام نشده است.**
+
+تصویر چندمرحله‌ای Docker اکنون فرانت را با lockfile می‌سازد و assetهای هش‌دار و manifest را همراه backend اجرا می‌کند. Nginx مسیریابی same-origin و cache فایل‌های هش‌دار را فراهم می‌کند؛ فرایند برنامه non-root است. readiness دیتابیس، logging کنسول، تنظیمات HTTPS و راهنمای TLS، migration، backup و rollback اضافه شد. فایل‌های محیطی، بکاپ‌ها و وابستگی‌های محلی از build context حذف شدند. import دوری تنظیمات DRF نیز با انتقال PublicViewSet به ماژول مستقل اصلاح شد.
+
+metadata و canonical، Open Graph، robots و sitemap فقط برای محتوای عمومی اضافه شد. تصویر hero از حدود ۲ مگابایت به ۱۳۸ کیلوبایت WebP کاهش یافت؛ favicon و تصویر اشتراک‌گذاری فراهم شد. نام قابل‌دسترسی سبد، ساختار headingها و عرض منوی موبایل اصلاح شد. build سقف gzip برابر ۱۴۰ KiB برای JavaScript و ۶ KiB برای CSS را کنترل می‌کند؛ نتیجهٔ فعلی ۱۰۸۷۱۱ و ۱۱۱۳ بایت است.
+
+CI شامل PostgreSQL، تست‌های Django و React، بررسی قرارداد OpenAPI و Playwright/axe است. تنظیمات مستقل تست و seed محافظت‌شدهٔ مرورگر از دیتابیس و درگاه واقعی استفاده نمی‌کنند. اعتبارسنجی این دور: ۱۰۰ تست Django روی PostgreSQL موقت داخل تصویر نهایی موفق؛ SQLite نیز موفق با ردشدن دو تست مخصوص PostgreSQL؛ ۱۰ تست React و build موفق؛ schema معتبر و مطابق فایل ثبت‌شده؛ تصویر production ساخته شد و وجود manifest و نبود `.env` داخل آن بررسی شد. Compose از نظر ساختار معتبر است؛ تنظیمات توسعه برای متغیرهای محیطی موجودنبوده هشدار دارد.
+
+چهار سناریوی Playwright دسکتاپ/موبایل شناسایی شدند، اما اجرای واقعی مرورگر و axe در این دور انجام نشد. موفقیت CI، بررسی کامل مرورگر، TLS محیط مقصد و اتصال واقعی S3/درگاه پیش از انتشار باید تأیید شوند؛ ساخت تصویر به‌معنی استقرار عمومی نیست.
+
 - Playwright، Vitest، تست Django/API، accessibility و performance budget
 - SEO metadata، sitemap/robots، image optimization و asset pipeline
 - same-origin routing برای API و Vite assets، logging و health checks
