@@ -50,7 +50,7 @@ class ContactUsPageView(FormView):
 
 
 # Public read-only API
-from config.api import PublicViewSet
+from config.viewsets import PublicViewSet
 from rest_framework.exceptions import ValidationError
 from drf_spectacular.utils import extend_schema_view, extend_schema, OpenApiParameter
 from django.db.models import Prefetch
@@ -61,3 +61,11 @@ class FAQViewSet(PublicViewSet):
     queryset = FAQ.objects.order_by("order", "pk")
     serializer_class = FAQSerializer
     search_fields = ["question", "answer"]
+
+
+from django.http import HttpResponse
+from django.conf import settings
+
+
+def robots_txt(request):
+    return HttpResponse('User-agent: *\nDisallow: /accounts/\nDisallow: /cart/\nDisallow: /order/\nDisallow: /payment/\nDisallow: /admin/\nDisallow: /api/\nSitemap: ' + settings.SITE_URL.rstrip('/') + '/sitemap.xml\n', content_type='text/plain')

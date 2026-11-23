@@ -1,4 +1,6 @@
 {% load static %}
+{% load seo %}
+{% seo_metadata as metadata %}
 {% load i18n %}
 {% load url_filters %}
 
@@ -12,28 +14,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <title>
-    {% block page_title %}TisaVista | GIS, Spatial Intelligence & Decision Support{% endblock %}
+    {% block page_title %}{{ metadata.title }}{% endblock %}
   </title>
   
-  <meta name="description" content="Learn GIS, Spatial Analysis, Python for GIS, PostGIS and Spatial Decision Support through real-world urban, environmental and planning projects. Practical skills, datasets and professional workflows.">
+  <meta name="description" content="{{ metadata.description }}">
+  <meta name="robots" content="{{ metadata.robots }}">
   <meta name="theme-color" content="#0F172A">
 
   <!-- Open Graph -->
-  <meta property="og:title" content="{% block og_title %}TisaVista | GIS, Spatial Intelligence & Decision Support{% endblock %}">
-  <meta property="og:description" content="{% block og_description %}Practical GIS, Spatial Analysis, Python for GIS, PostGIS and Spatial Decision Support training for urban planners and professionals.{% endblock %}">
+  <meta property="og:title" content="{% block og_title %}{{ metadata.title }}{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{{ metadata.description }}{% endblock %}">
   <meta property="og:type" content="website">
-  <meta property="og:locale" content="en_US">
+  <meta property="og:locale" content="{{ metadata.locale }}">
   <meta property="og:site_name" content="TisaVista">
-  <meta property="og:image" content="{% static 'images/og-cover.jpg' %}">
+  <meta property="og:image" content="{{ metadata.image }}">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="{% block twitter_title %}TisaVista | GIS, Spatial Intelligence & Decision Support{% endblock %}">
-  <meta name="twitter:description" content="{% block twitter_description %}Practical GIS, Spatial Analysis, Python for GIS and Spatial Decision Support.{% endblock %}">
+  <meta name="twitter:title" content="{% block twitter_title %}{{ metadata.title }}{% endblock %}">
+  <meta name="twitter:description" content="{% block twitter_description %}{{ metadata.description }}{% endblock %}">
 
-  <link rel="canonical" href="https://tisavista.ir{{ request.path }}">
+  <link rel="canonical" href="{{ metadata.canonical }}">
 
-  <link rel="icon" href="{% static 'images/favicon.ico' %}">
+  <link rel="icon" href="{% static 'images/favicon.png' %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 

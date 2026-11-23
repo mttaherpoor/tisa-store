@@ -2,7 +2,7 @@ body {
     font-family: 'Vazir', sans-serif;
     background-color: #F3F4F6;
   }
-/*   
+/*
   .hero-section {
     background: linear-gradient(135deg, #38BDF8, #4ADE80);
     color: white;
@@ -24,7 +24,7 @@ body {
     position: relative;
   }
 
-/* 
+/*
   .hero-section::before {
     content: '';
     position: absolute;
@@ -42,35 +42,41 @@ body {
     font-size: 2.5rem;
     font-weight: bold;
   }
-  
+
   .product-card {
     transition: transform 0.3s;
   }
-  
+
   .product-card:hover {
     transform: scale(1.05);
   }
-  
+
   .filter-btn { margin: 5px; }
-  
+
   .promo-card {
     background: linear-gradient(135deg, #F97316, #FFBB33);
     color: white;
   }
-  
+
   .newsletter-section {
     background-color: #fff;
     padding: 60px 0;
   }
-  
+
   .footer {
     background-color: #1a1a1a;
     color: white;
     padding: 40px 0;
   }
-  
+
   .product-icon {
     font-size: 1.5rem;
     margin-right: 10px;
   }
-  
+
+/* Keep the brand and mobile navigation inside narrow viewports. */
+.navbar-brand { min-width: 0; max-width: calc(100% - 3.5rem); white-space: normal; }
+.navbar-brand > div { min-width: 0; }
+.navbar-brand small { font-size: .75rem; line-height: 1.4; }
+.hero h1, .tisa-home h3 { overflow-wrap: anywhere; }
+@media (min-width: 992px) { .navbar-brand { max-width: 32rem; } }

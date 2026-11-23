@@ -34,37 +34,37 @@
         <ul class="navbar-nav me-auto mb-2 mb-lg-0">
           <li class="nav-item">
             <a class="nav-link{% if request.resolver_match.url_name == 'home' %} active{% endif %}" href="{% url 'home' %}">
-              <i class="bi bi-house-door me-1"></i>{% trans "Home" %}
+              <i aria-hidden="true" class="bi bi-house-door me-1"></i>{% trans "Home" %}
             </a>
           </li>
           <li class="nav-item">
             <a class="nav-link{% if request.resolver_match.url_name == 'product-list' %} active{% endif %}" href="{% url 'product-list' %}">
-              <i class="bi bi-book me-1"></i>{% trans "Academy" %}
+              <i aria-hidden="true" class="bi bi-book me-1"></i>{% trans "Academy" %}
             </a>
           </li>
           <li class="nav-item">
             <a class="nav-link" href="{{ free_resources_url }}">
-              <i class="bi bi-gift me-1"></i>{% trans "Free Resources" %}
+              <i aria-hidden="true" class="bi bi-gift me-1"></i>{% trans "Free Resources" %}
             </a>
           </li>
           <li class="nav-item">
             <a class="nav-link{% if request.resolver_match.url_name == 'learning_path_list' %} active{% endif %}" href="{% url 'learning_path_list' %}">
-              <i class="bi bi-map me-1"></i>{% trans "Learning Paths" %}
+              <i aria-hidden="true" class="bi bi-map me-1"></i>{% trans "Learning Paths" %}
             </a>
           </li>
           <li class="nav-item">
             <a class="nav-link{% if request.resolver_match.url_name == 'post-list' %} active{% endif %}" href="{% url 'post-list' %}">
-              <i class="bi bi-journal-text me-1"></i>{% trans "Blog" %}
+              <i aria-hidden="true" class="bi bi-journal-text me-1"></i>{% trans "Blog" %}
             </a>
           </li>
           <li class="nav-item">
             <a class="nav-link{% if request.resolver_match.url_name == 'aboutus' %} active{% endif %}" href="{% url 'aboutus' %}">
-              <i class="bi bi-people me-1"></i>{% trans "About Us" %}
+              <i aria-hidden="true" class="bi bi-people me-1"></i>{% trans "About Us" %}
             </a>
           </li>
           <li class="nav-item">
             <a class="nav-link{% if request.resolver_match.url_name == 'contactus' %} active{% endif %}" href="{% url 'contactus' %}">
-              <i class="bi bi-envelope me-1"></i>{% trans "Contact Us" %}
+              <i aria-hidden="true" class="bi bi-envelope me-1"></i>{% trans "Contact Us" %}
             </a>
           </li>
         </ul>
@@ -72,12 +72,12 @@
         <div class="d-flex align-items-center gap-3">
           <!-- Search -->
           <a href="{% url 'product-list' %}" class="btn btn-link text-dark p-2" aria-label="{% trans 'Search' %}">
-            <i class="bi bi-search fs-5"></i>
+            <i aria-hidden="true" class="bi bi-search fs-5"></i>
           </a>
 
           <!-- Cart -->
-          <a class="btn btn-link text-dark p-2 position-relative" href="{% url 'cart:cart_detail' %}">
-            <i class="bi bi-cart-fill fs-5"></i>
+          <a class="btn btn-link text-dark p-2 position-relative" href="{% url 'cart:cart_detail' %}" aria-label="{% trans 'Shopping cart' %}">
+            <i aria-hidden="true" class="bi bi-cart-fill fs-5"></i>
             {% if cart and cart|length > 0 %}
               <span class="badge bg-primary position-absolute top-0 start-100 translate-middle">{{ cart|length }}</span>
             {% endif %}
@@ -87,7 +87,7 @@
           {% if user.is_authenticated %}
             <div class="dropdown">
               <a class="d-flex align-items-center text-decoration-none dropdown-toggle" href="#" data-bs-toggle="dropdown">
-                <i class="bi bi-person-circle fs-5 me-1"></i>
+                <i aria-hidden="true" class="bi bi-person-circle fs-5 me-1"></i>
                 <span class="d-none d-md-inline">{{ user.get_full_name|default:user.username }}</span>
               </a>
               <ul class="dropdown-menu dropdown-menu-end">
