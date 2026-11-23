@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.sites",
+    "django.contrib.sitemaps",
     "django.contrib.staticfiles",
     "django.contrib.humanize",
     
@@ -199,7 +200,7 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # Media
 MEDIA_URL = "/media/"
-MEDIA_ROOT = '/var/www/media'
+MEDIA_ROOT = env('DJANGO_MEDIA_ROOT', str(BASE_DIR / 'media'))
 PROTECTED_VIDEO_ROOT = '/var/www/tisa/protected'
 PROTECTED_VIDEO_STORAGE = VideoStorage()
 # PROTECTED_VIDEO_STORAGE = FileSystemStorage(location=PROTECTED_VIDEO_ROOT)
@@ -310,3 +311,19 @@ AWS_S3_FILE_OVERWRITE = minio.AWS_S3_FILE_OVERWRITE
 AWS_DEFAULT_ACL = minio.AWS_DEFAULT_ACL
 
 AWS_QUERYSTRING_AUTH = minio.AWS_QUERYSTRING_AUTH
+
+# Release settings: TLS terminates at a trusted reverse proxy.
+SITE_URL = env('DJANGO_SITE_URL', 'https://tisavista.ir').rstrip('/')
+SECURE_SSL_REDIRECT = env.bool('DJANGO_SECURE_SSL_REDIRECT', not DEBUG)
+SECURE_REDIRECT_EXEMPT = [r'^api/v1/health/$', r'^api/v1/ready/$']
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+SECURE_HSTS_SECONDS = env.int('DJANGO_HSTS_SECONDS', 0)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+SECURE_HSTS_PRELOAD = False
+LOGGING = {
+    'version': 1, 'disable_existing_loggers': False,
+    'handlers': {'console': {'class': 'logging.StreamHandler'}},
+    'root': {'handlers': ['console'], 'level': 'INFO'},
+    'loggers': {'django.request': {'handlers': ['console'], 'level': 'WARNING', 'propagate': False}},
+}
