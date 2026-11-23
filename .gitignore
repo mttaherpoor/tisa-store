@@ -14,3 +14,7 @@ media/
 frontend/node_modules/
 backend/static/home/
 frontend/coverage/
+
+frontend/playwright-report/
+frontend/test-results/
+backups/

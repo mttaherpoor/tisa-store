@@ -1,0 +1,39 @@
+name: Quality
+on: [push, pull_request]
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: tisa_test
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.9.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: corepack enable && corepack prepare pnpm@10.11.0 --activate
+      - run: uv sync --locked --project backend
+      - run: pnpm --dir frontend install --frozen-lockfile
+      - run: pnpm --dir frontend build
+      - run: pnpm --dir frontend test
+      - run: pnpm --dir frontend exec playwright install --with-deps chromium
+      - run: pnpm --dir frontend test:e2e
+        env:
+          TISA_E2E_PYTHON: ${{ github.workspace }}/backend/.venv/bin/python
+      - run: uv run --project backend python backend/manage.py test core products blog learning pages cart orders payment --settings=config.test_settings --noinput
+        env:
+          TISA_TEST_POSTGRES_HOST: localhost
+      - run: uv run --project backend python backend/manage.py spectacular --settings=config.test_settings --validate --fail-on-warn --file api-schema.yml
+      - run: pnpm --dir frontend types && git diff --exit-code -- api-schema.yml frontend/src/schema.d.ts
