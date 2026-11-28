@@ -40,7 +40,7 @@ class Product(models.Model):
     datetime_created = models.DateTimeField(auto_now_add=True)
     datetime_modified = models.DateTimeField(auto_now=True)
 
-    DEFAULT_IMAGE = "images/defaults/default-product.jpg"
+    DEFAULT_IMAGE = "images/default picture.webp"
 
     def __str__(self):
         return self.title
