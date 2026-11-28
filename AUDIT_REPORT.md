@@ -325,7 +325,7 @@ CI شامل PostgreSQL، تست‌های Django و React، بررسی قرارد
 
 ### فاز ۱۰ — آماده‌سازی staging محلی
 
-روی `codex/phase-10-local-staging` یک Compose مستقل برای اجرای تصویر production پشت Nginx اضافه شد. دیتابیس PostgreSQL در tmpfs و مجزا از دیتابیس سایت است؛ با توقف کانتینر داده‌های آن پاک می‌شوند. محیط تنها روی localhost:8088 در دسترس است و از اعتبارنامهٔ واقعی استفاده نمی‌کند. پس از راه‌اندازی، صفحهٔ اصلی، readiness، asset جاوااسکریپت و sitemap از Nginx پاسخ موفق دادند. راهنمای اجرا و توقف در `deploy/staging/README.md` قرار دارد. این بررسی HTTP محلی است؛ TLS، S3 و درگاه sandbox هنوز نیازمند محیط staging مقصد هستند.
+روی `codex/phase-10-local-staging` یک Compose مستقل برای اجرای تصویر production پشت Nginx اضافه شد. دیتابیس PostgreSQL در tmpfs و مجزا از دیتابیس سایت است؛ با توقف کانتینر داده‌های آن پاک می‌شوند. محیط تنها روی localhost:8088 در دسترس است و از اعتبارنامهٔ واقعی استفاده نمی‌کند. پس از راه‌اندازی، صفحهٔ اصلی، readiness، asset جاوااسکریپت و sitemap از Nginx پاسخ موفق دادند. راهنمای اجرا و توقف در `deploy/staging/README.md` قرار دارد. بکاپ PostgreSQL با pg_dump در یک دیتابیس جدا بازیابی شد و ۶۵ رکورد migration در نسخهٔ بازیابی‌شده تأیید شد. این بررسی HTTP محلی است؛ TLS، S3 و درگاه sandbox هنوز نیازمند محیط staging مقصد هستند.
 
 ## محدودیت‌های بررسی
 
