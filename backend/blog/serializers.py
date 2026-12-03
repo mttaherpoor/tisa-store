@@ -3,7 +3,8 @@ from rest_framework import serializers
 from django.db import IntegrityError, transaction
 from django.utils.text import slugify
 
-from .content import clean_article_html
+from config.services.content import clean_rich_text as clean_article_html
+
 from .models import Category as BlogCategory, Comment, Post
 
 

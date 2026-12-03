@@ -10,7 +10,9 @@ from typing import ClassVar
 
 from django_ckeditor_5.fields import CKEditor5Field
 
-from .content import clean_article_html, validate_pdf
+from config.services.content import clean_rich_text as clean_article_html
+
+from .content import validate_pdf
 
 
 class Category(models.Model):

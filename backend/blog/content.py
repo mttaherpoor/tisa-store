@@ -3,24 +3,10 @@ from django.utils.translation import gettext_lazy as _
 
 from pathlib import PurePath
 
-import nh3
 from pypdf import PdfReader
 from pypdf.errors import PdfReadError
 
 MAX_PDF_SIZE = 10 * 1024 * 1024
-
-
-def clean_article_html(value):
-    return nh3.clean(
-        value or '',
-        tags={'p', 'h2', 'h3', 'h4', 'h5', 'h6', 'strong', 'b', 'i', 'em', 'u', 's', 'del',
-              'blockquote', 'pre', 'code', 'ul', 'ol', 'li', 'a', 'img', 'figure', 'figcaption',
-              'table', 'thead', 'tbody', 'tr', 'th', 'td', 'br', 'hr', 'span', 'div', 'sub', 'sup'},
-        clean_content_tags={'script', 'style', 'iframe', 'object', 'embed', 'template'},
-        attributes={'a': {'href', 'title'}, 'img': {'src', 'alt', 'width', 'height'}},
-        url_schemes={'http', 'https', 'mailto'},
-        link_rel='noopener noreferrer',
-    )
 
 
 def validate_pdf(value):

@@ -1,7 +1,7 @@
 from django import template
 from django.utils.safestring import mark_safe
 
-from blog.content import clean_article_html
+from config.services.content import clean_rich_text as clean_article_html
 
 register = template.Library()
 
