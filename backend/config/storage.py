@@ -1,6 +1,4 @@
-from storages.backends.s3boto3 import S3Boto3Storage
+"""Compatibility import for historical migrations."""
+from config.services.storage import VideoStorage
 
-class VideoStorage(S3Boto3Storage):
-    location = ""
-    default_acl = None
-    file_overwrite = False
+__all__ = ['VideoStorage']

@@ -54,7 +54,7 @@ services:
       - zarinpal_merchant_id
 
   db:
-    image: postgres:16
+    image: postgres:17
 
     environment:
       POSTGRES_DB: ${DOCKER_COMPOSE_DJANGO_POSTGRES_DB}

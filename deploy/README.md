@@ -4,9 +4,11 @@ The production image builds React with the locked pnpm dependencies, then copies
 
 ## Configuration
 
-Keep secrets in the existing untracked `.env`. Required deployment values include the existing Django/database/mail/Zarinpal variables and:
+Create `secrets/django_secret_key.txt`, `secrets/postgres_password.txt`, `secrets/email_host_password.txt` and `secrets/zarinpal_merchant_id.txt` on the deployment host before running production Compose, using the `.example` files as guides. They are excluded from Git and the build context. Ensure the backend container user can read all four files. For an existing PostgreSQL volume, the password file must match the existing database role password; changing the file alone does not rotate that password. MinIO credentials remain in the existing untracked `.env`.
 
-- `DOCKER_COMPOSE_DJANGO_DEBUG=False` and a strong unique Django secret.
+Required deployment values include the existing Django/database/mail/Zarinpal variables and:
+
+- `DOCKER_COMPOSE_DJANGO_DEBUG=False` and a strong unique Django secret in `secrets/django_secret_key.txt`.
 - `DOCKER_COMPOSE_DJANGO_ALLOWED_HOSTS`: the public hostname plus `localhost` for the container health check.
 - `DOCKER_COMPOSE_DJANGO_CSRF_TRUSTED_ORIGINS`: exact public HTTPS origin(s).
 - `DJANGO_SITE_URL`: public HTTPS origin used for canonical URLs and sitemap, e.g. `https://tisavista.ir`.
@@ -27,8 +29,8 @@ pnpm install --frozen-lockfile
 pnpm build
 pnpm test
 cd ../backend
-python manage.py test core products blog learning pages cart orders payment --settings=config.test_settings --noinput
-python manage.py spectacular --settings=config.test_settings --validate --fail-on-warn --file ../api-schema.yml
+python manage.py test core products blog learning pages cart orders payment --settings=config.setting.test --noinput
+python manage.py spectacular --settings=config.setting.test --validate --fail-on-warn --file ../api-schema.yml
 cd ../frontend
 pnpm types
 cd ..
@@ -37,7 +39,11 @@ export TISA_IMAGE=tisa-store:release-YYYYMMDD-N
 docker compose build backend
 ```
 
-Use PostgreSQL for release tests by setting `TISA_TEST_POSTGRES_HOST`, `TISA_TEST_POSTGRES_DB`, `TISA_TEST_POSTGRES_USER`, `TISA_TEST_POSTGRES_PASSWORD` and optionally `TISA_TEST_POSTGRES_PORT`. These are separate from application database settings. Test runners create/delete a test database; the role must have CREATEDB. The row-locking tests intentionally skip on SQLite.
+Tests use a uniquely named temporary PostgreSQL database. Local defaults use PostgreSQL 17 on port 5434 with peer authentication; CI or another environment can override these defaults with `TISA_TEST_POSTGRES_HOST`, `TISA_TEST_POSTGRES_DB`, `TISA_TEST_POSTGRES_USER`, `TISA_TEST_POSTGRES_PASSWORD` and optionally `TISA_TEST_POSTGRES_PORT`. These are separate from application database settings. Test runners create/delete a test database; the role must have CREATEDB. Browser tests explicitly use an isolated temporary SQLite database.
+
+## PostgreSQL 17 upgrade
+
+PostgreSQL 17 cannot start directly from a PostgreSQL 16 data directory. Before starting the updated Compose services against an existing volume, back up and verify the database, then migrate it with a supported major-version upgrade such as `pg_dump`/`pg_restore` or `pg_upgrade`. Keep the old volume and image available for rollback. Merely changing the image tag does not migrate the data.
 
 ## Release
 

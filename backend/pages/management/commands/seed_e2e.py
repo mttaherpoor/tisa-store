@@ -1,10 +1,12 @@
 from django.conf import settings
-from django.core.management.base import BaseCommand, CommandError
 from django.contrib.auth import get_user_model
+from django.core.management.base import BaseCommand, CommandError
+
 from allauth.account.models import EmailAddress
-from products.models import Product, Category
-from pages.models import FAQ
+
 from learning.models import LearningPath
+from pages.models import FAQ
+from products.models import Category, Product
 
 
 class Command(BaseCommand):
@@ -12,7 +14,7 @@ class Command(BaseCommand):
 
     def handle(self, **options):
         if not getattr(settings, 'TISA_E2E', False):
-            raise CommandError('Use config.e2e_settings with its isolated database.')
+            raise CommandError('Use config.setting.test with TISA_E2E=1 with its isolated database.')
         user, _ = get_user_model().objects.get_or_create(username='e2e-buyer', defaults={'email':'e2e@example.test'})
         user.set_password('tisa-e2e-only-123')
         user.save()

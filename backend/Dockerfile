@@ -21,6 +21,7 @@ RUN groupadd --system app && useradd --system --gid app app
 COPY backend/pyproject.toml backend/uv.lock ./
 
 FROM base AS development
+ENV DJANGO_SETTINGS_MODULE=config.setting.development
 RUN uv sync --locked
 COPY backend/ .
 RUN mkdir -p /app/media /app/staticfiles && chown -R app:app /app
@@ -29,6 +30,7 @@ EXPOSE 8000
 CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
 
 FROM base AS production
+ENV DJANGO_SETTINGS_MODULE=config.setting.production
 RUN uv sync --locked --no-dev
 COPY backend/ .
 COPY --from=frontend /build/backend/static/home/ /app/static/home/

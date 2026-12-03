@@ -11,30 +11,30 @@ https://docs.djangoproject.com/en/4.0/ref/settings/
 """
 
 from django.contrib.messages import constants as messages
-from django.core.files.storage import FileSystemStorage
-from pathlib import Path
-from environs import Env
-import os
 
-import config.ckeditor as ckeditor
-import config.minio as minio
-from config.storage import VideoStorage
+from pathlib import Path
+
+from environs import Env
+
+from config.services import ckeditor, minio
+from config.services.secrets import read_secret
+from config.services.storage import VideoStorage
 
 # for environment variables
 env = Env()
 env.read_env()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parents[2]
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/4.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = env("DJANGO_SECRET_KEY")
+SECRET_KEY = read_secret("DJANGO_SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = env.bool("DJANGO_DEBUG")
+DEBUG = env.bool("DJANGO_DEBUG", False)
 
 # ALLOWED_HOSTS = ["127.0.0.1", "localhost","tisavista.ir","www.tisavista.ir","tisa-store-django-1",'79.76.127.13']
 ALLOWED_HOSTS = env("DJANGO_ALLOWED_HOSTS").split(",")
@@ -55,7 +55,7 @@ INSTALLED_APPS = [
     "django.contrib.sitemaps",
     "django.contrib.staticfiles",
     "django.contrib.humanize",
-    
+
     # 3rd party apps
     "crispy_forms",
     "crispy_bootstrap5",
@@ -125,22 +125,6 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-
-# Database
-# https://docs.djangoproject.com/en/4.0/ref/settings/#databases
-
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": env("DJANGO_POSTGRES_DB"),
-        "USER": env("DJANGO_POSTGRES_USER"),
-        "PASSWORD": env("DJANGO_POSTGRES_PASSWORD"),
-        "HOST": env("DJANGO_POSTGRES_HOST"),
-        "PORT": 5432,
-        # 'ENGINE': 'django.db.backends.sqlite3',
-        # 'NAME': BASE_DIR / 'db.sqlite3',
-    }
-}
 
 # Password validation
 # https://docs.djangoproject.com/en/4.0/ref/settings/#auth-password-validators
@@ -242,7 +226,7 @@ EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 EMAIL_HOST_USER = env('DJANGO_EMAIL_HOST_USER')
-EMAIL_HOST_PASSWORD = env('DJANGO_EMAIL_HOST_PASSWORD')
+EMAIL_HOST_PASSWORD = read_secret('DJANGO_EMAIL_HOST_PASSWORD')
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 
 # for messages framework
@@ -263,7 +247,7 @@ CKEDITOR_5_CONFIGS = ckeditor.CKEDITOR_5_CONFIGS
 # Define a constant in settings.py to specify file upload permissions
 CKEDITOR_5_FILE_UPLOAD_PERMISSION = ckeditor.CKEDITOR_5_FILE_UPLOAD_PERMISSION
 
-ZARINPAL_MERCHANT_ID = env("DJANGO_ZARINPAL_MERCHANT_ID")
+ZARINPAL_MERCHANT_ID = read_secret("DJANGO_ZARINPAL_MERCHANT_ID")
 
 # REST API
 REST_FRAMEWORK = {
@@ -283,6 +267,8 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "anon": "60/minute",
         "user": "120/minute",
+        "comment": "10/hour",
+        "contact": "5/hour",
     },
     "EXCEPTION_HANDLER": "config.api.api_exception_handler",
 }
@@ -297,7 +283,7 @@ SPECTACULAR_SETTINGS = {
 
 #minio
 DATA_UPLOAD_MAX_MEMORY_SIZE = 5242880000  # 5GB
-FILE_UPLOAD_MAX_MEMORY_SIZE = 10485760 
+FILE_UPLOAD_MAX_MEMORY_SIZE = 10485760
 
 AWS_ACCESS_KEY_ID = minio.AWS_ACCESS_KEY_ID
 AWS_SECRET_ACCESS_KEY = minio.AWS_SECRET_ACCESS_KEY

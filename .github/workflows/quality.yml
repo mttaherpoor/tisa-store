@@ -5,7 +5,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:16
+        image: postgres:17
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -32,8 +32,8 @@ jobs:
       - run: pnpm --dir frontend test:e2e
         env:
           TISA_E2E_PYTHON: ${{ github.workspace }}/backend/.venv/bin/python
-      - run: uv run --project backend python backend/manage.py test core products blog learning pages cart orders payment --settings=config.test_settings --noinput
+      - run: uv run --project backend python backend/manage.py test core products blog learning pages cart orders payment --settings=config.setting.test --noinput
         env:
           TISA_TEST_POSTGRES_HOST: localhost
-      - run: uv run --project backend python backend/manage.py spectacular --settings=config.test_settings --validate --fail-on-warn --file api-schema.yml
+      - run: uv run --project backend python backend/manage.py spectacular --settings=config.setting.test --validate --fail-on-warn --file api-schema.yml
       - run: pnpm --dir frontend types && git diff --exit-code -- api-schema.yml frontend/src/schema.d.ts

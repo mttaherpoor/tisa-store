@@ -1,7 +1,7 @@
 name: tisa-local-staging
 services:
   db:
-    image: postgres:16
+    image: postgres:17
     environment:
       POSTGRES_USER: staging
       POSTGRES_PASSWORD: staging-only
@@ -16,6 +16,7 @@ services:
   backend:
     image: ${TISA_STAGING_IMAGE:-tisa-store:phase9}
     environment:
+      DJANGO_SETTINGS_MODULE: config.setting.development
       DJANGO_SECRET_KEY: local-staging-only-do-not-use-in-production
       DJANGO_DEBUG: 'True'
       DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend

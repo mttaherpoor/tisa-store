@@ -69,7 +69,7 @@ CKEDITOR_5_CONFIGS = {
                 "todoList",
                 "|",
                 "blockQuote",
-                "uploadFile",  # ✅ این خط را اضافه کنید
+                "uploadFile",
                 "|",
                 "fontSize",
                 "fontFamily",
