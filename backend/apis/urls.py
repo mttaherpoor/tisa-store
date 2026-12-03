@@ -1,10 +1,10 @@
 from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
 from rest_framework.permissions import IsAdminUser
-from rest_framework.routers import SimpleRouter
+from rest_framework.routers import DefaultRouter
 
 from django.urls import include, path
 
-from blog.views import BlogCategoryViewSet, PostViewSet
+from blog.views import BlogCategoryViewSet, ManagedPostViewSet, PostViewSet
 from cart.views import CartViewSet
 from core.views import (
     ApiRootViewSet,
@@ -16,7 +16,7 @@ from core.views import (
 )
 from learning.views import PathViewSet
 from orders.views import OrderViewSet
-from pages.views import FAQViewSet
+from pages.views import ContactMessageViewSet, FAQViewSet
 from products.views import ProductCategoryViewSet, ProductViewSet, WishlistViewSet
 
 api_patterns = [
@@ -35,11 +35,11 @@ for application, resources in [
     ("orders", [("orders", OrderViewSet, "order")]),
     ("cart", [("cart", CartViewSet, "cart")]),
     ("products", [("wishlist", WishlistViewSet, "wishlist"), ("products", ProductViewSet, "product"), ("product-categories", ProductCategoryViewSet, "product-category")]),
-    ("blog", [("posts", PostViewSet, "post"), ("blog-categories", BlogCategoryViewSet, "blog-category")]),
+    ("blog", [("posts", PostViewSet, "post"), ("blog-categories", BlogCategoryViewSet, "blog-category"), ("manage/posts", ManagedPostViewSet, "managed-post")]),
     ("learning", [("learning-paths", PathViewSet, "learning-path")]),
-    ("pages", [("faqs", FAQViewSet, "faq")]),
+    ("pages", [("faqs", FAQViewSet, "faq"), ("contact-messages", ContactMessageViewSet, "contact-message")]),
 ]:
-    router = SimpleRouter()
+    router = DefaultRouter()
     for prefix, viewset, basename in resources:
         router.register(prefix, viewset, basename=basename)
     api_patterns.append(path("", include((router.urls, application), namespace=application)))

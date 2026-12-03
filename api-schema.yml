@@ -53,6 +53,31 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedBlogCategoryList'
           description: ''
+    post:
+      operationId: blog_categories_create
+      tags:
+      - blog-categories
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BlogCategory'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BlogCategory'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BlogCategory'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BlogCategory'
+          description: ''
   /api/v1/blog-categories/{id}/:
     get:
       operationId: blog_categories_retrieve
@@ -162,6 +187,33 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/contact-messages/:
+    post:
+      operationId: contact_messages_create
+      tags:
+      - contact-messages
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactMessage'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ContactMessage'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ContactMessage'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactMessageResponse'
+          description: ''
   /api/v1/faqs/:
     get:
       operationId: faqs_list
@@ -309,6 +361,164 @@ paths:
               schema:
                 $ref: '#/components/schemas/Path'
           description: ''
+  /api/v1/manage/posts/:
+    get:
+      operationId: manage_posts_list
+      description: Manage authored posts; superusers may manage all posts.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - manage
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedManagedPostList'
+          description: ''
+    post:
+      operationId: manage_posts_create
+      description: Manage authored posts; superusers may manage all posts.
+      tags:
+      - manage
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ManagedPost'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ManagedPost'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ManagedPost'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManagedPost'
+          description: ''
+  /api/v1/manage/posts/{id}/:
+    get:
+      operationId: manage_posts_retrieve
+      description: Manage authored posts; superusers may manage all posts.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this post.
+        required: true
+      tags:
+      - manage
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManagedPost'
+          description: ''
+    put:
+      operationId: manage_posts_update
+      description: Manage authored posts; superusers may manage all posts.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this post.
+        required: true
+      tags:
+      - manage
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ManagedPost'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ManagedPost'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ManagedPost'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManagedPost'
+          description: ''
+    patch:
+      operationId: manage_posts_partial_update
+      description: Manage authored posts; superusers may manage all posts.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this post.
+        required: true
+      tags:
+      - manage
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedManagedPost'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedManagedPost'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedManagedPost'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManagedPost'
+          description: ''
+    delete:
+      operationId: manage_posts_destroy
+      description: Manage authored posts; superusers may manage all posts.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this post.
+        required: true
+      tags:
+      - manage
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/me/:
     get:
       operationId: me_retrieve
@@ -474,6 +684,8 @@ paths:
   /api/v1/posts/:
     get:
       operationId: posts_list
+      description: List approved comments and accept moderated submissions on a public
+        object.
       parameters:
       - in: query
         name: category
@@ -516,6 +728,8 @@ paths:
   /api/v1/posts/{slug}/:
     get:
       operationId: posts_retrieve
+      description: List approved comments and accept moderated submissions on a public
+        object.
       parameters:
       - in: path
         name: slug
@@ -533,6 +747,62 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Post'
+          description: ''
+  /api/v1/posts/{slug}/comments/:
+    get:
+      operationId: posts_comments_retrieve
+      description: List approved comments and accept moderated submissions on a public
+        object.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - posts
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPostComments'
+          description: ''
+    post:
+      operationId: posts_comments_create
+      description: List approved comments and accept moderated submissions on a public
+        object.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - posts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostComment'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PostComment'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PostComment'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostComment'
           description: ''
   /api/v1/product-categories/:
     get:
@@ -593,6 +863,8 @@ paths:
   /api/v1/products/:
     get:
       operationId: products_list
+      description: List approved comments and accept moderated submissions on a public
+        object.
       parameters:
       - in: query
         name: category
@@ -631,6 +903,8 @@ paths:
   /api/v1/products/{slug}/:
     get:
       operationId: products_retrieve
+      description: List approved comments and accept moderated submissions on a public
+        object.
       parameters:
       - in: path
         name: slug
@@ -648,6 +922,62 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Product'
+          description: ''
+  /api/v1/products/{slug}/comments/:
+    get:
+      operationId: products_comments_retrieve
+      description: List approved comments and accept moderated submissions on a public
+        object.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - products
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedProductComments'
+          description: ''
+    post:
+      operationId: products_comments_create
+      description: List approved comments and accept moderated submissions on a public
+        object.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - products
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductComment'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProductComment'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProductComment'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductComment'
           description: ''
   /api/v1/ready/:
     get:
@@ -901,6 +1231,29 @@ components:
       - first_name
       - last_name
       - phone_number
+    ContactMessage:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        email:
+          type: string
+          format: email
+        message:
+          type: string
+          maxLength: 10000
+      required:
+      - email
+      - message
+      - name
+    ContactMessageResponse:
+      type: object
+      properties:
+        detail:
+          type: string
+      required:
+      - detail
     DifficultyEnum:
       enum:
       - begin
@@ -937,14 +1290,66 @@ components:
           title: پاسخ
         order:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
           title: ترتیب نمایش
       required:
       - answer
       - id
       - question
+    ManagedPost:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 100
+        slug:
+          type: string
+          maxLength: 50
+          pattern: ^[-\w]+$
+        text:
+          type: string
+          title: Post description
+        category:
+          type: integer
+        status:
+          $ref: '#/components/schemas/ManagedPostStatusEnum'
+        pdf:
+          type: string
+          format: uri
+          nullable: true
+        is_free_resource:
+          type: boolean
+        author:
+          type: string
+          readOnly: true
+        datetime_created:
+          type: string
+          format: date-time
+          readOnly: true
+        datetime_modified:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - author
+      - datetime_created
+      - datetime_modified
+      - id
+      - status
+      - text
+      - title
+    ManagedPostStatusEnum:
+      enum:
+      - pub
+      - drf
+      type: string
+      description: |-
+        * `pub` - Published
+        * `drf` - Draft
     Order:
       type: object
       properties:
@@ -1015,9 +1420,8 @@ components:
           readOnly: true
         price:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
       required:
       - id
       - price
@@ -1094,6 +1498,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/FAQ'
+    PaginatedManagedPostList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ManagedPost'
     PaginatedOrderList:
       type: object
       required:
@@ -1140,6 +1567,28 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Path'
+    PaginatedPostComments:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PostComment'
+      required:
+      - count
+      - next
+      - previous
+      - results
     PaginatedPostList:
       type: object
       required:
@@ -1186,6 +1635,28 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ProductCategory'
+    PaginatedProductComments:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductComment'
+      required:
+      - count
+      - next
+      - previous
+      - results
     PaginatedProductList:
       type: object
       required:
@@ -1255,6 +1726,43 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Wishlist'
+    PatchedManagedPost:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 100
+        slug:
+          type: string
+          maxLength: 50
+          pattern: ^[-\w]+$
+        text:
+          type: string
+          title: Post description
+        category:
+          type: integer
+        status:
+          $ref: '#/components/schemas/ManagedPostStatusEnum'
+        pdf:
+          type: string
+          format: uri
+          nullable: true
+        is_free_resource:
+          type: boolean
+        author:
+          type: string
+          readOnly: true
+        datetime_created:
+          type: string
+          format: date-time
+          readOnly: true
+        datetime_modified:
+          type: string
+          format: date-time
+          readOnly: true
     PatchedProfile:
       type: object
       properties:
@@ -1355,6 +1863,36 @@ components:
       - slug
       - text
       - title
+    PostComment:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        author:
+          type: string
+          readOnly: true
+        body:
+          type: string
+          maxLength: 10000
+        stars:
+          allOf:
+          - $ref: '#/components/schemas/StarsEnum'
+          title: امتیاز شما به این محصول کدام است؟
+        datetime_created:
+          type: string
+          format: date-time
+          readOnly: true
+        active:
+          type: boolean
+          readOnly: true
+      required:
+      - active
+      - author
+      - body
+      - datetime_created
+      - id
+      - stars
     Product:
       type: object
       properties:
@@ -1375,9 +1913,8 @@ components:
           title: Product description
         price:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         image:
           type: string
           format: uri
@@ -1407,6 +1944,36 @@ components:
       required:
       - id
       - title
+    ProductComment:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        author:
+          type: string
+          readOnly: true
+        body:
+          type: string
+          maxLength: 10000
+        stars:
+          allOf:
+          - $ref: '#/components/schemas/StarsEnum'
+          title: امتیاز شما به این محصول کدام است؟
+        datetime_created:
+          type: string
+          format: date-time
+          readOnly: true
+        active:
+          type: boolean
+          readOnly: true
+      required:
+      - active
+      - author
+      - body
+      - datetime_created
+      - id
+      - stars
     Profile:
       type: object
       properties:
@@ -1451,16 +2018,20 @@ components:
       - filename
       - id
       - title
-    StatusEnum:
+    StarsEnum:
       enum:
-      - o
-      - p
-      - c
+      - '1'
+      - '2'
+      - '3'
+      - '4'
+      - '5'
       type: string
       description: |-
-        * `o` - Open
-        * `p` - In Progress
-        * `c` - Closed
+        * `1` - خیلی بدددددددددد
+        * `2` - بد
+        * `3` - معمولی
+        * `4` - خوب
+        * `5` - عالی
     Step:
       type: object
       properties:
@@ -1474,9 +2045,8 @@ components:
           type: string
         order:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         course:
           type: object
           additionalProperties: {}
@@ -1490,9 +2060,8 @@ components:
           description: Optional step in the learning path.
         estimated_hours:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         resource_url:
           type: string
           format: uri
@@ -1530,7 +2099,7 @@ components:
           maxLength: 10000
         status:
           allOf:
-          - $ref: '#/components/schemas/StatusEnum'
+          - $ref: '#/components/schemas/TicketStatusEnum'
           readOnly: true
         admin_reply:
           type: string
@@ -1547,6 +2116,16 @@ components:
       - message
       - status
       - subject
+    TicketStatusEnum:
+      enum:
+      - o
+      - p
+      - c
+      type: string
+      description: |-
+        * `o` - Open
+        * `p` - In Progress
+        * `c` - Closed
     Wishlist:
       type: object
       properties:

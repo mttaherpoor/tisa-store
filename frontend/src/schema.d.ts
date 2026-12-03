@@ -29,7 +29,7 @@ export interface paths {
         };
         get: operations["blog_categories_list"];
         put?: never;
-        post?: never;
+        post: operations["blog_categories_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -95,6 +95,22 @@ export interface paths {
         put?: never;
         post?: never;
         delete: operations["cart_clear_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/contact-messages/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["contact_messages_create"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -194,6 +210,44 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/posts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Manage authored posts; superusers may manage all posts. */
+        get: operations["manage_posts_list"];
+        put?: never;
+        /** @description Manage authored posts; superusers may manage all posts. */
+        post: operations["manage_posts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/posts/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Manage authored posts; superusers may manage all posts. */
+        get: operations["manage_posts_retrieve"];
+        /** @description Manage authored posts; superusers may manage all posts. */
+        put: operations["manage_posts_update"];
+        post?: never;
+        /** @description Manage authored posts; superusers may manage all posts. */
+        delete: operations["manage_posts_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Manage authored posts; superusers may manage all posts. */
+        patch: operations["manage_posts_partial_update"];
         trace?: never;
     };
     "/api/v1/me/": {
@@ -299,6 +353,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description List approved comments and accept moderated submissions on a public object. */
         get: operations["posts_list"];
         put?: never;
         post?: never;
@@ -315,9 +370,28 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description List approved comments and accept moderated submissions on a public object. */
         get: operations["posts_retrieve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/posts/{slug}/comments/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description List approved comments and accept moderated submissions on a public object. */
+        get: operations["posts_comments_retrieve"];
+        put?: never;
+        /** @description List approved comments and accept moderated submissions on a public object. */
+        post: operations["posts_comments_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -363,6 +437,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description List approved comments and accept moderated submissions on a public object. */
         get: operations["products_list"];
         put?: never;
         post?: never;
@@ -379,9 +454,28 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description List approved comments and accept moderated submissions on a public object. */
         get: operations["products_retrieve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/{slug}/comments/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description List approved comments and accept moderated submissions on a public object. */
+        get: operations["products_comments_retrieve"];
+        put?: never;
+        /** @description List approved comments and accept moderated submissions on a public object. */
+        post: operations["products_comments_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -506,6 +600,15 @@ export interface components {
             /** یادداشت سفارش */
             order_notes?: string;
         };
+        ContactMessage: {
+            name: string;
+            /** Format: email */
+            email: string;
+            message: string;
+        };
+        ContactMessageResponse: {
+            detail: string;
+        };
         /**
          * @description * `begin` - Beginner
          *     * `inter` - Intermediate
@@ -524,12 +627,32 @@ export interface components {
             question: string;
             /** پاسخ */
             answer: string;
-            /**
-             * ترتیب نمایش
-             * Format: int64
-             */
+            /** ترتیب نمایش */
             order?: number;
         };
+        ManagedPost: {
+            readonly id: number;
+            title: string;
+            slug?: string;
+            /** Post description */
+            text: string;
+            category?: number;
+            status: components["schemas"]["ManagedPostStatusEnum"];
+            /** Format: uri */
+            pdf?: string | null;
+            is_free_resource?: boolean;
+            readonly author: string;
+            /** Format: date-time */
+            readonly datetime_created: string;
+            /** Format: date-time */
+            readonly datetime_modified: string;
+        };
+        /**
+         * @description * `pub` - Published
+         *     * `drf` - Draft
+         * @enum {string}
+         */
+        ManagedPostStatusEnum: "pub" | "drf";
         Order: {
             readonly id: number;
             /** پرداخت شده؟ */
@@ -558,7 +681,6 @@ export interface components {
             readonly title: string;
             readonly slug: string;
             readonly quantity: number;
-            /** Format: int64 */
             price: number;
         };
         PaginatedBlogCategoryList: {
@@ -606,6 +728,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["FAQ"][];
         };
+        PaginatedManagedPostList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["ManagedPost"][];
+        };
         PaginatedOrderList: {
             /** @example 123 */
             count: number;
@@ -636,6 +773,14 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Path"][];
         };
+        PaginatedPostComments: {
+            count: number;
+            /** Format: uri */
+            next: string | null;
+            /** Format: uri */
+            previous: string | null;
+            results: components["schemas"]["PostComment"][];
+        };
         PaginatedPostList: {
             /** @example 123 */
             count: number;
@@ -665,6 +810,14 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["ProductCategory"][];
+        };
+        PaginatedProductComments: {
+            count: number;
+            /** Format: uri */
+            next: string | null;
+            /** Format: uri */
+            previous: string | null;
+            results: components["schemas"]["ProductComment"][];
         };
         PaginatedProductList: {
             /** @example 123 */
@@ -711,6 +864,23 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Wishlist"][];
         };
+        PatchedManagedPost: {
+            readonly id?: number;
+            title?: string;
+            slug?: string;
+            /** Post description */
+            text?: string;
+            category?: number;
+            status?: components["schemas"]["ManagedPostStatusEnum"];
+            /** Format: uri */
+            pdf?: string | null;
+            is_free_resource?: boolean;
+            readonly author?: string;
+            /** Format: date-time */
+            readonly datetime_created?: string;
+            /** Format: date-time */
+            readonly datetime_modified?: string;
+        };
         PatchedProfile: {
             readonly id?: number;
             readonly username?: string;
@@ -749,6 +919,16 @@ export interface components {
             /** Format: date-time */
             readonly datetime_created: string;
         };
+        PostComment: {
+            readonly id: number;
+            readonly author: string;
+            body: string;
+            /** امتیاز شما به این محصول کدام است؟ */
+            stars: components["schemas"]["StarsEnum"];
+            /** Format: date-time */
+            readonly datetime_created: string;
+            readonly active: boolean;
+        };
         Product: {
             readonly id: number;
             slug: string;
@@ -756,7 +936,6 @@ export interface components {
             short_description?: string;
             /** Product description */
             description: string;
-            /** Format: int64 */
             price?: number;
             /**
              * Product Image
@@ -769,6 +948,16 @@ export interface components {
             readonly id: number;
             title: string;
             description?: string;
+        };
+        ProductComment: {
+            readonly id: number;
+            readonly author: string;
+            body: string;
+            /** امتیاز شما به این محصول کدام است؟ */
+            stars: components["schemas"]["StarsEnum"];
+            /** Format: date-time */
+            readonly datetime_created: string;
+            readonly active: boolean;
         };
         Profile: {
             readonly id: number;
@@ -788,17 +977,18 @@ export interface components {
             readonly title: string;
         };
         /**
-         * @description * `o` - Open
-         *     * `p` - In Progress
-         *     * `c` - Closed
+         * @description * `1` - خیلی بدددددددددد
+         *     * `2` - بد
+         *     * `3` - معمولی
+         *     * `4` - خوب
+         *     * `5` - عالی
          * @enum {string}
          */
-        StatusEnum: "o" | "p" | "c";
+        StarsEnum: "1" | "2" | "3" | "4" | "5";
         Step: {
             readonly id: number;
             title: string;
             description?: string;
-            /** Format: int64 */
             order?: number;
             readonly course: {
                 [key: string]: unknown;
@@ -807,7 +997,6 @@ export interface components {
             is_project?: boolean;
             /** @description Optional step in the learning path. */
             is_optional?: boolean;
-            /** Format: int64 */
             estimated_hours?: number;
             /** Format: uri */
             resource_url?: string;
@@ -826,11 +1015,18 @@ export interface components {
             readonly id: number;
             subject: components["schemas"]["SubjectEnum"];
             message: string;
-            readonly status: components["schemas"]["StatusEnum"];
+            readonly status: components["schemas"]["TicketStatusEnum"];
             readonly admin_reply: string | null;
             /** Format: date-time */
             readonly datetime_created: string;
         };
+        /**
+         * @description * `o` - Open
+         *     * `p` - In Progress
+         *     * `c` - Closed
+         * @enum {string}
+         */
+        TicketStatusEnum: "o" | "p" | "c";
         Wishlist: {
             readonly id: number;
             readonly product: components["schemas"]["Product"];
@@ -888,6 +1084,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedBlogCategoryList"];
+                };
+            };
+        };
+    };
+    blog_categories_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlogCategory"];
+                "application/x-www-form-urlencoded": components["schemas"]["BlogCategory"];
+                "multipart/form-data": components["schemas"]["BlogCategory"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlogCategory"];
                 };
             };
         };
@@ -1000,6 +1221,31 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    contact_messages_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactMessage"];
+                "application/x-www-form-urlencoded": components["schemas"]["ContactMessage"];
+                "multipart/form-data": components["schemas"]["ContactMessage"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactMessageResponse"];
+                };
             };
         };
     };
@@ -1136,6 +1382,154 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Path"];
+                };
+            };
+        };
+    };
+    manage_posts_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedManagedPostList"];
+                };
+            };
+        };
+    };
+    manage_posts_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ManagedPost"];
+                "application/x-www-form-urlencoded": components["schemas"]["ManagedPost"];
+                "multipart/form-data": components["schemas"]["ManagedPost"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagedPost"];
+                };
+            };
+        };
+    };
+    manage_posts_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this post. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagedPost"];
+                };
+            };
+        };
+    };
+    manage_posts_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this post. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ManagedPost"];
+                "application/x-www-form-urlencoded": components["schemas"]["ManagedPost"];
+                "multipart/form-data": components["schemas"]["ManagedPost"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagedPost"];
+                };
+            };
+        };
+    };
+    manage_posts_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this post. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    manage_posts_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this post. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedManagedPost"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedManagedPost"];
+                "multipart/form-data": components["schemas"]["PatchedManagedPost"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagedPost"];
                 };
             };
         };
@@ -1353,6 +1747,54 @@ export interface operations {
             };
         };
     };
+    posts_comments_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPostComments"];
+                };
+            };
+        };
+    };
+    posts_comments_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PostComment"];
+                "application/x-www-form-urlencoded": components["schemas"]["PostComment"];
+                "multipart/form-data": components["schemas"]["PostComment"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostComment"];
+                };
+            };
+        };
+    };
     product_categories_list: {
         parameters: {
             query?: {
@@ -1445,6 +1887,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Product"];
+                };
+            };
+        };
+    };
+    products_comments_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedProductComments"];
+                };
+            };
+        };
+    };
+    products_comments_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProductComment"];
+                "application/x-www-form-urlencoded": components["schemas"]["ProductComment"];
+                "multipart/form-data": components["schemas"]["ProductComment"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductComment"];
                 };
             };
         };

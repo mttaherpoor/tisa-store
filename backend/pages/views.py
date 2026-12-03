@@ -1,13 +1,19 @@
-from rest_framework import viewsets
+from drf_spectacular.utils import extend_schema
+from rest_framework import mixins, viewsets
 from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 
 from django.conf import settings
 from django.contrib import messages
+from django.core.mail import EmailMessage
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
+
+from typing import ClassVar
 
 from blog.models import Post
 from config.viewsets import PublicViewSet
@@ -16,14 +22,14 @@ from products.models import Product
 
 from .forms import ContactForm
 from .models import FAQ
-from .serializers import FAQSerializer
+from .serializers import ContactMessageResponseSerializer, ContactMessageSerializer, FAQSerializer
 
 
 @method_decorator(csrf_protect, name='dispatch')
 class PublicPageViewSet(viewsets.ViewSet):
     schema = None
-    throttle_classes = []
-    permission_classes = [AllowAny]
+    throttle_classes: ClassVar = []
+    permission_classes: ClassVar = [AllowAny]
 
     def home(self, request):
         context = {
@@ -49,11 +55,33 @@ class PublicPageViewSet(viewsets.ViewSet):
         })
 
 
+@method_decorator(csrf_protect, name='dispatch')
+class ContactMessageViewSet(mixins.CreateModelMixin, viewsets.GenericViewSet):
+    permission_classes = (AllowAny,)
+    serializer_class = ContactMessageSerializer
+    throttle_classes = (ScopedRateThrottle,)
+    throttle_scope = 'contact'
+
+    @extend_schema(responses={201: ContactMessageResponseSerializer})
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        EmailMessage(
+            subject=f"New Contact Message from {data['name']}",
+            body=data['message'],
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            to=['tisavista@gmail.com'],
+            reply_to=[data['email']],
+        ).send()
+        return Response({'detail': 'Message sent.'}, status=201)
+
+
 # Public read-only API
 class FAQViewSet(PublicViewSet):
     queryset = FAQ.objects.order_by("order", "pk")
     serializer_class = FAQSerializer
-    search_fields = ["question", "answer"]
+    search_fields: ClassVar = ["question", "answer"]
 
 
 def robots_txt(request):

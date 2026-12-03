@@ -1,5 +1,7 @@
 from rest_framework import serializers
-from .models import Product, Category as ProductCategory
+
+from .models import Category as ProductCategory, Comment, Product, Wishlist
+
 
 class ProductCategorySerializer(serializers.ModelSerializer):
     class Meta:
@@ -14,7 +16,6 @@ class ProductSerializer(serializers.ModelSerializer):
         fields = ("id", "slug", "title", "short_description", "description", "price", "image", "category")
 
 
-from .models import Wishlist
 
 
 class WishlistSerializer(serializers.ModelSerializer):
@@ -26,3 +27,13 @@ class WishlistSerializer(serializers.ModelSerializer):
     class Meta:
         model = Wishlist
         fields = ('id', 'product', 'product_id')
+
+
+class ProductCommentSerializer(serializers.ModelSerializer):
+    author = serializers.CharField(source='author.username', read_only=True)
+    body = serializers.CharField(max_length=10000)
+
+    class Meta:
+        model = Comment
+        fields = ('id', 'author', 'body', 'stars', 'datetime_created', 'active')
+        read_only_fields = ('id', 'author', 'datetime_created', 'active')

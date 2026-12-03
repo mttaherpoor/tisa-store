@@ -1,8 +1,9 @@
+from rest_framework.exceptions import ValidationError
+
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
-from rest_framework.exceptions import ValidationError
 
 from config.api import api_exception_handler
 
@@ -47,6 +48,12 @@ class ApiFoundationTests(TestCase):
         for name, path in expected.items():
             with self.subTest(name=name):
                 self.assertEqual(reverse(name), path)
+
+    def test_default_router_supports_format_suffixes(self):
+        self.assertEqual(reverse('apis:blog:blog-category-list'), '/api/v1/blog-categories/')
+        response = self.client.get('/api/v1/blog-categories.json')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Content-Type'], 'application/json')
 
     def test_api_documentation_pages_are_available(self):
         self.login_as_staff()

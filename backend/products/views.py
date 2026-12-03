@@ -1,5 +1,6 @@
-from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
-from rest_framework import mixins, viewsets
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view, inline_serializer
+from rest_framework import mixins, serializers, viewsets
+from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
@@ -12,11 +13,14 @@ from django.utils.translation import gettext as _
 from django.views import generic
 from django.views.decorators.csrf import csrf_protect
 
+from typing import ClassVar
+
+from config.comment_api import CommentActionMixin
 from config.viewsets import PublicViewSet
 
 from .forms import CommentForm
 from .models import Category, Category as ProductCategory, Comment, Product, Wishlist
-from .serializers import ProductCategorySerializer, ProductSerializer, WishlistSerializer
+from .serializers import ProductCategorySerializer, ProductCommentSerializer, ProductSerializer, WishlistSerializer
 
 
 class ProductListView(generic.ListView):
@@ -90,8 +94,8 @@ class CommentCreateView(generic.CreateView):
 @method_decorator(csrf_protect, name='dispatch')
 class WishlistPageViewSet(viewsets.ViewSet):
     schema = None
-    throttle_classes = []
-    permission_classes = [AllowAny]
+    throttle_classes: ClassVar = []
+    permission_classes: ClassVar = [AllowAny]
 
     def add(self, request, product_id):
         product = get_object_or_404(Product, id=product_id, active=True)
@@ -105,11 +109,30 @@ class WishlistPageViewSet(viewsets.ViewSet):
 
 
 # Public read-only API
-@extend_schema_view(list=extend_schema(parameters=[OpenApiParameter("category", int)]))
-class ProductViewSet(PublicViewSet):
+@extend_schema_view(
+    list=extend_schema(parameters=[OpenApiParameter("category", int)]),
+)
+class ProductViewSet(CommentActionMixin, PublicViewSet):
+    comment_serializer_class = ProductCommentSerializer
+    comment_parent_field = "product"
     queryset = Product.objects.filter(active=True).select_related("category").order_by("-datetime_created", "-pk")
     serializer_class = ProductSerializer
     lookup_field = "slug"
+
+    @extend_schema(responses=inline_serializer(name='PaginatedProductComments', fields={
+        'count': serializers.IntegerField(),
+        'next': serializers.URLField(allow_null=True),
+        'previous': serializers.URLField(allow_null=True),
+        'results': ProductCommentSerializer(many=True),
+    }))
+    @action(detail=True, methods=['get'], url_path='comments')
+    def comments(self, request, *args, **kwargs):
+        return super().comments(request, *args, **kwargs)
+
+    @comments.mapping.post
+    @extend_schema(request=ProductCommentSerializer, responses={201: ProductCommentSerializer})
+    def submit_comment(self, request, *args, **kwargs):
+        return super().submit_comment(request, *args, **kwargs)
 
 class ProductCategoryViewSet(PublicViewSet):
     queryset = ProductCategory.objects.order_by("pk")
@@ -121,7 +144,7 @@ class WishlistViewSet(mixins.ListModelMixin, mixins.CreateModelMixin,
                       mixins.DestroyModelMixin, viewsets.GenericViewSet):
     queryset = Wishlist.objects.none()
     serializer_class = WishlistSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes: ClassVar = [IsAuthenticated]
 
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):

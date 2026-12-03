@@ -1,10 +1,12 @@
-from django.test import TestCase
-from django.contrib.auth import get_user_model
 from rest_framework.test import APIClient
-from products.models import Product, Category
-from blog.models import Post, Category as BlogCategory
+
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+
+from blog.models import Category as BlogCategory, Post
 from learning.models import LearningPath, LearningStep
 from pages.models import FAQ
+from products.models import Category, Product
 
 
 class PublicCatalogTests(TestCase):
@@ -40,7 +42,8 @@ class PublicCatalogTests(TestCase):
             response = self.client.get(url, {"page_size": 1})
             self.assertEqual(response.status_code, 200)
             self.assertEqual(len(response.data["results"]), 1)
-            self.assertEqual(self.client.post(url, {}).status_code, 405)
+            expected_status = 403 if resource == 'blog-categories' else 405
+            self.assertEqual(self.client.post(url, {}).status_code, expected_status)
         for method in (self.client.put, self.client.patch, self.client.delete):
             self.assertEqual(method("/api/v1/products/public/").status_code, 405)
 

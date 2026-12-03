@@ -1,14 +1,26 @@
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view, inline_serializer
+from rest_framework import mixins, serializers, viewsets
+from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
+from rest_framework.permissions import IsAdminUser, IsAuthenticated
+
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
-from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse_lazy 
+from django.shortcuts import get_object_or_404
+from django.urls import reverse_lazy
+from django.utils.decorators import method_decorator
 from django.utils.translation import gettext as _
 from django.views import generic
-from django.utils.decorators import method_decorator
-from django.contrib.auth.decorators import login_required
 
-from .forms import CategoryForm, PostForm , CommentForm 
-from .models import Category, Post, Comment
+from typing import ClassVar
+
+from config.comment_api import CommentActionMixin
+from config.viewsets import PublicViewSet
+
+from .forms import CategoryForm, CommentForm, PostForm
+from .models import Category, Category as BlogCategory, Comment, Post
+from .serializers import BlogCategorySerializer, ManagedPostSerializer, PostCommentSerializer, PostSerializer
 
 
 class PostListView(generic.ListView):
@@ -22,7 +34,7 @@ class PostListView(generic.ListView):
     #     return Post.objects.filter(status="pub").order_by(
     #         "-datetime_modified"
     #     )  # - desc
-    
+
     def get_queryset(self):
         queryset = Post.objects.filter(status="pub").order_by("-datetime_modified")
         category_name = self.request.GET.get("category")  # <-- from URL query (?category=)
@@ -31,7 +43,7 @@ class PostListView(generic.ListView):
             queryset = queryset.filter(category__name=category_name)
 
         return queryset
-    
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["categories"] = Category.objects.all()
@@ -60,10 +72,10 @@ class PostCreateView(LoginRequiredMixin, UserPassesTestMixin, generic.CreateView
     template_name = "blog/post_create.html"
 
     def form_valid(self, form):
-        form.instance.author = self.request.user  # 👈 نویسنده = کاربر فعلی
+        form.instance.author = self.request.user
         return super().form_valid(form)
 
-    # فقط ادمین‌ها اجازه ایجاد پست داشته باشن
+
     def test_func(self):
         return self.request.user.is_staff
 
@@ -75,7 +87,7 @@ class PostUpdateView(LoginRequiredMixin, UserPassesTestMixin, generic.UpdateView
 
     def test_func(self):
         post = self.get_object()
-        # فقط نویسنده یا ادمین بتواند ویرایش کند
+
         return self.request.user == post.author or self.request.user.is_superuser
 
 
@@ -86,9 +98,9 @@ class PostDeleteView(LoginRequiredMixin, UserPassesTestMixin, generic.DeleteView
 
     def test_func(self):
         post = self.get_object()
-        # فقط نویسنده یا ادمین بتواند حذف کند
+
         return self.request.user == post.author or self.request.user.is_superuser
-    
+
 
 # class CommentCreateView(generic.CreateView):
 #     model = Comment
@@ -106,10 +118,10 @@ class PostDeleteView(LoginRequiredMixin, UserPassesTestMixin, generic.DeleteView
 #         obj.post = post
 #         # obj.save()
 
-#         # return redirect(post.get_absolute_url()) 
+#         # return redirect(post.get_absolute_url())
 #         return super().form_valid(form)
-    
-    
+
+
 #     def form_valid(self, form):
 #         post = get_object_or_404(Post, slug=self.kwargs["slug"])
 #         comment = form.save(commit=False)
@@ -118,7 +130,7 @@ class PostDeleteView(LoginRequiredMixin, UserPassesTestMixin, generic.DeleteView
 #         comment.save()
 #         messages.success(self.request, _("Comment successfully created"))
 #         return redirect(post.get_absolute_url())
-#         messages.success(self.request, "کامنت شما ثبت شد و پس از تأیید نمایش داده می‌شود.")
+
 
 
 @method_decorator(login_required, name="dispatch")
@@ -145,29 +157,42 @@ class CategoryCreateView(LoginRequiredMixin, UserPassesTestMixin, generic.Create
     form_class = CategoryForm
     template_name = "blog/category_create.html"
     success_url = reverse_lazy("post-create")
-    
+
     # def form_valid(self, form):
-    #     form.save()  # 👈 خودمون ذخیره می‌کنیم response = super().form_valid(form)
+
     #     return redirect(self.request.META.get('HTTP_REFERER', '/'))
 
-    # فقط ادمین‌ها اجازه ایجاد پست داشته باشن
+
     def test_func(self):
         return self.request.user.is_staff
 
 
 # Public read-only API
-from config.viewsets import PublicViewSet
-from rest_framework.exceptions import ValidationError
-from drf_spectacular.utils import extend_schema_view, extend_schema, OpenApiParameter
-from django.db.models import Prefetch
-from .models import Post, Category as BlogCategory
-from .serializers import BlogCategorySerializer, PostSerializer
 
-@extend_schema_view(list=extend_schema(parameters=[OpenApiParameter("category", int), OpenApiParameter("free_resources", bool)]))
-class PostViewSet(PublicViewSet):
+@extend_schema_view(
+    list=extend_schema(parameters=[OpenApiParameter("category", int), OpenApiParameter("free_resources", bool)]),
+)
+class PostViewSet(CommentActionMixin, PublicViewSet):
+    comment_serializer_class = PostCommentSerializer
+    comment_parent_field = "post"
     queryset = Post.objects.filter(status="pub").select_related("category").order_by("-datetime_created", "-pk")
     serializer_class = PostSerializer
     lookup_field = "slug"
+
+    @extend_schema(responses=inline_serializer(name='PaginatedPostComments', fields={
+        'count': serializers.IntegerField(),
+        'next': serializers.URLField(allow_null=True),
+        'previous': serializers.URLField(allow_null=True),
+        'results': PostCommentSerializer(many=True),
+    }))
+    @action(detail=True, methods=['get'], url_path='comments')
+    def comments(self, request, *args, **kwargs):
+        return super().comments(request, *args, **kwargs)
+
+    @comments.mapping.post
+    @extend_schema(request=PostCommentSerializer, responses={201: PostCommentSerializer})
+    def submit_comment(self, request, *args, **kwargs):
+        return super().submit_comment(request, *args, **kwargs)
 
     def get_queryset(self):
         queryset = super().get_queryset()
@@ -178,7 +203,38 @@ class PostViewSet(PublicViewSet):
             queryset = queryset.filter(is_free_resource=value == "true")
         return queryset
 
-class BlogCategoryViewSet(PublicViewSet):
+class BlogCategoryViewSet(mixins.CreateModelMixin, PublicViewSet):
+    http_method_names = ('get', 'post', 'head', 'options')
+
+    def get_permissions(self):
+        if self.action == 'create':
+            return [IsAdminUser()]
+        return super().get_permissions()
+
     queryset = BlogCategory.objects.order_by("pk")
     serializer_class = BlogCategorySerializer
-    search_fields = ["name"]
+    search_fields: ClassVar = ["name"]
+
+
+class ManagedPostViewSet(viewsets.ModelViewSet):
+    """Manage authored posts; superusers may manage all posts."""
+
+    serializer_class = ManagedPostSerializer
+    permission_classes = (IsAuthenticated,)
+    queryset = Post.objects.none()
+
+    def get_permissions(self):
+        if self.action == 'create':
+            return [IsAdminUser()]
+        return super().get_permissions()
+
+    def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return Post.objects.none()
+        queryset = Post.objects.select_related('author', 'category').order_by('-datetime_created', '-pk')
+        if not self.request.user.is_superuser:
+            queryset = queryset.filter(author=self.request.user)
+        return queryset
+
+    def perform_create(self, serializer):
+        serializer.save(author=self.request.user)
