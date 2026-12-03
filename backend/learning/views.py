@@ -1,6 +1,10 @@
+from django.db.models import Prefetch
 from django.views.generic import DetailView, ListView
 
-from .models import LearningPath
+from config.viewsets import PublicViewSet
+
+from .models import LearningPath, LearningStep
+from .serializers import PathSerializer
 
 
 class ActiveLearningPathMixin:
@@ -29,13 +33,6 @@ class LearningPathDetailView(ActiveLearningPathMixin, DetailView):
 
 
 # Public read-only API
-from config.viewsets import PublicViewSet
-from rest_framework.exceptions import ValidationError
-from drf_spectacular.utils import extend_schema_view, extend_schema, OpenApiParameter
-from django.db.models import Prefetch
-from .models import LearningPath, LearningStep
-from products.serializers import ProductSerializer
-from .serializers import StepSerializer, PathSerializer
 
 class PathViewSet(PublicViewSet):
     queryset = LearningPath.objects.filter(is_active=True).order_by("order", "pk").prefetch_related(

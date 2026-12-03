@@ -1,9 +1,13 @@
-import re
-import requests
+from rest_framework.exceptions import APIException
+
 from django.conf import settings
 from django.db import transaction
 from django.urls import reverse
-from rest_framework.exceptions import APIException
+
+import re
+
+import requests
+
 from orders.models import Order
 
 

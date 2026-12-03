@@ -2,6 +2,7 @@ from django import forms
 from django.core.mail import send_mail
 from django.utils.translation import gettext_lazy as _
 
+
 class ContactForm(forms.Form):
     name = forms.CharField(
         max_length=100,

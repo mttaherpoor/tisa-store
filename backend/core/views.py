@@ -4,7 +4,6 @@ from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
-from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.forms import PasswordChangeForm
@@ -18,7 +17,7 @@ from django.views import View
 from django.views.decorators.cache import never_cache
 from django.views.generic import TemplateView
 
-import boto3
+from typing import ClassVar
 
 from orders.models import Order, OrderItem
 from products.models import Video, VideoFile
@@ -36,15 +35,15 @@ class ProfileDetailView(LoginRequiredMixin, TemplateView):
         user = self.request.user
         context = super().get_context_data(**kwargs)
 
-        # فرم‌ها
+
         context["form"] = ProfileForm(instance=user)
         context["ticket_form"] = TicketForm()
         context["password_form"] = PasswordChangeForm(user=user)
 
-        # سفارش‌ها با prefetch برای آیتم‌ها و محصولاتشان
+
         context["orders"] = (
             Order.objects.filter(user=user, is_paid=True)
-            .prefetch_related("items__product")  # prefetch همه آیتم‌ها و محصولاتشان
+            .prefetch_related("items__product")
             .order_by("-datetime_created")
         )
 
@@ -64,7 +63,7 @@ class ProfileDetailView(LoginRequiredMixin, TemplateView):
 
     def post(self, request, *args, **kwargs):
 
-        # 1️⃣ تغییر رمز عبور
+
         if "new_password1" in request.POST:
             password_form = PasswordChangeForm(user=request.user, data=request.POST)
             if password_form.is_valid():
@@ -75,7 +74,7 @@ class ProfileDetailView(LoginRequiredMixin, TemplateView):
                 messages.error(request, "خطا در تغییر رمز عبور.")
             return self.get(request, *args, **kwargs)
 
-        # 2️⃣ ارسال تیکت
+
         if "subject" in request.POST:
             ticket_form = TicketForm(request.POST)
             if ticket_form.is_valid():
@@ -87,7 +86,7 @@ class ProfileDetailView(LoginRequiredMixin, TemplateView):
                 messages.error(request, "خطایی رخ داد. لطفاً فرم تیکت را بررسی کنید.")
             return self.get(request, *args, **kwargs)
 
-        # 3️⃣ فرم پروفایل
+
         form = ProfileForm(request.POST, request.FILES, instance=request.user)
         if form.is_valid():
             form.save()
@@ -142,9 +141,9 @@ class VideoFilesListView(LoginRequiredMixin, View):
 
 
 class ApiRootViewSet(viewsets.ViewSet):
-    authentication_classes = []
-    permission_classes = [AllowAny]
-    throttle_classes = []
+    authentication_classes: ClassVar = []
+    permission_classes: ClassVar = [AllowAny]
+    throttle_classes: ClassVar = []
 
     @extend_schema(operation_id="api_root", tags=["system"], responses={200: dict})
     def list(self, request):
@@ -168,9 +167,9 @@ class ApiRootViewSet(viewsets.ViewSet):
 
 
 class HealthCheckViewSet(viewsets.ViewSet):
-    authentication_classes = []
-    permission_classes = [AllowAny]
-    throttle_classes = []
+    authentication_classes: ClassVar = []
+    permission_classes: ClassVar = [AllowAny]
+    throttle_classes: ClassVar = []
 
     @extend_schema(
         operation_id="api_health",
@@ -185,8 +184,8 @@ class HealthCheckViewSet(viewsets.ViewSet):
 
 class MeViewSet(mixins.RetrieveModelMixin, mixins.UpdateModelMixin, viewsets.GenericViewSet):
     serializer_class = ProfileSerializer
-    permission_classes = [IsAuthenticated]
-    http_method_names = ['get', 'patch', 'head', 'options']
+    permission_classes: ClassVar = [IsAuthenticated]
+    http_method_names: ClassVar = ['get', 'patch', 'head', 'options']
 
     def get_object(self):
         get_token(self.request)
@@ -197,7 +196,7 @@ class TicketViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
                     mixins.CreateModelMixin, viewsets.GenericViewSet):
     queryset = Ticket.objects.none()
     serializer_class = TicketSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes: ClassVar = [IsAuthenticated]
 
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):
@@ -214,7 +213,7 @@ class TicketViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
 class PurchasedFileViewSet(viewsets.GenericViewSet):
     lookup_value_regex = r'[0-9]+'
     queryset = VideoFile.objects.none()
-    permission_classes = [IsAuthenticated]
+    permission_classes: ClassVar = [IsAuthenticated]
     serializer_class = DownloadLinkSerializer
 
     @extend_schema(request=None, responses=DownloadLinkSerializer)
@@ -225,9 +224,9 @@ class PurchasedFileViewSet(viewsets.GenericViewSet):
 
 
 class ReadinessViewSet(viewsets.ViewSet):
-    authentication_classes = []
-    permission_classes = [AllowAny]
-    throttle_classes = []
+    authentication_classes: ClassVar = []
+    permission_classes: ClassVar = [AllowAny]
+    throttle_classes: ClassVar = []
 
     @extend_schema(operation_id='api_readiness', tags=['system'], responses={200: dict, 503: dict})
     def list(self, request):

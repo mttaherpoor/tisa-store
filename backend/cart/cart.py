@@ -1,7 +1,8 @@
-from django.utils.translation import gettext as _
 from django.contrib import messages
+from django.utils.translation import gettext as _
 
 from products.models import Product
+
 
 class Cart:
     def __init__(self, request):

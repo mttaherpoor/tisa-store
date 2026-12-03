@@ -1,10 +1,11 @@
 """Load the Vite entry only when a production build is available."""
-import json
-from pathlib import Path
 from django import template
 from django.conf import settings
 from django.templatetags.static import static
 from django.utils.html import format_html, format_html_join
+
+import json
+from pathlib import Path
 
 register = template.Library()
 

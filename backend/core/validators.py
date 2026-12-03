@@ -1,6 +1,7 @@
-from django.core.validators import RegexValidator
 from django.core.exceptions import ValidationError
+from django.core.validators import RegexValidator
 from django.utils.translation import gettext as _
+
 import re
 
 
@@ -43,4 +44,3 @@ def validate_file_size(file):
         raise ValidationError(
             f"File size must not exceed {max_size_mb} MB."
         )
-    

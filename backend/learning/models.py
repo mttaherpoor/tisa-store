@@ -1,6 +1,8 @@
 from django.db import models
 from django.urls import reverse
 
+from typing import ClassVar
+
 
 class LearningPath(models.Model):
     class Difficulty(models.TextChoices):
@@ -24,7 +26,7 @@ class LearningPath(models.Model):
     datetime_modified = models.DateTimeField(auto_now=True)
 
     class Meta:
-        ordering = ["order", "title"]
+        ordering: ClassVar = ["order", "title"]
         verbose_name = "Learning Path"
         verbose_name_plural = "Learning Paths"
 
@@ -59,11 +61,11 @@ class LearningStep(models.Model):
     is_optional = models.BooleanField(default=False, help_text="Optional step in the learning path.")
     estimated_hours = models.PositiveIntegerField(default=0)
     resource_url = models.URLField(blank=True)
-    
+
     datetime_created = models.DateTimeField(auto_now_add=True)
     datetime_modified = models.DateTimeField(auto_now=True)
     class Meta:
-        ordering = ["order"]
+        ordering: ClassVar = ["order"]
         verbose_name = "Learning Step"
         verbose_name_plural = "Learning Steps"
 

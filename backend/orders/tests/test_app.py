@@ -1,13 +1,13 @@
-from unittest.mock import patch
-
 from django.contrib.auth import get_user_model
 from django.test import Client, TestCase
 from django.urls import reverse
 
+from unittest.mock import patch
+
 from products.models import Category, Product
 
-from ..models import Order, OrderItem
 from ..forms import OrderForm
+from ..models import Order, OrderItem
 
 
 class CheckoutTransactionTests(TestCase):
@@ -59,9 +59,8 @@ class CheckoutTransactionTests(TestCase):
         self.assertIn(str(self.product.id), self.client.session["cart"])
 
     def test_order_and_items_roll_back_together_on_failure(self):
-        with patch("orders.views.OrderItem.objects.create", side_effect=RuntimeError("item creation failed")):
-            with self.assertRaises(RuntimeError):
-                self.client.post(reverse("order_create"), self.checkout_data())
+        with patch("orders.views.OrderItem.objects.create", side_effect=RuntimeError("item creation failed")), self.assertRaises(RuntimeError):
+            self.client.post(reverse("order_create"), self.checkout_data())
         self.assertFalse(Order.objects.filter(user=self.user).exists())
         self.assertFalse(OrderItem.objects.exists())
         self.assertIn(str(self.product.id), self.client.session["cart"])

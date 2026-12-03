@@ -1,8 +1,10 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
+from typing import ClassVar
+
 from .forms import CustomUserChangeForm, CustomUserCreationForm
-from .models import CustomUser,Ticket
+from .models import CustomUser, Ticket
 
 
 @admin.register(CustomUser)
@@ -33,4 +35,4 @@ class CustomUserAdmin(UserAdmin):
 # admin.site.register(CustomUser, CustomUserAdmin)
 @admin.register(Ticket)
 class TicketAdmin(admin.ModelAdmin):
-    list_display = ['user','subject','status']
+    list_display: ClassVar = ['user','subject','status']

@@ -1,8 +1,9 @@
-from django.test import Client, TestCase
 from django.contrib.auth import get_user_model
-from ..models import Category, Product
 from django.shortcuts import reverse
+from django.test import Client, TestCase
 from django.utils.text import slugify
+
+from ..models import Category, Product
 
 
 class ProductTest(TestCase):

@@ -1,12 +1,15 @@
+from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.db import models
 from django.shortcuts import reverse
-from django.conf import settings
-from django.utils.translation import gettext_lazy as _
 from django.utils.text import slugify
-from django.contrib.auth import get_user_model
+from django.utils.translation import gettext_lazy as _
+
+from pathlib import PurePath
+from typing import ClassVar
 
 from django_ckeditor_5.fields import CKEditor5Field
-import os
+
 
 class Category(models.Model):
     name = models.CharField(max_length=255)
@@ -30,7 +33,7 @@ class Post(models.Model):
     status = models.CharField(choices=STATUS_CHOICES, max_length=3)
     pdf = models.FileField(upload_to='blog/pdfs/', blank=True, null=True)
     is_free_resource  =models.BooleanField(default=True)
-    
+
     def __str__(self) -> str:
         return self.title
 
@@ -45,16 +48,16 @@ class Post(models.Model):
     @property
     def pdf_filename(self):
         if self.pdf:
-            return os.path.basename(self.pdf.name)
+            return PurePath(self.pdf.name).name
         return ""
 
 class ActiveCommentsManger(models.Manager):
     def get_queryset(self):
-        return super(ActiveCommentsManger, self).get_queryset().filter(active=True)
+        return super().get_queryset().filter(active=True)
 
 
 class Comment(models.Model):
-    POST_STARS = [
+    POST_STARS: ClassVar = [
         ("1", _("Very Bad")),
         ("2", _("Bad")),
         ("3", _("Normal")),

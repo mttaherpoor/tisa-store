@@ -1,5 +1,6 @@
-from django.test import Client, TestCase
 from django.shortcuts import reverse
+from django.test import Client, TestCase
+
 
 class HomePageTest(TestCase):
     def test_home_page_url(self):
@@ -25,8 +26,8 @@ class HomePageTest(TestCase):
     def test_learning_paths_navigation_uses_learning_route(self):
         response = self.client.get(reverse('home'))
         self.assertContains(response, f'href="{reverse("learning_path_list")}"')
-    
-    
+
+
 class AboutUSPageTest(TestCase):
     def test_aboutus_page_url(self):
         response = self.client.get('/api/v1/site/aboutus/')

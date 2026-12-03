@@ -4,13 +4,13 @@ from django.core.validators import MinValueValidator
 from django.db import models
 from django.shortcuts import reverse
 from django.templatetags.static import static
-from django.utils import timezone
 from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 
-from django_ckeditor_5.fields import CKEditor5Field
-
 from collections import namedtuple
+from typing import ClassVar
+
+from django_ckeditor_5.fields import CKEditor5Field
 
 ImageData = namedtuple("ImageData", ["url", "alt"])
 
@@ -26,7 +26,7 @@ class Category(models.Model):
         return self.title
 
 
-class Product(models.Model):    
+class Product(models.Model):
     title = models.CharField(max_length=255)
     category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name="products")
     slug = models.SlugField()
@@ -69,11 +69,11 @@ class Product(models.Model):
 
 class ActiveCommentsManger(models.Manager):
     def get_queryset(self):
-        return super(ActiveCommentsManger, self).get_queryset().filter(active=True)
+        return super().get_queryset().filter(active=True)
 
 
 class Comment(models.Model):
-    PRODUCT_STARS = [
+    PRODUCT_STARS: ClassVar = [
         ("1", _("Very Bad")),
         ("2", _("Bad")),
         ("3", _("Normal")),
@@ -122,8 +122,8 @@ class VideoFile(models.Model):
 
     def __str__(self):
         return self.filename or self.file.name
-    
-    
+
+
 class Wishlist(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='wishlist')
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='wishlisted_by')

@@ -1,7 +1,8 @@
-from django.test import TestCase
-from products.models import Product, Category
-from blog.models import Post, Category as BlogCategory
 from django.contrib.auth import get_user_model
+from django.test import TestCase
+
+from blog.models import Category as BlogCategory, Post
+from products.models import Category, Product
 
 
 class HybridHomeTests(TestCase):

@@ -12,7 +12,7 @@ BASE = '/api/v1/auth/browser/v1/'
 class BrowserAuthTests(TestCase):
     def setUp(self):
         self.client = Client(enforce_csrf_checks=True)
-        self.password = 'Strong-password-473!'
+        self.password = 'Strong-password-473!'  # noqa: S105 -- test-only credential
         self.user = get_user_model().objects.create_user(
             username='verified', email='verified@example.com', password=self.password,
         )

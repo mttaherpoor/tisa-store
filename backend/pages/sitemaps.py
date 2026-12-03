@@ -1,11 +1,13 @@
-from types import SimpleNamespace
-from urllib.parse import urlsplit
 from django.conf import settings
 from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
-from products.models import Product
+
+from types import SimpleNamespace
+from urllib.parse import urlsplit
+
 from blog.models import Post
 from learning.models import LearningPath
+from products.models import Product
 
 
 class PublicSitemap(Sitemap):

@@ -1,14 +1,17 @@
+from django.contrib.auth import get_user_model
+from django.db import close_old_connections, connection
+from django.test import RequestFactory, TransactionTestCase, override_settings
+
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 from unittest.mock import Mock, patch
 from uuid import uuid4
-from django.contrib.auth import get_user_model
-from django.db import connection, close_old_connections
-from django.test import TransactionTestCase, RequestFactory, override_settings
+
+from payment.services import start_payment
 from products.models import Category, Product
+
 from ..models import Order, OrderItem
 from ..services import create_checkout
-from payment.services import start_payment
 
 
 @override_settings(DEBUG=True, ZARINPAL_MERCHANT_ID='mock')

@@ -6,12 +6,13 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.http import HttpRequest
-from django.shortcuts import get_object_or_404, redirect, reverse
+from django.shortcuts import get_object_or_404, redirect
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
 
 import json
 import logging
+from typing import ClassVar
 
 import requests
 
@@ -63,8 +64,8 @@ def _finish_paid_order_session(request, order):
 @method_decorator(csrf_protect, name='dispatch')
 class PaymentViewSet(viewsets.ViewSet):
     schema = None
-    permission_classes = [AllowAny]
-    throttle_classes = []
+    permission_classes: ClassVar = [AllowAny]
+    throttle_classes: ClassVar = []
 
     @method_decorator(login_required)
     def process(self, request: HttpRequest):

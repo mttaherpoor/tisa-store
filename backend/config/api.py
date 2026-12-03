@@ -1,4 +1,6 @@
+from rest_framework.exceptions import ErrorDetail
 from rest_framework.pagination import PageNumberPagination
+from rest_framework.views import exception_handler
 
 
 class DefaultPageNumberPagination(PageNumberPagination):
@@ -6,8 +8,6 @@ class DefaultPageNumberPagination(PageNumberPagination):
     page_size_query_param = "page_size"
     max_page_size = 100
 
-from rest_framework.exceptions import ErrorDetail
-from rest_framework.views import exception_handler
 
 
 def _first_error_message(value):

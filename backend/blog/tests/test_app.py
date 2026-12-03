@@ -1,8 +1,8 @@
-from django.test import TestCase
 from django.contrib.auth import get_user_model
+from django.shortcuts import reverse
+from django.test import TestCase
 
 from ..models import Category, Post
-from django.shortcuts import reverse
 
 
 class BlogPostTest(TestCase):

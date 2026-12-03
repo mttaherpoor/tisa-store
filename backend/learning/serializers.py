@@ -1,6 +1,9 @@
 from rest_framework import serializers
-from .models import LearningPath, LearningStep
+
 from products.serializers import ProductSerializer
+
+from .models import LearningPath, LearningStep
+
 
 class StepSerializer(serializers.ModelSerializer):
     course = serializers.SerializerMethodField()

@@ -1,12 +1,15 @@
-from rest_framework import viewsets, filters
-from rest_framework.permissions import AllowAny
+from rest_framework import filters, viewsets
 from rest_framework.exceptions import ValidationError
+from rest_framework.permissions import AllowAny
+
+from typing import ClassVar
+
 
 class PublicViewSet(viewsets.ReadOnlyModelViewSet):
-    permission_classes = [AllowAny]
-    filter_backends = [filters.SearchFilter]
-    search_fields = ["title"]
-    http_method_names = ["get", "head", "options"]
+    permission_classes: ClassVar = [AllowAny]
+    filter_backends: ClassVar = [filters.SearchFilter]
+    search_fields: ClassVar = ["title"]
+    http_method_names: ClassVar = ["get", "head", "options"]
 
     def get_queryset(self):
         queryset = super().get_queryset()

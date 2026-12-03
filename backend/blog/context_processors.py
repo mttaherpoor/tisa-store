@@ -1,5 +1,7 @@
 from django.urls import reverse
+
 from .models import Post
+
 
 def free_resources_url(request):
     base_url = reverse('post-list')

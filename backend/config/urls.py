@@ -11,4 +11,5 @@ urlpatterns = [
     path('api/v1/schema', SpectacularAPIView.as_view(permission_classes=[IsAdminUser]), name='api-schema'),
     path('api/v1/docs', SpectacularSwaggerView.as_view(url_name='api-schema', permission_classes=[IsAdminUser]), name='api-docs'),
     path('api/v1/', include('apis.urls')),
-] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    *static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT),
+]

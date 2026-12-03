@@ -1,9 +1,10 @@
-from unittest.mock import Mock, patch
-
-import requests
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
+
+from unittest.mock import Mock, patch
+
+import requests
 
 from orders.models import Order, OrderItem
 from products.models import Category, Product

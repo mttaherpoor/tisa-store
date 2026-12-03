@@ -1,10 +1,14 @@
-from pathlib import PurePosixPath
-from urllib.parse import quote
-import boto3
-from botocore.exceptions import BotoCoreError, ClientError
 from rest_framework.exceptions import APIException
+
 from django.conf import settings
 from django.shortcuts import get_object_or_404
+
+from pathlib import PurePosixPath
+from urllib.parse import quote
+
+import boto3
+from botocore.exceptions import BotoCoreError, ClientError
+
 from products.models import VideoFile
 
 

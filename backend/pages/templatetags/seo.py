@@ -1,8 +1,9 @@
-import re
 from django import template
 from django.conf import settings
-from django.utils.html import strip_tags
 from django.templatetags.static import static
+from django.utils.html import strip_tags
+
+import re
 
 register = template.Library()
 

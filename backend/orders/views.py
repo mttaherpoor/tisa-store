@@ -14,6 +14,8 @@ from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect
 
+from typing import ClassVar
+
 from cart.cart import Cart
 from core.serializers import PurchasedFileSerializer
 from payment.services import start_payment
@@ -29,7 +31,7 @@ from .services import create_checkout
 @method_decorator(csrf_protect, name='dispatch')
 class CheckoutPageViewSet(viewsets.ViewSet):
     schema = None
-    throttle_classes = []
+    throttle_classes: ClassVar = []
     def checkout(self, request):
         order_form = OrderForm()
         cart = Cart(request)
@@ -80,7 +82,7 @@ class OrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Ge
     lookup_value_regex = r'[0-9]+'
     queryset = Order.objects.none()
     serializer_class = OrderSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes: ClassVar = [IsAuthenticated]
 
     def get_queryset(self):
         if getattr(self, 'swagger_fake_view', False):

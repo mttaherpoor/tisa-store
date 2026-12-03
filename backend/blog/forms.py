@@ -1,10 +1,12 @@
 from django import forms
+from django.utils.text import slugify
 
-from django_ckeditor_5.widgets import CKEditor5Widget#,CKEditor5UploadingWidget
+from typing import ClassVar
+
+from django_ckeditor_5.widgets import CKEditor5Widget  #,CKEditor5UploadingWidget
 
 from .models import Category, Comment, Post
 
-from django.utils.text import slugify
 
 class PostForm(forms.ModelForm):
     slug = forms.CharField(
@@ -15,8 +17,8 @@ class PostForm(forms.ModelForm):
 
     class Meta:
         model = Post
-        fields = ["title", "slug", "category", "text", "status","pdf",'is_free_resource']
-        widgets = {
+        fields: ClassVar = ["title", "slug", "category", "text", "status","pdf",'is_free_resource']
+        widgets: ClassVar = {
             "title": forms.TextInput(attrs={"class": "form-control", "placeholder": "Enter post title"}),
             "category": forms.Select(attrs={"class": "form-select"}),
             # "text": CKEditor5UploadingWidget(config_name="extends"),
@@ -40,7 +42,7 @@ class PostForm(forms.ModelForm):
 class CommentForm(forms.ModelForm):
     class Meta:
         model = Comment
-        fields = [
+        fields: ClassVar = [
             "body",
             "stars",
         ]
@@ -49,4 +51,4 @@ class CommentForm(forms.ModelForm):
 class CategoryForm(forms.ModelForm):
     class Meta:
         model = Category
-        fields = ['name','description']
+        fields: ClassVar = ['name','description']

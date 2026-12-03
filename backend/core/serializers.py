@@ -1,5 +1,11 @@
-from django.contrib.auth import get_user_model
 from rest_framework import serializers
+
+from django.contrib.auth import get_user_model
+
+from pathlib import PurePosixPath
+
+from products.models import VideoFile
+
 from .models import Ticket
 from .validators import validate_file_size
 
@@ -22,8 +28,6 @@ class TicketSerializer(serializers.ModelSerializer):
         read_only_fields = ('id', 'status', 'admin_reply', 'datetime_created')
 
 
-from pathlib import PurePosixPath
-from products.models import VideoFile
 
 
 class PurchasedFileSerializer(serializers.ModelSerializer):

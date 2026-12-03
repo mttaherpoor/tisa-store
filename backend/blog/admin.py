@@ -1,12 +1,14 @@
 from django.contrib import admin
 
-from .models import Post, Category, Comment
+from typing import ClassVar
+
 from .forms import PostForm
+from .models import Category, Comment, Post
 
 
 class CommentsInline(admin.TabularInline):
     model = Comment
-    fields = [
+    fields: ClassVar = [
         "author",
         "body",
         "stars",
@@ -20,36 +22,36 @@ class PostAdmin(admin.ModelAdmin):
     form = PostForm
     list_display = ("title", "author", "status", "datetime_created","category","slug","is_free_resource")
     ordering = ("status",)
-    prepopulated_fields = {"slug": ("title",)}
+    prepopulated_fields: ClassVar = {"slug": ("title",)}
     # readonly_fields = [
     #     "slug",
     # ]
 
     def save_model(self, request, obj, form, change):
-        if not change:  # پست جدید
+        if not change:
             obj.author = request.user
         super().save_model(request, obj, form, change)
 
     def get_readonly_fields(self, request, obj=None):
-        if obj:  # وقتی پست در حال ویرایش است
-            return self.readonly_fields + ("author",)
+        if obj:
+            return (*self.readonly_fields, "author")
         return self.readonly_fields
 
-    inlines = [
+    inlines: ClassVar = [
         CommentsInline,
     ]
 
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
-    list_display = [
+    list_display: ClassVar = [
         "name",
     ]
 
 
 @admin.register(Comment)
 class CommentAdmin(admin.ModelAdmin):
-    list_display = [
+    list_display: ClassVar = [
         "post",
         "author",
         "body",

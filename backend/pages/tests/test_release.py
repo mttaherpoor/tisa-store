@@ -1,10 +1,12 @@
-from unittest.mock import patch
+from django.contrib.auth import get_user_model
 from django.db import OperationalError
 from django.test import TestCase, override_settings
-from django.contrib.auth import get_user_model
-from products.models import Category, Product
+
+from unittest.mock import patch
+
 from blog.models import Category as BlogCategory, Post
 from learning.models import LearningPath
+from products.models import Category, Product
 
 
 @override_settings(SITE_URL='https://example.test')

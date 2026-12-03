@@ -1,8 +1,10 @@
+from rest_framework.test import APIClient
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
-from rest_framework.test import APIClient
+
 from core.models import Ticket
-from products.models import Product, Category, Wishlist
+from products.models import Category, Product, Wishlist
 
 
 class AccountApiTests(TestCase):

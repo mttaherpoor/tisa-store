@@ -11,6 +11,8 @@ from django.utils.decorators import method_decorator
 from django.utils.translation import gettext as _
 from django.views.decorators.csrf import csrf_protect
 
+from typing import ClassVar
+
 from products.models import Product
 
 from .cart import Cart
@@ -21,8 +23,8 @@ from .serializers import CartSerializer, CartWriteSerializer
 @method_decorator(csrf_protect, name='dispatch')
 class CartPageViewSet(viewsets.ViewSet):
     schema = None
-    throttle_classes = []
-    permission_classes = [AllowAny]
+    throttle_classes: ClassVar = []
+    permission_classes: ClassVar = [AllowAny]
 
     def list(self, request):
         return render(request, "react_page.html", {
@@ -57,7 +59,7 @@ class CartPageViewSet(viewsets.ViewSet):
 
 @method_decorator(csrf_protect, name='dispatch')
 class CartViewSet(viewsets.GenericViewSet):
-    permission_classes = [AllowAny]
+    permission_classes: ClassVar = [AllowAny]
     queryset = Product.objects.none()
     serializer_class = CartSerializer
 

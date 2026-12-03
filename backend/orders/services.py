@@ -1,6 +1,9 @@
-from django.db import transaction, IntegrityError
 from rest_framework.exceptions import APIException, ValidationError
+
+from django.db import IntegrityError, transaction
+
 from products.models import Product
+
 from .models import Order, OrderItem
 
 
@@ -35,7 +38,7 @@ def create_checkout(request, data):
         if len(quantities) != len(cart) or any(type(q) is not int or not 1 <= q <= 30 for q in quantities.values()):
             raise ValueError()
     except (ValueError, TypeError, KeyError, AttributeError):
-        raise ValidationError('محتوای سبد معتبر نیست.')
+        raise ValidationError('محتوای سبد معتبر نیست.') from None
     try:
         with transaction.atomic():
             products = list(Product.objects.select_for_update().filter(pk__in=quantities, active=True).order_by("pk"))
