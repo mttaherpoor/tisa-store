@@ -5,7 +5,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 from products.models import Category, Product, Video, VideoFile
-from .models import Order, OrderItem
+from ..models import Order, OrderItem
 
 
 @override_settings(DEBUG=True, ZARINPAL_MERCHANT_ID='mock-merchant')

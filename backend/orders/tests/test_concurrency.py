@@ -6,8 +6,8 @@ from django.contrib.auth import get_user_model
 from django.db import connection, close_old_connections
 from django.test import TransactionTestCase, RequestFactory, override_settings
 from products.models import Category, Product
-from .models import Order, OrderItem
-from .services import create_checkout
+from ..models import Order, OrderItem
+from ..services import create_checkout
 from payment.services import start_payment
 
 

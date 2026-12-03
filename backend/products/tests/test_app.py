@@ -1,6 +1,6 @@
 from django.test import TestCase
 from django.contrib.auth import get_user_model
-from .models import Category, Product
+from ..models import Category, Product
 from django.shortcuts import reverse
 from django.utils.text import slugify
 
@@ -90,7 +90,7 @@ class ProductTest(TestCase):
 class ProductSecurityTests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        from .models import Wishlist
+        from ..models import Wishlist
 
         cls.Wishlist = Wishlist
         cls.user = get_user_model().objects.create_user(

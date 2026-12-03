@@ -5,7 +5,7 @@ from django.urls import reverse
 from orders.models import Order, OrderItem
 from products.models import Category, Product, Wishlist
 
-from .models import Ticket
+from ..models import Ticket
 
 
 class ProfileDashboardTests(TestCase):

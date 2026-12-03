@@ -6,8 +6,8 @@ from django.urls import reverse
 
 from products.models import Category, Product
 
-from .models import Order, OrderItem
-from .forms import OrderForm
+from ..models import Order, OrderItem
+from ..forms import OrderForm
 
 
 class CheckoutTransactionTests(TestCase):

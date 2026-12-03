@@ -1,7 +1,7 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import LearningPath
+from ..models import LearningPath
 
 
 class LearningPathViewTests(TestCase):
