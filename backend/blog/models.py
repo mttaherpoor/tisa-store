@@ -10,6 +10,8 @@ from typing import ClassVar
 
 from django_ckeditor_5.fields import CKEditor5Field
 
+from .content import clean_article_html, validate_pdf
+
 
 class Category(models.Model):
     name = models.CharField(max_length=255)
@@ -24,14 +26,14 @@ class Post(models.Model):
 
     title = models.CharField(max_length=100)
     category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name="posts",blank=True)
-    slug = models.SlugField()
+    slug = models.SlugField(unique=True)
     text = CKEditor5Field(_("Post description"), config_name="extends")
     # auther = models.ForeignKey("auth.User", on_delete=models.CASCADE)
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     datetime_created = models.DateTimeField(auto_now_add=True)
     datetime_modified = models.DateTimeField(auto_now=True)
     status = models.CharField(choices=STATUS_CHOICES, max_length=3)
-    pdf = models.FileField(upload_to='blog/pdfs/', blank=True, null=True)
+    pdf = models.FileField(upload_to='blog/pdfs/', blank=True, null=True, validators=[validate_pdf])
     is_free_resource  =models.BooleanField(default=True)
 
     def __str__(self) -> str:
@@ -43,6 +45,7 @@ class Post(models.Model):
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = slugify(self.title, allow_unicode=True)
+        self.text = clean_article_html(self.text)
         super().save(*args, **kwargs)
 
     @property

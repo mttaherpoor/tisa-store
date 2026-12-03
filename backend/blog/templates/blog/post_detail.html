@@ -1,4 +1,5 @@
 {% extends '_base.html' %}
+{% load blog_content %}
 {% load static %}
 {% load crispy_forms_tags %}
 {% load jalali_tags %}
@@ -67,7 +68,7 @@
           {% endif %}
       
           <div class="card-text mt-4">
-              {{ post.text|safe }}
+              {{ post.text|article_html }}
           </div>
 
           {% if post.pdf %}

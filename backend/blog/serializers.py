@@ -1,7 +1,9 @@
 from rest_framework import serializers
 
+from django.db import IntegrityError, transaction
 from django.utils.text import slugify
 
+from .content import clean_article_html
 from .models import Category as BlogCategory, Comment, Post
 
 
@@ -10,7 +12,16 @@ class BlogCategorySerializer(serializers.ModelSerializer):
         model = BlogCategory
         fields = ("id", "name", "description")
 
+class ArticleHtmlField(serializers.CharField):
+    def to_internal_value(self, data):
+        return clean_article_html(super().to_internal_value(data))
+
+    def to_representation(self, value):
+        return clean_article_html(super().to_representation(value))
+
+
 class PostSerializer(serializers.ModelSerializer):
+    text = ArticleHtmlField()
     category = BlogCategorySerializer(read_only=True)
 
     class Meta:
@@ -30,6 +41,7 @@ class PostCommentSerializer(serializers.ModelSerializer):
 
 class ManagedPostSerializer(serializers.ModelSerializer):
     author = serializers.CharField(source='author.username', read_only=True)
+    text = ArticleHtmlField()
     slug = serializers.SlugField(max_length=50, allow_unicode=True, required=False)
 
     class Meta:
@@ -51,3 +63,19 @@ class ManagedPostSerializer(serializers.ModelSerializer):
         ):
             raise serializers.ValidationError({'slug': 'A post with this slug already exists.'})
         return attrs
+
+    def _save_with_unique_slug(self, method, *args, **kwargs):
+        try:
+            with transaction.atomic():
+                return method(*args, **kwargs)
+        except IntegrityError:
+            slug = kwargs.get('slug') or args[-1].get('slug')
+            if slug and Post.objects.filter(slug=slug).exclude(pk=getattr(self.instance, 'pk', None)).exists():
+                raise serializers.ValidationError({'slug': 'A post with this slug already exists.'}) from None
+            raise
+
+    def create(self, validated_data):
+        return self._save_with_unique_slug(super().create, validated_data)
+
+    def update(self, instance, validated_data):
+        return self._save_with_unique_slug(super().update, instance, validated_data)

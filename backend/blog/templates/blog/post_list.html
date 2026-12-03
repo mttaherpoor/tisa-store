@@ -1,4 +1,5 @@
 {% extends "_base.html" %}
+{% load blog_content %}
 {% load jalali_tags %}
 {% load i18n %}
 {% load persian_translation_tags %}
@@ -50,7 +51,7 @@
               </div>
               <h5 class="card-title fw-bold">{{ post.title }}</h5>
               <p class="card-text flex-grow-1">
-                {{ post.text|safe|truncatechars_html:160 }}
+                {{ post.text|article_html|truncatechars_html:160 }}
               </p>
               <div class="mt-auto text-end">
                 <a href="{{ post.get_absolute_url }}" class="btn btn-success btn-sm">
