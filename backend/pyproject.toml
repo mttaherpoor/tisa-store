@@ -72,7 +72,7 @@ unfixable = []
 "config/setting/*.py" = ["F403", "F405"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["apis", "blog", "cart", "config", "core", "learning", "orders", "pages", "payment", "persian_translate", "products"]
+known-first-party = ["apis", "apps", "config", "persian_translate"]
 section-order = ["future", "drf", "django", "standard-library", "third-party", "first-party", "local-folder"]
 combine-as-imports = true
 force-sort-within-sections = true

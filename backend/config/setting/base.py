@@ -70,15 +70,15 @@ INSTALLED_APPS = [
     # "django_cleanup.apps.CleanupConfig",
 
     # local apps
-    "core",
-    "pages",
-    "products",
-    "cart",
+    "apps.core",
+    "apps.pages",
+    "apps.products",
+    "apps.cart",
     "persian_translate",
-    "orders",
-    "payment",
-    "blog",
-    'learning',
+    "apps.orders",
+    "apps.payment",
+    "apps.blog",
+    'apps.learning',
 ]
 
 INSTALLED_APPS += [
@@ -116,8 +116,8 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 'django.template.context_processors.i18n',
                 # Custom Context Processors
-                "cart.context_processors.cart",
-                'blog.context_processors.free_resources_url',
+                "apps.cart.context_processors.cart",
+                'apps.blog.context_processors.free_resources_url',
             ],
         },
     },
@@ -144,7 +144,7 @@ AUTH_PASSWORD_VALIDATORS = [
     },
     #local validators
         {
-        'NAME': 'core.validators.PasswordCharValidator',
+        'NAME': 'apps.core.validators.PasswordCharValidator',
     },
 ]
 

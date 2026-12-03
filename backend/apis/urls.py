@@ -4,9 +4,9 @@ from rest_framework.routers import DefaultRouter
 
 from django.urls import include, path
 
-from blog.views import BlogCategoryViewSet, ManagedPostViewSet, PostViewSet
-from cart.views import CartViewSet
-from core.views import (
+from apps.blog.views import BlogCategoryViewSet, ManagedPostViewSet, PostViewSet
+from apps.cart.views import CartViewSet
+from apps.core.views import (
     ApiRootViewSet,
     HealthCheckViewSet,
     MeViewSet,
@@ -14,10 +14,10 @@ from core.views import (
     ReadinessViewSet,
     TicketViewSet,
 )
-from learning.views import PathViewSet
-from orders.views import OrderViewSet
-from pages.views import ContactMessageViewSet, FAQViewSet
-from products.views import ProductCategoryViewSet, ProductViewSet, WishlistViewSet
+from apps.learning.views import PathViewSet
+from apps.orders.views import OrderViewSet
+from apps.pages.views import ContactMessageViewSet, FAQViewSet
+from apps.products.views import ProductCategoryViewSet, ProductViewSet, WishlistViewSet
 
 api_patterns = [
     path("auth/", include("allauth.headless.urls")),

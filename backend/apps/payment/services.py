@@ -1,0 +1,52 @@
+from rest_framework.exceptions import APIException
+
+from django.conf import settings
+from django.db import transaction
+from django.urls import reverse
+
+import re
+
+import requests
+
+from apps.orders.models import Order
+
+
+class GatewayUnavailable(APIException):
+    status_code = 502
+    default_detail = 'ارتباط با درگاه برقرار نشد. وضعیت سفارش را بررسی کنید و در صورت نیاز دوباره اقدام کنید.'
+    default_code = 'gateway_unavailable'
+
+
+def start_payment(request, order_id):
+    # Serialize starts for the same order so simultaneous clicks cannot replace authority.
+    with transaction.atomic():
+        order = Order.objects.select_for_update().get(pk=order_id, user=request.user)
+        if order.is_paid:
+            from apps.orders.services import OrderConflict
+            raise OrderConflict('این سفارش قبلاً پرداخت شده است.')
+        method = 'sandbox' if settings.DEBUG else 'payment'
+        authority = order.zarinpal_authority
+        if not authority:
+            amount = order.get_total_price() * 10
+            if amount <= 0:
+                raise GatewayUnavailable('مبلغ سفارش معتبر نیست.')
+            try:
+                response = requests.post(
+                    f'https://{method}.zarinpal.com/pg/v4/payment/request.json',
+                    json={'merchant_id': settings.ZARINPAL_MERCHANT_ID, 'amount': amount,
+                          'description': f'Order #{order.pk}',
+                          'callback_url': request.build_absolute_uri(reverse('payment:payment_callback'))},
+                    headers={'accept': 'application/json', 'content-type': 'application/json'}, timeout=10,
+                )
+                response.raise_for_status()
+                payload = response.json()
+                data = payload.get('data') if isinstance(payload, dict) else None
+                authority = data.get('authority') if isinstance(data, dict) else None
+                if not isinstance(data, dict) or data.get('code') != 100 or not isinstance(authority, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,255}', authority):
+                    raise ValueError('Invalid gateway response')
+            except (requests.RequestException, ValueError, TypeError) as exc:
+                raise GatewayUnavailable() from exc
+            order.zarinpal_authority = authority
+            order.save(update_fields=['zarinpal_authority', 'datetime_modified'])
+        request.session['order_id'] = order.pk
+        return f'https://{method}.zarinpal.com/pg/StartPay/{authority}'
