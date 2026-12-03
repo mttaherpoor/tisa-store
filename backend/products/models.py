@@ -12,6 +12,8 @@ from typing import ClassVar
 
 from django_ckeditor_5.fields import CKEditor5Field
 
+from config.services.content import clean_rich_text
+
 ImageData = namedtuple("ImageData", ["url", "alt"])
 
 
@@ -51,6 +53,7 @@ class Product(models.Model):
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = slugify(self.title, allow_unicode=True)
+        self.description = clean_rich_text(self.description)
         super().save(*args, **kwargs)
 
     @property

@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from config.services.content import clean_rich_text
+
 from .models import Category as ProductCategory, Comment, Product, Wishlist
 
 
@@ -16,6 +18,10 @@ class ProductSerializer(serializers.ModelSerializer):
         fields = ("id", "slug", "title", "short_description", "description", "price", "image", "category")
 
 
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data['description'] = clean_rich_text(data['description'])
+        return data
 
 
 class WishlistSerializer(serializers.ModelSerializer):

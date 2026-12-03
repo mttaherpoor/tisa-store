@@ -1,4 +1,5 @@
 {% extends "_base.html" %}
+{% load product_content %}
 
 {% load static %}
 {% load home_assets %}
@@ -96,7 +97,7 @@
     <h3 class="fw-bold mb-4">{% trans "About This Course" %}</h3>
     <div class="product-description card shadow-sm">
       <div class="card-body">
-        {{ product.description|safe }}
+        {{ product.description|product_html }}
       </div>
     </div>
   </div>
