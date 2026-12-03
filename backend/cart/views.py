@@ -1,11 +1,23 @@
-from django.shortcuts import render, get_object_or_404, redirect
-from django.views.decorators.http import require_POST
-from products.models import Product
+from drf_spectacular.utils import extend_schema
+from rest_framework import viewsets
+from rest_framework.decorators import action
+from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
+
 from django.contrib import messages
+from django.middleware.csrf import get_token
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.decorators import method_decorator
 from django.utils.translation import gettext as _
+from django.views.decorators.csrf import csrf_protect
+from django.views.decorators.http import require_POST
+
+from products.models import Product
 
 from .cart import Cart
 from .forms import AddToCartProductForm
+from .serializers import CartSerializer, CartWriteSerializer
+
 
 def cart_detail_view(request):
     cart = Cart(request)
@@ -60,15 +72,6 @@ def clear_cart(request):
     return redirect('product-list')
 
 
-from django.middleware.csrf import get_token
-from django.utils.decorators import method_decorator
-from django.views.decorators.csrf import csrf_protect
-from drf_spectacular.utils import extend_schema
-from rest_framework import viewsets
-from rest_framework.permissions import AllowAny
-from rest_framework.response import Response
-from rest_framework.decorators import action
-from .serializers import CartSerializer, CartWriteSerializer
 
 
 @method_decorator(csrf_protect, name='dispatch')

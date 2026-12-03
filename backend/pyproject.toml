@@ -43,3 +43,47 @@ dependencies = [
     "djangorestframework==3.15.2",
     "drf-spectacular==0.28.0",
 ]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.14,<1",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+extend-exclude = ["**/migrations/**", ".hypothesis", ".venv", "static", "media"]
+force-exclude = true
+
+[tool.ruff.lint]
+select = ["F", "E", "W", "I", "UP", "B", "SIM", "PTH", "RET", "C4", "PIE", "RUF", "S", "T20"]
+ignore = ["E501", "B027", "C901"]
+fixable = ["ALL"]
+unfixable = []
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**/*.py" = ["S101", "S106"]
+"**/tests.py" = ["S101", "S106"]
+"**/test_*.py" = ["S101", "S106"]
+"**/__init__.py" = ["F401"]
+"manage.py" = ["T20"]
+"config/*settings*.py" = ["F403", "F405"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["apis", "blog", "cart", "config", "core", "learning", "orders", "pages", "payment", "persian_translate", "products"]
+section-order = ["future", "drf", "django", "standard-library", "third-party", "first-party", "local-folder"]
+combine-as-imports = true
+force-sort-within-sections = true
+split-on-trailing-comma = true
+
+[tool.ruff.lint.isort.sections]
+drf = ["rest_framework", "rest_framework.*", "rest_framework_nested", "rest_framework_nested.*", "drf_spectacular", "drf_spectacular.*"]
+django = ["django", "django.*"]
+
+[tool.ruff.format]
+quote-style = "single"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
+docstring-code-format = true
+docstring-code-line-length = "dynamic"
