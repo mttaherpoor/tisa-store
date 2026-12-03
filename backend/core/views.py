@@ -1,20 +1,33 @@
+from drf_spectacular.utils import extend_schema
+from rest_framework import mixins, viewsets
+from rest_framework.decorators import action
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import Http404, JsonResponse
-from django.shortcuts import get_object_or_404,render
+from django.middleware.csrf import get_token
+from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
+from django.utils.decorators import method_decorator
 from django.views import View
+from django.views.decorators.cache import never_cache
 from django.views.generic import TemplateView
 
 import boto3
 
+from orders.models import Order, OrderItem
 from products.models import Video, VideoFile
-from orders.models import Order,OrderItem
 
-from .forms import ProfileForm,TicketForm
+from .forms import ProfileForm, TicketForm
 from .models import Ticket
+from .serializers import DownloadLinkSerializer, ProfileSerializer, TicketSerializer
+from .services import download_link, purchased_file
+
 
 class ProfileDetailView(LoginRequiredMixin, TemplateView):
     template_name = "core/profile.html"
@@ -88,7 +101,6 @@ class ProfileDetailView(LoginRequiredMixin, TemplateView):
 class VideoDownloadURLView(LoginRequiredMixin, View):
 
     def get(self, request, file_id):
-        from .services import purchased_file, download_link
         file = purchased_file(request.user, file_id)
         from rest_framework.exceptions import APIException
         try:
@@ -127,20 +139,15 @@ class VideoFilesListView(LoginRequiredMixin, View):
         )
 
 
-from drf_spectacular.utils import extend_schema
-from rest_framework.permissions import AllowAny
-from rest_framework.response import Response
-from rest_framework.views import APIView
-from django.urls import reverse
 
 
-class ApiRootView(APIView):
+class ApiRootViewSet(viewsets.ViewSet):
     authentication_classes = []
     permission_classes = [AllowAny]
     throttle_classes = []
 
     @extend_schema(operation_id="api_root", tags=["system"], responses={200: dict})
-    def get(self, request):
+    def list(self, request):
         return Response(
             {
                 "version": "v1",
@@ -160,7 +167,7 @@ class ApiRootView(APIView):
         )
 
 
-class HealthCheckView(APIView):
+class HealthCheckViewSet(viewsets.ViewSet):
     authentication_classes = []
     permission_classes = [AllowAny]
     throttle_classes = []
@@ -170,17 +177,13 @@ class HealthCheckView(APIView):
         tags=["system"],
         responses={200: dict},
     )
-    def get(self, request):
+    def list(self, request):
         return Response({"status": "ok", "api_version": "v1"})
 
 
-from django.middleware.csrf import get_token
-from rest_framework import generics, mixins, viewsets
-from rest_framework.permissions import IsAuthenticated
-from .serializers import ProfileSerializer, TicketSerializer
 
 
-class MeView(generics.RetrieveUpdateAPIView):
+class MeViewSet(mixins.RetrieveModelMixin, mixins.UpdateModelMixin, viewsets.GenericViewSet):
     serializer_class = ProfileSerializer
     permission_classes = [IsAuthenticated]
     http_method_names = ['get', 'patch', 'head', 'options']
@@ -205,12 +208,6 @@ class TicketViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
         serializer.save(user=self.request.user)
 
 
-from django.views.decorators.cache import never_cache
-from django.utils.decorators import method_decorator
-from rest_framework.decorators import action
-from drf_spectacular.utils import extend_schema
-from .serializers import DownloadLinkSerializer
-from .services import purchased_file, download_link
 
 
 @method_decorator(never_cache, name='dispatch')
@@ -227,14 +224,14 @@ class PurchasedFileViewSet(viewsets.GenericViewSet):
         return Response({'download_url': download_link(file), 'expires_in': 600})
 
 
-class ReadinessView(APIView):
+class ReadinessViewSet(viewsets.ViewSet):
     authentication_classes = []
     permission_classes = [AllowAny]
     throttle_classes = []
 
     @extend_schema(operation_id='api_readiness', tags=['system'], responses={200: dict, 503: dict})
-    def get(self, request):
-        from django.db import connection, DatabaseError
+    def list(self, request):
+        from django.db import DatabaseError, connection
         try:
             with connection.cursor() as cursor:
                 cursor.execute('SELECT 1')

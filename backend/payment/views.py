@@ -1,17 +1,22 @@
-import json
-import logging
+from rest_framework import viewsets
+from rest_framework.permissions import AllowAny
 
-import requests
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.http import HttpRequest
 from django.shortcuts import get_object_or_404, redirect, reverse
+from django.utils.decorators import method_decorator
+from django.views.decorators.csrf import csrf_protect
+
+import json
+import logging
+
+import requests
 
 from cart.cart import Cart
 from orders.models import Order
-
 
 logger = logging.getLogger(__name__)
 
@@ -55,107 +60,120 @@ def _finish_paid_order_session(request, order):
     request.session.pop('order_id', None)
 
 
-@login_required
-def payment_process(request: HttpRequest):
-    order_id = request.session.get("order_id")
-    order = get_object_or_404(
-        Order,
-        id=order_id,
-        user=request.user,
-        is_paid=False,
-    )
+@method_decorator(csrf_protect, name='dispatch')
+class PaymentViewSet(viewsets.ViewSet):
+    schema = None
+    permission_classes = [AllowAny]
+    throttle_classes = []
 
-    from .services import start_payment, GatewayUnavailable
-    from orders.services import OrderConflict
-    try:
-        return redirect(start_payment(request, order.pk))
-    except (GatewayUnavailable, OrderConflict) as exc:
-        messages.error(request, str(exc.detail))
-        return redirect('order_create')
-
-
-def payment_callback_view(request: HttpRequest):
-    payment_authority = request.GET.get("Authority")
-    payment_status = request.GET.get("Status")
-
-    if not payment_authority:
-        messages.error(request, "اطلاعات بازگشت از درگاه کامل نیست.")
-        return redirect("home")
-
-    order = get_object_or_404(Order, zarinpal_authority=payment_authority)
-
-    if order.is_paid:
-        _finish_paid_order_session(request, order)
-        messages.info(request, "این تراکنش قبلاً با موفقیت ثبت شده است.")
-        return redirect("home")
-
-    if payment_status != "OK":
-        messages.error(request, "تراکنش ناموفق بود!")
-        return redirect("home")
-
-    method = _zarinpal_method()
-    request_data = {
-        "merchant_id": settings.ZARINPAL_MERCHANT_ID,
-        "amount": order.get_total_price() * 10,
-        "authority": payment_authority,
-    }
-
-    try:
-        response = requests.post(
-            f"https://{method}.zarinpal.com/pg/v4/payment/verify.json",
-            json=request_data,
-            headers=_zarinpal_headers(),
-            timeout=ZARINPAL_TIMEOUT_SECONDS,
+    @method_decorator(login_required)
+    def process(self, request: HttpRequest):
+        order_id = request.session.get("order_id")
+        order = get_object_or_404(
+            Order,
+            id=order_id,
+            user=request.user,
+            is_paid=False,
         )
-        payload = _read_zarinpal_response(response)
-    except (requests.RequestException, ValueError, TypeError):
-        logger.exception("Zarinpal verification failed for order %s", order.id)
-        messages.error(request, "تأیید پرداخت ممکن نشد. لطفاً با پشتیبانی تماس بگیرید.")
-        return redirect("home")
 
-    data = payload.get("data")
-    if not isinstance(data, dict):
-        logger.warning(
-            "Zarinpal returned invalid verification data for order %s: %s",
-            order.id,
-            payload.get("errors"),
-        )
-        messages.error(request, "پاسخ درگاه پرداخت معتبر نبود.")
-        return redirect("home")
+        from orders.services import OrderConflict
 
-    payment_code = data.get("code")
-    reference = data.get("ref_id")
-    valid_reference = (not isinstance(reference, bool) and isinstance(reference, (str, int))
-                       and str(reference).isascii() and str(reference).isdigit()
-                       and len(str(reference)) <= 150 and int(reference) > 0)
-    if payment_code not in (100, 101) or not valid_reference:
-        error = payload.get("errors") or data
-        logger.warning(
-            "Zarinpal rejected verification for order %s: %s",
-            order.id,
-            error,
-        )
-        messages.error(request, "تأیید تراکنش ناموفق بود.")
-        return redirect("home")
+        from .services import GatewayUnavailable, start_payment
+        try:
+            return redirect(start_payment(request, order.pk))
+        except (GatewayUnavailable, OrderConflict) as exc:
+            messages.error(request, str(exc.detail))
+            return redirect('order_create')
 
-    with transaction.atomic():
-        locked_order = Order.objects.select_for_update().get(pk=order.pk)
-        if not locked_order.is_paid:
-            locked_order.is_paid = True
-            locked_order.zarinpal_ref_id = str(data.get("ref_id", ""))
-            locked_order.zarinpal_data = json.dumps(data, ensure_ascii=False)
-            locked_order.save(
-                update_fields=[
-                    "is_paid",
-                    "zarinpal_ref_id",
-                    "zarinpal_data",
-                    "datetime_modified",
-                ]
+
+    def callback(self, request: HttpRequest):
+        payment_authority = request.GET.get("Authority")
+        payment_status = request.GET.get("Status")
+
+        if not payment_authority:
+            messages.error(request, "اطلاعات بازگشت از درگاه کامل نیست.")
+            return redirect("home")
+
+        order = get_object_or_404(Order, zarinpal_authority=payment_authority)
+
+        if order.is_paid:
+            _finish_paid_order_session(request, order)
+            messages.info(request, "این تراکنش قبلاً با موفقیت ثبت شده است.")
+            return redirect("home")
+
+        if payment_status != "OK":
+            messages.error(request, "تراکنش ناموفق بود!")
+            return redirect("home")
+
+        method = _zarinpal_method()
+        request_data = {
+            "merchant_id": settings.ZARINPAL_MERCHANT_ID,
+            "amount": order.get_total_price() * 10,
+            "authority": payment_authority,
+        }
+
+        try:
+            response = requests.post(
+                f"https://{method}.zarinpal.com/pg/v4/payment/verify.json",
+                json=request_data,
+                headers=_zarinpal_headers(),
+                timeout=ZARINPAL_TIMEOUT_SECONDS,
             )
+            payload = _read_zarinpal_response(response)
+        except (requests.RequestException, ValueError, TypeError):
+            logger.exception("Zarinpal verification failed for order %s", order.id)
+            messages.error(request, "تأیید پرداخت ممکن نشد. لطفاً با پشتیبانی تماس بگیرید.")
+            return redirect("home")
 
-    _finish_paid_order_session(request, order)
-    if payment_code == 101:
-        messages.warning(request, "پرداخت قبلاً در درگاه ثبت شده بود و سفارش تأیید شد.")
-    else:
-        messages.success(request, "پرداخت شما با موفقیت انجام شد.")
-    return redirect("home")
+        data = payload.get("data")
+        if not isinstance(data, dict):
+            logger.warning(
+                "Zarinpal returned invalid verification data for order %s: %s",
+                order.id,
+                payload.get("errors"),
+            )
+            messages.error(request, "پاسخ درگاه پرداخت معتبر نبود.")
+            return redirect("home")
+
+        payment_code = data.get("code")
+        reference = data.get("ref_id")
+        reference_text = str(reference)
+        valid_reference = (
+            isinstance(reference, (str, int))
+            and not isinstance(reference, bool)
+            and reference_text.isascii()
+            and reference_text.isdigit()
+            and len(reference_text) <= 150
+            and int(reference_text) > 0
+        )
+        if payment_code not in (100, 101) or not valid_reference:
+            error = payload.get("errors") or data
+            logger.warning(
+                "Zarinpal rejected verification for order %s: %s",
+                order.id,
+                error,
+            )
+            messages.error(request, "تأیید تراکنش ناموفق بود.")
+            return redirect("home")
+
+        with transaction.atomic():
+            locked_order = Order.objects.select_for_update().get(pk=order.pk)
+            if not locked_order.is_paid:
+                locked_order.is_paid = True
+                locked_order.zarinpal_ref_id = str(data.get("ref_id", ""))
+                locked_order.zarinpal_data = json.dumps(data, ensure_ascii=False)
+                locked_order.save(
+                    update_fields=[
+                        "is_paid",
+                        "zarinpal_ref_id",
+                        "zarinpal_data",
+                        "datetime_modified",
+                    ]
+                )
+
+        _finish_paid_order_session(request, order)
+        if payment_code == 101:
+            messages.warning(request, "پرداخت قبلاً در درگاه ثبت شده بود و سفارش تأیید شد.")
+        else:
+            messages.success(request, "پرداخت شما با موفقیت انجام شد.")
+        return redirect("home")

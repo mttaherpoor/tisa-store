@@ -10,7 +10,6 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.decorators import method_decorator
 from django.utils.translation import gettext as _
 from django.views.decorators.csrf import csrf_protect
-from django.views.decorators.http import require_POST
 
 from products.models import Product
 
@@ -19,59 +18,44 @@ from .forms import AddToCartProductForm
 from .serializers import CartSerializer, CartWriteSerializer
 
 
-def cart_detail_view(request):
-    cart = Cart(request)
+@method_decorator(csrf_protect, name='dispatch')
+class CartPageViewSet(viewsets.ViewSet):
+    schema = None
+    throttle_classes = []
+    permission_classes = [AllowAny]
 
-    for item in cart:
-        item['product_update_quantity_form'] = AddToCartProductForm(initial={
-            'quantity': item['quantity'],
-            'inplace': True,
-        })
+    def list(self, request):
+        cart = Cart(request)
+        for item in cart:
+            item['product_update_quantity_form'] = AddToCartProductForm(initial={
+                'quantity': item['quantity'],
+                'inplace': True,
+            })
+        return render(request, 'cart/cart_detail.html', {'cart': cart})
 
-    return render(request, 'cart/cart_detail.html', {
-        'cart': cart,
-    })
+    def add(self, request, product_id):
+        cart = Cart(request)
+        product = get_object_or_404(Product, id=product_id)
+        form = AddToCartProductForm(request.POST)
+        if form.is_valid():
+            cleaned_data = form.cleaned_data
+            cart.add(product, cleaned_data['quantity'], replace_current_quantity=cleaned_data['inplace'])
+        return redirect(request.META.get('HTTP_REFERER', '/'))
 
+    def remove(self, request, product_id):
+        cart = Cart(request)
+        product = get_object_or_404(Product, id=product_id)
+        cart.remove(product)
+        return redirect('cart:cart_detail')
 
-@require_POST
-def add_to_cart_view(request, product_id):
-    cart = Cart(request)
-
-    product = get_object_or_404(Product, id=product_id)
-    form = AddToCartProductForm(request.POST)
-
-    if form.is_valid():
-        cleaned_data = form.cleaned_data
-        quantity = cleaned_data['quantity']
-        cart.add(product, quantity, replace_current_quantity=cleaned_data['inplace'])
-
-    return redirect(request.META.get('HTTP_REFERER', '/'))
-    return redirect('product-list')
-    return redirect('cart:cart_detail')
-
-@require_POST
-def remove_from_cart(request, product_id):
-    cart = Cart(request)
-
-    product = get_object_or_404(Product, id=product_id)
-
-    cart.remove(product)
-
-    return redirect('cart:cart_detail')
-
-@require_POST
-def clear_cart(request):
-    cart = Cart(request)
-
-    if len(cart):
-        cart.clear()
-        messages.success(request, _('All products successfully removed from your cart'))
-    else:
-        messages.warning(request, _('Your cart is already empty'))
-
-    return redirect('product-list')
-
-
+    def clear(self, request):
+        cart = Cart(request)
+        if len(cart):
+            cart.clear()
+            messages.success(request, _('All products successfully removed from your cart'))
+        else:
+            messages.warning(request, _('Your cart is already empty'))
+        return redirect('product-list')
 
 
 @method_decorator(csrf_protect, name='dispatch')

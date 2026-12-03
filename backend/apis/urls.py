@@ -1,22 +1,30 @@
-from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
 from rest_framework.routers import SimpleRouter
 
-from core.views import ApiRootView, HealthCheckView, MeView, TicketViewSet, PurchasedFileViewSet, ReadinessView
-from products.views import ProductViewSet, ProductCategoryViewSet, WishlistViewSet
-from blog.views import PostViewSet, BlogCategoryViewSet
-from learning.views import PathViewSet
-from pages.views import FAQViewSet
+from django.urls import include, path
+
+from blog.views import BlogCategoryViewSet, PostViewSet
 from cart.views import CartViewSet
+from core.views import (
+    ApiRootViewSet,
+    HealthCheckViewSet,
+    MeViewSet,
+    PurchasedFileViewSet,
+    ReadinessViewSet,
+    TicketViewSet,
+)
+from learning.views import PathViewSet
 from orders.views import OrderViewSet
+from pages.views import FAQViewSet
+from products.views import ProductCategoryViewSet, ProductViewSet, WishlistViewSet
 
 app_name = "apis"
 
 urlpatterns = [
-    path("v1/me/", MeView.as_view(), name="me"),
-    path("v1/", ApiRootView.as_view(), name="root"),
-    path("v1/ready/", ReadinessView.as_view(), name="ready"),
-    path("v1/health/", HealthCheckView.as_view(), name="health"),
+    path("v1/me/", MeViewSet.as_view({'get': 'retrieve', 'patch': 'partial_update'}), name="me"),
+    path("v1/", ApiRootViewSet.as_view({'get': 'list'}), name="root"),
+    path("v1/ready/", ReadinessViewSet.as_view({'get': 'list'}), name="ready"),
+    path("v1/health/", HealthCheckViewSet.as_view({'get': 'list'}), name="health"),
     path("schema/", SpectacularAPIView.as_view(), name="schema"),
     path("docs/", SpectacularSwaggerView.as_view(url_name="apis:schema"), name="swagger-ui"),
     path("redoc/", SpectacularRedocView.as_view(url_name="apis:schema"), name="redoc"),

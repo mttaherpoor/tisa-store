@@ -1,66 +1,72 @@
-from django.shortcuts import render, redirect
-from django.contrib.auth.decorators import login_required
+from drf_spectacular.utils import extend_schema
+from rest_framework import mixins, viewsets
+from rest_framework.decorators import action
+from rest_framework.exceptions import PermissionDenied
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.db import transaction
+from django.shortcuts import redirect, render
+from django.utils.decorators import method_decorator
 from django.utils.translation import gettext as _
+from django.views.decorators.cache import never_cache
+from django.views.decorators.csrf import csrf_protect
 
 from cart.cart import Cart
-from .forms import OrderForm
-from .models import OrderItem
-
-@login_required
-def order_create_view(request):
-    order_form = OrderForm()
-    cart = Cart(request)
-
-    if len(cart) == 0:
-        messages.warning(request, _('You can not proceed to checkout page because your cart is empty.'))
-        return redirect('product-list')
-
-    if request.method == 'POST':
-        order_form = OrderForm(request.POST)
-
-        if order_form.is_valid():
-            with transaction.atomic():
-                order_obj = order_form.save(commit=False)
-                order_obj.user = request.user
-                order_obj.save()
-
-                for item in cart:
-                    product = item['product_obj']
-                    OrderItem.objects.create(
-                        order=order_obj,
-                        product=product,
-                        quantity=item['quantity'],
-                        price=product.price,
-                    )
-
-                request.user.first_name = order_obj.first_name
-                request.user.last_name = order_obj.last_name
-                request.user.save(update_fields=["first_name", "last_name"])
-
-            request.session['order_id'] = order_obj.id
-            return redirect('payment:payment_process')
-
-    return render(request, 'orders/order_create.html', {
-        'form': order_form,
-    })
-
-
-from rest_framework import mixins, viewsets
-from rest_framework.permissions import IsAuthenticated
-from rest_framework.decorators import action
-from rest_framework.response import Response
-from rest_framework.exceptions import PermissionDenied
-from drf_spectacular.utils import extend_schema
-from django.utils.decorators import method_decorator
-from django.views.decorators.cache import never_cache
-from .models import Order
-from .serializers import OrderSerializer, CheckoutSerializer, PaymentStartSerializer
-from .services import create_checkout
-from payment.services import start_payment
 from core.serializers import PurchasedFileSerializer
+from payment.services import start_payment
 from products.models import VideoFile
+
+from .forms import OrderForm
+from .models import Order, OrderItem
+from .serializers import CheckoutSerializer, OrderSerializer, PaymentStartSerializer
+from .services import create_checkout
+
+
+@method_decorator(login_required, name='dispatch')
+@method_decorator(csrf_protect, name='dispatch')
+class CheckoutPageViewSet(viewsets.ViewSet):
+    schema = None
+    throttle_classes = []
+    def checkout(self, request):
+        order_form = OrderForm()
+        cart = Cart(request)
+
+        if len(cart) == 0:
+            messages.warning(request, _('You can not proceed to checkout page because your cart is empty.'))
+            return redirect('product-list')
+
+        if request.method == 'POST':
+            order_form = OrderForm(request.POST)
+
+            if order_form.is_valid():
+                with transaction.atomic():
+                    order_obj = order_form.save(commit=False)
+                    order_obj.user = request.user
+                    order_obj.save()
+
+                    for item in cart:
+                        product = item['product_obj']
+                        OrderItem.objects.create(
+                            order=order_obj,
+                            product=product,
+                            quantity=item['quantity'],
+                            price=product.price,
+                        )
+
+                    request.user.first_name = order_obj.first_name
+                    request.user.last_name = order_obj.last_name
+                    request.user.save(update_fields=["first_name", "last_name"])
+
+                request.session['order_id'] = order_obj.id
+                return redirect('payment:payment_process')
+
+        return render(request, 'orders/order_create.html', {
+            'form': order_form,
+        })
+
 
 
 @method_decorator(never_cache, name='dispatch')

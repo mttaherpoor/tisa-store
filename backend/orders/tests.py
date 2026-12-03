@@ -1,7 +1,7 @@
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import Client, TestCase
 from django.urls import reverse
 
 from products.models import Category, Product
@@ -34,6 +34,13 @@ class CheckoutTransactionTests(TestCase):
             "first_name": "Test", "last_name": "Buyer",
             "phone_number": "09120000000", "order_notes": "",
         }
+
+    def test_legacy_checkout_requires_csrf(self):
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.user)
+        response = client.post(reverse("order_create"), self.checkout_data())
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(Order.objects.exists())
 
     def test_checkout_form_includes_address(self):
         self.assertIn("address", OrderForm().fields)

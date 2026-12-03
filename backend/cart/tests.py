@@ -1,4 +1,4 @@
-from django.test import TestCase
+from django.test import Client, TestCase
 from django.urls import reverse
 
 from products.models import Category, Product
@@ -17,6 +17,14 @@ class CartSecurityTests(TestCase):
         session = self.client.session
         session["cart"] = {str(self.product.id): {"quantity": 1}}
         session.save()
+
+    def test_guest_cart_mutations_require_csrf(self):
+        client = Client(enforce_csrf_checks=True)
+        for name, args in (("cart:cart_add", [self.product.id]),
+                           ("cart:cart_remove", [self.product.id]),
+                           ("cart:cart_clear", [])):
+            with self.subTest(name=name):
+                self.assertEqual(client.post(reverse(name, args=args)).status_code, 403)
 
     def test_remove_rejects_get_without_mutating_cart(self):
         self.set_cart()
