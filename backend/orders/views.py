@@ -38,6 +38,12 @@ class CheckoutPageViewSet(viewsets.ViewSet):
             messages.warning(request, _('You can not proceed to checkout page because your cart is empty.'))
             return redirect('product-list')
 
+        if request.method == "GET":
+            return render(request, "react_page.html", {
+                "react_page": "checkout",
+                "react_page_title": _("Checkout"),
+            })
+
         if request.method == 'POST':
             order_form = OrderForm(request.POST)
 

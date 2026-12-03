@@ -35,6 +35,11 @@ class CheckoutTransactionTests(TestCase):
             "phone_number": "09120000000", "order_notes": "",
         }
 
+    def test_checkout_page_mounts_react(self):
+        response = self.client.get(reverse("order_create"))
+        self.assertContains(response, 'id="react-page" data-page="checkout"')
+        self.assertIn(str(self.product.id), self.client.session["cart"])
+
     def test_legacy_checkout_requires_csrf(self):
         client = Client(enforce_csrf_checks=True)
         client.force_login(self.user)

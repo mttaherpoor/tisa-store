@@ -1,4 +1,4 @@
-from django.test import TestCase
+from django.test import Client, TestCase
 from django.contrib.auth import get_user_model
 from ..models import Category, Product
 from django.shortcuts import reverse
@@ -52,7 +52,7 @@ class ProductTest(TestCase):
         self.assertEqual(self.product1.description, "This is a product1.")
 
     def test_product_list_url(self):
-        response = self.client.get("/products/")
+        response = self.client.get("/api/v1/site/products/")
         self.assertEqual(response.status_code, 200)
 
     def test_product_list_url_by_name(self):
@@ -65,7 +65,7 @@ class ProductTest(TestCase):
         self.assertContains(response, "Toman")
 
     def test_product_detail_url(self):
-        response = self.client.get(f"/products/{self.product1.slug}/")
+        response = self.client.get(f"/api/v1/site/products/{self.product1.slug}/")
         self.assertEqual(response.status_code, 200)
 
     def test_product_detail_url_by_name(self):
@@ -73,7 +73,7 @@ class ProductTest(TestCase):
         self.assertEqual(response.status_code, 200)
 
     def test_product_details_on_product_detail_page(self):
-        response = self.client.get(f"/products/{self.product1.slug}/")
+        response = self.client.get(f"/api/v1/site/products/{self.product1.slug}/")
         self.assertContains(response, self.product1.title)
         self.assertContains(response, self.product1.title)
 
@@ -111,6 +111,15 @@ class ProductSecurityTests(TestCase):
     def test_inactive_product_detail_is_not_public(self):
         response = self.client.get(self.inactive_product.get_absolute_url())
         self.assertEqual(response.status_code, 404)
+
+    def test_wishlist_mutations_require_csrf(self):
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.user)
+        for name in ('add_to_wishlist', 'remove_from_wishlist'):
+            with self.subTest(name=name):
+                response = client.post(reverse(name, args=[self.active_product.id]))
+                self.assertEqual(response.status_code, 403)
+        self.assertFalse(self.Wishlist.objects.exists())
 
     def test_wishlist_mutations_reject_get(self):
         self.client.force_login(self.user)

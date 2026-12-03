@@ -40,7 +40,7 @@ class BlogPostTest(TestCase):
         self.assertEqual(self.post1.text, "This is a test!!")
 
     def test_post_list_url(self):
-        response = self.client.get("/blog/")
+        response = self.client.get("/api/v1/site/blog/")
         self.assertEqual(response.status_code, 200)
 
     def test_post_list_url_by_name(self):
@@ -52,7 +52,7 @@ class BlogPostTest(TestCase):
         self.assertContains(response, self.post1.title)
 
     def test_post_detail_url(self):
-        response = self.client.get(f"/blog/{self.post1.slug}/")
+        response = self.client.get(f"/api/v1/site/blog/{self.post1.slug}/")
         self.assertEqual(response.status_code, 200)
 
     def test_post_detail_url_by_name(self):
@@ -60,7 +60,7 @@ class BlogPostTest(TestCase):
         self.assertEqual(response.status_code, 200)
 
     def test_post_details_on_blog_detail_page(self):
-        response = self.client.get(f"/blog/{self.post1.slug}/")
+        response = self.client.get(f"/api/v1/site/blog/{self.post1.slug}/")
         self.assertContains(response, self.post1.title)
         self.assertContains(response, self.post1.text)
 

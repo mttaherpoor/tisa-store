@@ -1,4 +1,5 @@
 from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
+from rest_framework.permissions import IsAdminUser
 from rest_framework.routers import SimpleRouter
 
 from django.urls import include, path
@@ -18,16 +19,15 @@ from orders.views import OrderViewSet
 from pages.views import FAQViewSet
 from products.views import ProductCategoryViewSet, ProductViewSet, WishlistViewSet
 
-app_name = "apis"
-
-urlpatterns = [
-    path("v1/me/", MeViewSet.as_view({'get': 'retrieve', 'patch': 'partial_update'}), name="me"),
-    path("v1/", ApiRootViewSet.as_view({'get': 'list'}), name="root"),
-    path("v1/ready/", ReadinessViewSet.as_view({'get': 'list'}), name="ready"),
-    path("v1/health/", HealthCheckViewSet.as_view({'get': 'list'}), name="health"),
-    path("schema/", SpectacularAPIView.as_view(), name="schema"),
-    path("docs/", SpectacularSwaggerView.as_view(url_name="apis:schema"), name="swagger-ui"),
-    path("redoc/", SpectacularRedocView.as_view(url_name="apis:schema"), name="redoc"),
+api_patterns = [
+    path("auth/", include("allauth.headless.urls")),
+    path("me/", MeViewSet.as_view({'get': 'retrieve', 'patch': 'partial_update'}), name="me"),
+    path("", ApiRootViewSet.as_view({'get': 'list'}), name="root"),
+    path("ready/", ReadinessViewSet.as_view({'get': 'list'}), name="ready"),
+    path("health/", HealthCheckViewSet.as_view({'get': 'list'}), name="health"),
+    path("schema/", SpectacularAPIView.as_view(permission_classes=[IsAdminUser]), name="schema"),
+    path("docs/", SpectacularSwaggerView.as_view(url_name="apis:schema", permission_classes=[IsAdminUser]), name="swagger-ui"),
+    path("redoc/", SpectacularRedocView.as_view(url_name="apis:schema", permission_classes=[IsAdminUser]), name="redoc"),
 ]
 
 for application, resources in [
@@ -42,4 +42,9 @@ for application, resources in [
     router = SimpleRouter()
     for prefix, viewset, basename in resources:
         router.register(prefix, viewset, basename=basename)
-    urlpatterns.append(path("v1/", include((router.urls, application), namespace=application)))
+    api_patterns.append(path("", include((router.urls, application), namespace=application)))
+
+urlpatterns = [
+    path("", include((api_patterns, "apis"), namespace="apis")),
+    path("site/", include("apis.site_urls")),
+]

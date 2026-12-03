@@ -14,7 +14,7 @@ def seo_metadata(context):
     title = f'{obj.title} | TisaVista' if obj else 'TisaVista | GIS & Spatial Intelligence'
     text = (getattr(obj, 'short_description', '') or getattr(obj, 'description', '') or getattr(obj, 'text', '')) if obj else ''
     description = re.sub(r'\s+', ' ', strip_tags(text)).strip()[:160] or 'Learn GIS, Python, spatial analysis and urban planning through practical projects.'
-    private = request.path.startswith(('/accounts/', '/cart/', '/order/', '/payment/', '/admin/', '/api/'))
+    private = request.path.startswith(('/api/v1/site/accounts/', '/api/v1/site/cart/', '/api/v1/site/order/', '/api/v1/site/payment/', '/admin/'))
     origin = settings.SITE_URL.rstrip('/')
     image = origin + static('images/og-cover.webp')
     if obj and getattr(obj, 'image', None):

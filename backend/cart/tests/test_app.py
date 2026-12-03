@@ -18,6 +18,12 @@ class CartSecurityTests(TestCase):
         session["cart"] = {str(self.product.id): {"quantity": 1}}
         session.save()
 
+    def test_cart_page_mounts_react_without_mutating_session(self):
+        self.set_cart()
+        response = self.client.get(reverse("cart:cart_detail"))
+        self.assertContains(response, 'id="react-page" data-page="cart"')
+        self.assertEqual(self.client.session["cart"], {str(self.product.id): {"quantity": 1}})
+
     def test_guest_cart_mutations_require_csrf(self):
         client = Client(enforce_csrf_checks=True)
         for name, args in (("cart:cart_add", [self.product.id]),

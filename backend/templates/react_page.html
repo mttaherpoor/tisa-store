@@ -1,0 +1,9 @@
+{% extends "_base.html" %}
+{% load home_assets i18n %}
+
+{% block page_title %}{{ react_page_title }}{% endblock %}
+{% block content %}
+<div id="react-page" data-page="{{ react_page }}"><p class="container py-5" role="status">{% trans "Loading…" %}</p></div>
+<noscript><p class="container py-5">{% trans "JavaScript is required to use this page." %}</p></noscript>
+{% endblock %}
+{% block extra_js %}{% home_assets %}{% endblock %}

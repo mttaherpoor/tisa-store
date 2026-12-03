@@ -25,13 +25,10 @@ class CartPageViewSet(viewsets.ViewSet):
     permission_classes = [AllowAny]
 
     def list(self, request):
-        cart = Cart(request)
-        for item in cart:
-            item['product_update_quantity_form'] = AddToCartProductForm(initial={
-                'quantity': item['quantity'],
-                'inplace': True,
-            })
-        return render(request, 'cart/cart_detail.html', {'cart': cart})
+        return render(request, "react_page.html", {
+            "react_page": "cart",
+            "react_page_title": _("Shopping Cart"),
+        })
 
     def add(self, request, product_id):
         cart = Cart(request)

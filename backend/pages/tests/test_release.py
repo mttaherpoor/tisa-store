@@ -18,25 +18,25 @@ class ReleaseTests(TestCase):
         category = BlogCategory.objects.create(name='News')
         for status in ('pub', 'drf'):
             Post.objects.create(title=status, slug=status, category=category, author=user, status=status)
-        response = self.client.get('/sitemap.xml')
+        response = self.client.get('/api/v1/site/sitemap.xml')
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'https://example.test/products/course-True/')
-        self.assertContains(response, '/blog/pub/')
-        for secret in ('course-False', 'path-False', '/blog/drf/', '/accounts/', '/cart/'):
+        self.assertContains(response, 'https://example.test/api/v1/site/products/course-True/')
+        self.assertContains(response, '/api/v1/site/blog/pub/')
+        for secret in ('course-False', 'path-False', '/api/v1/site/blog/drf/', '/api/v1/site/accounts/', '/api/v1/site/cart/'):
             self.assertNotContains(response, secret)
 
     def test_robots_and_canonical_ignore_tracking_parameters(self):
-        response = self.client.get('/?utm_source=test')
-        self.assertContains(response, 'href="https://example.test/"')
+        response = self.client.get('/api/v1/site/?utm_source=test')
+        self.assertContains(response, 'href="https://example.test/api/v1/site/"')
         self.assertContains(response, 'images/og-cover.webp')
-        robots = self.client.get('/robots.txt')
-        self.assertContains(robots, 'Disallow: /accounts/')
-        self.assertContains(robots, 'Sitemap: https://example.test/sitemap.xml')
+        robots = self.client.get('/api/v1/site/robots.txt')
+        self.assertContains(robots, 'Disallow: /api/v1/site/accounts/')
+        self.assertContains(robots, 'Sitemap: https://example.test/api/v1/site/sitemap.xml')
 
     def test_private_account_is_noindex(self):
         user = get_user_model().objects.create_user(username='reader', email='reader@example.com')
         self.client.force_login(user)
-        self.assertContains(self.client.get('/accounts/profile/'), 'content="noindex, nofollow"')
+        self.assertContains(self.client.get('/api/v1/site/accounts/profile/'), 'content="noindex, nofollow"')
 
     def test_readiness_responds_to_database_failure_without_details(self):
         self.assertEqual(self.client.get('/api/v1/ready/').status_code, 200)

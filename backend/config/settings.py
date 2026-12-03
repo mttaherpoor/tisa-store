@@ -61,6 +61,7 @@ INSTALLED_APPS = [
     "crispy_bootstrap5",
     "allauth",
     "allauth.account",
+    "allauth.headless",
     "rosetta",
     "jalali_date",
     "django_ckeditor_5",
@@ -228,6 +229,7 @@ ACCOUNT_EMAIL_REQUIRED = True
 ACCOUNT_UNIQUE_EMAIL = True
 ACCOUNT_UNIQUE_EMAIL = True
 ACCOUNT_EMAIL_VERIFICATION = "mandatory"
+HEADLESS_CLIENTS = ("browser",)
 
 # crispy from setting
 CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"

@@ -1,14 +1,22 @@
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
+from rest_framework import mixins, viewsets
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect
+from django.utils.decorators import method_decorator
 from django.utils.translation import gettext as _
 from django.views import generic
-from django.contrib.auth.decorators import login_required
-from django.utils.decorators import method_decorator
-from django.views.decorators.http import require_POST
+from django.views.decorators.csrf import csrf_protect
 
-from .models import Product, Comment, Category,Wishlist
+from config.viewsets import PublicViewSet
+
 from .forms import CommentForm
+from .models import Category, Category as ProductCategory, Comment, Product, Wishlist
+from .serializers import ProductCategorySerializer, ProductSerializer, WishlistSerializer
 
 
 class ProductListView(generic.ListView):
@@ -78,29 +86,25 @@ class CommentCreateView(generic.CreateView):
         return super().form_valid(form)
 
 
-@login_required
-@require_POST
-def add_to_wishlist(request, product_id):
-    product = get_object_or_404(Product, id=product_id, active=True)
-    Wishlist.objects.get_or_create(user=request.user, product=product)
-    return redirect(request.META.get('HTTP_REFERER', '/'))
+@method_decorator(login_required, name='dispatch')
+@method_decorator(csrf_protect, name='dispatch')
+class WishlistPageViewSet(viewsets.ViewSet):
+    schema = None
+    throttle_classes = []
+    permission_classes = [AllowAny]
 
-@login_required
-@require_POST
-def remove_from_wishlist(request, product_id):
-    product = get_object_or_404(Product, id=product_id, active=True)
-    Wishlist.objects.filter(user=request.user, product=product).delete()
-    return redirect(request.META.get('HTTP_REFERER', '/'))
+    def add(self, request, product_id):
+        product = get_object_or_404(Product, id=product_id, active=True)
+        Wishlist.objects.get_or_create(user=request.user, product=product)
+        return redirect(request.META.get('HTTP_REFERER', '/'))
+
+    def remove(self, request, product_id):
+        product = get_object_or_404(Product, id=product_id, active=True)
+        Wishlist.objects.filter(user=request.user, product=product).delete()
+        return redirect(request.META.get('HTTP_REFERER', '/'))
 
 
 # Public read-only API
-from config.viewsets import PublicViewSet
-from rest_framework.exceptions import ValidationError
-from drf_spectacular.utils import extend_schema_view, extend_schema, OpenApiParameter
-from django.db.models import Prefetch
-from .models import Product, Category as ProductCategory
-from .serializers import ProductCategorySerializer, ProductSerializer
-
 @extend_schema_view(list=extend_schema(parameters=[OpenApiParameter("category", int)]))
 class ProductViewSet(PublicViewSet):
     queryset = Product.objects.filter(active=True).select_related("category").order_by("-datetime_created", "-pk")
@@ -111,11 +115,6 @@ class ProductCategoryViewSet(PublicViewSet):
     queryset = ProductCategory.objects.order_by("pk")
     serializer_class = ProductCategorySerializer
 
-
-from rest_framework import mixins, viewsets
-from rest_framework.permissions import IsAuthenticated
-from rest_framework.response import Response
-from .serializers import WishlistSerializer
 
 
 class WishlistViewSet(mixins.ListModelMixin, mixins.CreateModelMixin,
