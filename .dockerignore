@@ -20,3 +20,5 @@ backend/static/home
 Lvenv
 **/db.sqlite3
 **/backups
+
+secrets/

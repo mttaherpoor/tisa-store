@@ -23,23 +23,35 @@ services:
     depends_on:
       - db
 
-    env_file:
-      - .env
-
     environment:
-      - DJANGO_SECRET_KEY=${DOCKER_COMPOSE_DJANGO_SECRET_KEY}
+      - DJANGO_SETTINGS_MODULE=config.setting.development
+      - DJANGO_SECRET_KEY_FILE=/run/secrets/django_secret_key
       - DJANGO_DEBUG=${DOCKER_COMPOSE_DJANGO_DEBUG}
-      - DJANGO_ZARINPAL_MERCHANT_ID=${DOCKER_COMPOSE_DJANGO_ZARINPAL_MERCHANT_ID}
+      - DJANGO_ZARINPAL_MERCHANT_ID_FILE=/run/secrets/zarinpal_merchant_id
 
       - DJANGO_POSTGRES_USER=${DOCKER_COMPOSE_DJANGO_POSTGRES_USER}
       - DJANGO_POSTGRES_DB=${DOCKER_COMPOSE_DJANGO_POSTGRES_DB}
-      - DJANGO_POSTGRES_PASSWORD=${DOCKER_COMPOSE_DJANGO_POSTGRES_PASSWORD}
+      - DJANGO_POSTGRES_PASSWORD_FILE=/run/secrets/postgres_password
       - DJANGO_POSTGRES_HOST=${DOCKER_COMPOSE_DJANGO_POSTGRES_HOST}
 
       - DJANGO_ALLOWED_HOSTS=${DOCKER_COMPOSE_DJANGO_ALLOWED_HOSTS}
+      - DJANGO_CSRF_TRUSTED_ORIGINS=${DOCKER_COMPOSE_DJANGO_CSRF_TRUSTED_ORIGINS:-${DJANGO_CSRF_TRUSTED_ORIGINS:-http://localhost:8080}}
+      - DJANGO_SITE_URL=${DJANGO_SITE_URL:-http://localhost:8080}
+      - DJANGO_MEDIA_ROOT=${DJANGO_MEDIA_ROOT:-/app/media}
+      - DJANGO_S3_ENDPOINT_URL=${DJANGO_S3_ENDPOINT_URL:-http://minio:9000}
+      - DJANGO_SECURE_SSL_REDIRECT=${DJANGO_SECURE_SSL_REDIRECT:-False}
+      - DJANGO_HSTS_SECONDS=${DJANGO_HSTS_SECONDS:-0}
+      - DOCKER_COMPOSE_MINIO_ROOT_USER=${DOCKER_COMPOSE_MINIO_ROOT_USER:-}
+      - DOCKER_COMPOSE_MINIO_ROOT_PASSWORD=${DOCKER_COMPOSE_MINIO_ROOT_PASSWORD:-}
 
       - DJANGO_EMAIL_HOST_USER=${DOCKER_COMPOSE_DJANGO_EMAIL_HOST_USER}
-      - DJANGO_EMAIL_HOST_PASSWORD=${DOCKER_COMPOSE_DJANGO_EMAIL_HOST_PASSWORD}
+      - DJANGO_EMAIL_HOST_PASSWORD_FILE=/run/secrets/email_host_password
+
+    secrets:
+      - django_secret_key
+      - postgres_password
+      - email_host_password
+      - zarinpal_merchant_id
 
   db:
     image: postgres:16
@@ -47,10 +59,23 @@ services:
     environment:
       POSTGRES_DB: ${DOCKER_COMPOSE_DJANGO_POSTGRES_DB}
       POSTGRES_USER: ${DOCKER_COMPOSE_DJANGO_POSTGRES_USER}
-      POSTGRES_PASSWORD: ${DOCKER_COMPOSE_DJANGO_POSTGRES_PASSWORD}
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+
+    secrets:
+      - postgres_password
 
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
 volumes:
   postgres_data:
+
+secrets:
+  django_secret_key:
+    file: ./secrets/django_secret_key.txt
+  postgres_password:
+    file: ./secrets/postgres_password.txt
+  email_host_password:
+    file: ./secrets/email_host_password.txt
+  zarinpal_merchant_id:
+    file: ./secrets/zarinpal_merchant_id.txt
