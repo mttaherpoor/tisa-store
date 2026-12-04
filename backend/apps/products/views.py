@@ -100,12 +100,12 @@ class WishlistPageViewSet(viewsets.ViewSet):
     def add(self, request, product_id):
         product = get_object_or_404(Product, id=product_id, active=True)
         Wishlist.objects.get_or_create(user=request.user, product=product)
-        return redirect(request.META.get('HTTP_REFERER', '/'))
+        return redirect('/')
 
     def remove(self, request, product_id):
         product = get_object_or_404(Product, id=product_id, active=True)
         Wishlist.objects.filter(user=request.user, product=product).delete()
-        return redirect(request.META.get('HTTP_REFERER', '/'))
+        return redirect('/')
 
 
 # Public read-only API

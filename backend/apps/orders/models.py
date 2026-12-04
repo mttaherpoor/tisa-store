@@ -4,9 +4,10 @@ from django.utils.translation import gettext as _
 
 
 class Order(models.Model):
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, verbose_name=_('User'))
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, verbose_name=_('User'))
     checkout_key = models.UUIDField(null=True, blank=True, unique=True, editable=False)
     is_paid = models.BooleanField(_('Is Paid?'), default=False)
+    payment_review_required = models.BooleanField(default=False, editable=False)
 
     first_name = models.CharField(_('First Name'), max_length=100)
     last_name = models.CharField(_('Last Name'), max_length=100)
@@ -31,9 +32,17 @@ class Order(models.Model):
 
 class OrderItem(models.Model):
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='items')
-    product = models.ForeignKey('products.Product', on_delete=models.CASCADE, related_name='order_items')
+    product = models.ForeignKey('products.Product', on_delete=models.PROTECT, related_name='order_items')
+    product_title = models.CharField(max_length=255)
+    product_slug = models.CharField(max_length=255)
     quantity = models.PositiveIntegerField(default=1)
     price = models.PositiveIntegerField()
+
+    def save(self, *args, **kwargs):
+        if self._state.adding and self.product_id:
+            self.product_title = self.product_title or self.product.title
+            self.product_slug = self.product_slug or self.product.slug
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f'OrderItem {self.id}: {self.product} x {self.quantity} (price:{self.price})'

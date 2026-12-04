@@ -5,8 +5,8 @@ from .models import Order, OrderItem
 
 class OrderItemSerializer(serializers.ModelSerializer):
     quantity = serializers.IntegerField(read_only=True)
-    title = serializers.CharField(source='product.title', read_only=True)
-    slug = serializers.CharField(source='product.slug', read_only=True)
+    title = serializers.CharField(source='product_title', read_only=True)
+    slug = serializers.CharField(source='product_slug', read_only=True)
 
     class Meta:
         model = OrderItem

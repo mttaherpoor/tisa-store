@@ -59,8 +59,33 @@ class CheckoutTransactionTests(TestCase):
         self.assertIn(str(self.product.id), self.client.session["cart"])
 
     def test_order_and_items_roll_back_together_on_failure(self):
-        with patch("apps.orders.views.OrderItem.objects.create", side_effect=RuntimeError("item creation failed")), self.assertRaises(RuntimeError):
+        with patch("apps.orders.services.OrderItem.objects.bulk_create", side_effect=RuntimeError("item creation failed")), self.assertRaises(RuntimeError):
             self.client.post(reverse("order_create"), self.checkout_data())
         self.assertFalse(Order.objects.filter(user=self.user).exists())
         self.assertFalse(OrderItem.objects.exists())
         self.assertIn(str(self.product.id), self.client.session["cart"])
+
+    def test_legacy_repeated_post_reuses_order(self):
+        self.client.post(reverse('order_create'), self.checkout_data())
+        self.client.post(reverse('order_create'), self.checkout_data())
+        self.assertEqual(Order.objects.count(), 1)
+
+    def test_legacy_checkout_rejects_inactive_product(self):
+        self.product.active = False
+        self.product.save()
+        response = self.client.post(reverse('order_create'), self.checkout_data())
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(Order.objects.exists())
+
+    def test_legacy_checkout_rejects_zero_price(self):
+        self.product.price = 0
+        self.product.save()
+        self.client.post(reverse('order_create'), self.checkout_data())
+        self.assertFalse(Order.objects.exists())
+
+    def test_legacy_checkout_rejects_unavailable_course(self):
+        self.product.inventory = 0
+        self.product.save()
+        self.client.post(reverse('order_create'), self.checkout_data())
+        self.assertFalse(Order.objects.exists())
+        self.assertIn(str(self.product.pk), self.client.session['cart'])

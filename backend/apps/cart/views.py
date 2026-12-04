@@ -34,7 +34,7 @@ class CartPageViewSet(viewsets.ViewSet):
 
     def add(self, request, product_id):
         cart = Cart(request)
-        product = get_object_or_404(Product, id=product_id)
+        product = get_object_or_404(Product, id=product_id, active=True, inventory__gt=0)
         form = AddToCartProductForm(request.POST)
         if form.is_valid():
             cleaned_data = form.cleaned_data

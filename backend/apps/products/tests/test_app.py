@@ -141,3 +141,13 @@ class ProductSecurityTests(TestCase):
         response = self.client.post(reverse("add_to_wishlist", args=[self.inactive_product.id]))
         self.assertEqual(response.status_code, 404)
         self.assertFalse(self.Wishlist.objects.exists())
+
+    def test_wishlist_redirect_does_not_trust_external_referer(self):
+        self.client.force_login(self.user)
+        for name in ('add_to_wishlist', 'remove_from_wishlist'):
+            with self.subTest(name=name):
+                response = self.client.post(
+                    reverse(name, args=[self.active_product.id]),
+                    HTTP_REFERER='https://attacker.example/phishing',
+                )
+                self.assertEqual(response['Location'], '/')

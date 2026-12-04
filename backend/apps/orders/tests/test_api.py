@@ -71,6 +71,28 @@ class OrderApiTests(TestCase):
         self.assertIn('no-store', response['Cache-Control'])
         self.assertEqual(s3.return_value.generate_presigned_url.call_args.kwargs['ExpiresIn'], 600)
 
+    @patch('apps.payment.services.requests.post')
+    def test_cart_survives_gateway_redirect_and_cancellation_until_retry_succeeds(self, post):
+        order = self.order()
+        original_cart = {str(self.product.pk): {'quantity': 1}}
+        post.return_value = Mock(raise_for_status=Mock(), json=Mock(return_value={'data': {'code': 100, 'authority': 'first-attempt'}}))
+        pay_url = f'/api/v1/orders/{order.pk}/pay/'
+        self.assertEqual(self.client.post(pay_url, **self.headers).status_code, 200)
+        self.assertEqual(self.client.session['cart'], original_cart)
+        self.client.get('/api/v1/site/payment/callback/', {'Authority': 'first-attempt', 'Status': 'NOK'})
+        self.assertEqual(self.client.session['cart'], original_cart)
+        order.refresh_from_db()
+        self.assertFalse(order.is_paid)
+
+        post.return_value.json.return_value = {'data': {'code': 100, 'authority': 'second-attempt'}}
+        self.assertEqual(self.client.post(pay_url, **self.headers).status_code, 200)
+        self.assertEqual(self.client.session['cart'], original_cart)
+        post.return_value.json.return_value = {'data': {'code': 100, 'ref_id': 123}}
+        self.client.get('/api/v1/site/payment/callback/', {'Authority': 'second-attempt', 'Status': 'OK'})
+        order.refresh_from_db()
+        self.assertTrue(order.is_paid)
+        self.assertFalse(self.client.session.get('cart'))
+
     def test_ownership_and_unpaid_entitlements(self):
         order = self.order()
         self.assertEqual(self.client.get(f'/api/v1/orders/{order.pk}/files/').status_code, 403)
@@ -114,6 +136,13 @@ class OrderApiTests(TestCase):
         self.assertEqual(self.checkout().status_code, 400)
         self.assertEqual(Order.objects.count(), 0)
 
+    def test_checkout_rejects_course_made_unavailable_after_added_to_cart(self):
+        self.product.inventory = 0
+        self.product.save()
+        self.assertEqual(self.checkout().status_code, 400)
+        self.assertFalse(Order.objects.exists())
+        self.assertIn(str(self.product.pk), self.client.session['cart'])
+
     @patch('apps.orders.services.OrderItem.objects.bulk_create', side_effect=RuntimeError('rollback'))
     def test_checkout_is_atomic(self, create):
         with self.assertRaises(RuntimeError):
@@ -136,6 +165,8 @@ class OrderApiTests(TestCase):
         order = self.order()
         order.zarinpal_authority = 'verified-already'
         order.save()
+        from apps.payment.models import PaymentAttempt
+        PaymentAttempt.objects.create(order=order, authority='verified-already', status='ready', amount=5000, sandbox=True)
         session = self.client.session
         session['cart'] = {str(self.product.pk): {'quantity':3}}
         session.save()
@@ -164,9 +195,15 @@ class OrderApiTests(TestCase):
         order = self.order()
         order.zarinpal_authority = 'cancelled'
         order.save()
+        from apps.payment.models import PaymentAttempt
+        PaymentAttempt.objects.create(order=order, authority='cancelled', status='ready', amount=5000, sandbox=True)
         self.client.get('/api/v1/site/payment/callback/', {'Authority':'cancelled','Status':'NOK'})
         post.assert_not_called()
         post.return_value = Mock(raise_for_status=Mock(), json=Mock(return_value={'data':{'code':100}}))
+        attempt = PaymentAttempt.objects.get(authority='cancelled')
+        self.assertEqual(attempt.status, 'cancelled')
+        attempt.status = 'ready'
+        attempt.save()
         self.client.get('/api/v1/site/payment/callback/', {'Authority':'cancelled','Status':'OK'})
         order.refresh_from_db()
         self.assertFalse(order.is_paid)
@@ -199,3 +236,44 @@ class OrderApiTests(TestCase):
     def test_non_numeric_order_and_file_identifiers_return_404(self):
         self.assertEqual(self.client.get('/api/v1/orders/invalid/').status_code, 404)
         self.assertEqual(self.client.post('/api/v1/files/invalid/download/', **self.headers).status_code, 404)
+
+
+class FinancialHistoryTests(TestCase):
+    def test_order_protects_owner_and_product_and_preserves_product_snapshot(self):
+        from django.db.models.deletion import ProtectedError
+
+        from apps.orders.models import OrderItem
+        from apps.orders.serializers import OrderItemSerializer
+
+        user = get_user_model().objects.create_user(username='history', email='history@example.com')
+        category = Category.objects.create(title='History')
+        product = Product.objects.create(title='Original', slug='original', category=category, price=100, inventory=0)
+        order = Order.objects.create(user=user, first_name='A', last_name='B', phone_number='1')
+        item = OrderItem.objects.create(order=order, product=product, price=100)
+        product.title = 'Changed'
+        product.slug = 'changed'
+        product.save()
+        self.assertEqual(OrderItemSerializer(item).data['title'], 'Original')
+        self.assertEqual(OrderItemSerializer(item).data['slug'], 'original')
+        with self.assertRaises(ProtectedError):
+            product.delete()
+        with self.assertRaises(ProtectedError):
+            user.delete()
+        self.assertEqual(order.get_total_price(), 100)
+
+    def test_zero_price_rejected_by_checkout_service(self):
+        from rest_framework.exceptions import ValidationError
+
+        from django.test import RequestFactory
+
+        from apps.orders.services import create_checkout
+
+        user = get_user_model().objects.create_user(username='zero', email='zero@example.com')
+        category = Category.objects.create(title='Zero')
+        product = Product.objects.create(title='Zero', slug='zero', category=category, price=0, inventory=0)
+        request = RequestFactory().post('/')
+        request.user = user
+        request.session = {'cart': {str(product.pk): {'quantity': 1}}}
+        with self.assertRaises(ValidationError):
+            create_checkout(request, {'checkout_key': uuid4(), 'first_name': 'A', 'last_name': 'B', 'phone_number': '1'})
+        self.assertFalse(Order.objects.exists())

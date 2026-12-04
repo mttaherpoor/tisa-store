@@ -31,7 +31,7 @@ class Category(models.Model):
 class Product(models.Model):
     title = models.CharField(max_length=255)
     category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name="products")
-    slug = models.SlugField()
+    slug = models.SlugField(unique=True)
     description = CKEditor5Field(_("Product description"), config_name="extends")
     short_description = models.TextField(blank=True)
     price = models.PositiveIntegerField(blank=True)

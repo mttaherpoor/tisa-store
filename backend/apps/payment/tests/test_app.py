@@ -50,6 +50,9 @@ class PaymentSecurityTests(TestCase):
             quantity=1,
             price=self.product.price,
         )
+        if authority:
+            from apps.payment.models import PaymentAttempt
+            PaymentAttempt.objects.create(order=order, authority=authority, status='ready', amount=5000, sandbox=True)
         return order
 
     def set_order_session(self, order, include_cart=True):
@@ -147,3 +150,142 @@ class PaymentSecurityTests(TestCase):
         order.refresh_from_db()
         self.assertFalse(order.is_paid)
         self.assertIn(str(self.product.id), self.client.session["cart"])
+
+
+class GatewayModeTests(TestCase):
+    @override_settings(DEBUG=False, ZARINPAL_SANDBOX=True)
+    def test_sandbox_can_be_enabled_without_debug(self):
+        from apps.payment.views import _zarinpal_method
+
+        self.assertEqual(_zarinpal_method(), 'sandbox')
+
+    @override_settings(DEBUG=True, ZARINPAL_SANDBOX=False)
+    def test_sandbox_can_be_disabled_with_debug(self):
+        from apps.payment.views import _zarinpal_method
+
+        self.assertEqual(_zarinpal_method(), 'payment')
+
+    @override_settings(DEBUG=True, ZARINPAL_SANDBOX=None)
+    def test_unset_mode_preserves_debug_fallback(self):
+        from apps.payment.views import _zarinpal_method
+
+        self.assertEqual(_zarinpal_method(), 'sandbox')
+
+
+class PaymentAttemptTests(PaymentSecurityTests):
+    @patch('apps.payment.services.requests.post')
+    def test_gateway_request_runs_outside_atomic_block(self, post):
+        from django.db import connection
+        # TestCase itself wraps the test in transactions; use the savepoint depth
+        # to ensure start_payment adds no lock-holding transaction around the call.
+        initial_depth = len(connection.savepoint_ids)
+        def gateway(*args, **kwargs):
+            self.assertEqual(len(connection.savepoint_ids), initial_depth)
+            return Mock(raise_for_status=Mock(), json=Mock(return_value={'data': {'code': 100, 'authority': 'new-authority'}}))
+        post.side_effect = gateway
+        order = self.create_order()
+        self.client.force_login(self.user)
+        self.set_order_session(order)
+        self.client.get(reverse('payment:payment_process'))
+        post.assert_called_once()
+
+    @patch('apps.payment.services.requests.post')
+    def test_cancelled_attempt_can_be_replaced(self, post):
+        from apps.payment.models import PaymentAttempt
+        order = self.create_order(authority='old-authority')
+        self.client.get(reverse('payment:payment_callback'), {'Authority': 'old-authority', 'Status': 'NOK'})
+        post.return_value = Mock(raise_for_status=Mock(), json=Mock(return_value={'data': {'code': 100, 'authority': 'new-authority'}}))
+        self.client.force_login(self.user)
+        self.set_order_session(order)
+        self.client.get(reverse('payment:payment_process'))
+        self.assertEqual(list(PaymentAttempt.objects.filter(order=order).values_list('status', flat=True)), ['cancelled', 'ready'])
+        post.assert_called_once()
+
+    @patch('apps.payment.services.requests.post', side_effect=requests.Timeout)
+    def test_request_timeout_does_not_issue_duplicate_request(self, post):
+        from apps.payment.models import PaymentAttempt
+        order = self.create_order()
+        self.client.force_login(self.user)
+        self.set_order_session(order)
+        self.client.get(reverse('payment:payment_process'))
+        self.client.get(reverse('payment:payment_process'))
+        self.assertEqual(PaymentAttempt.objects.get(order=order).status, 'unknown')
+        post.assert_called_once()
+
+    @patch('apps.payment.views.requests.post')
+    def test_verify_timeout_can_retry_same_authority(self, post):
+        from apps.payment.models import PaymentAttempt
+        order = self.create_order(authority='retry-verify')
+        post.side_effect = [requests.Timeout(), Mock(raise_for_status=Mock(), json=Mock(return_value={'data': {'code': 101, 'ref_id': 123}}))]
+        callback = reverse('payment:payment_callback')
+        self.client.get(callback, {'Authority': 'retry-verify', 'Status': 'OK'})
+        self.assertEqual(PaymentAttempt.objects.get(order=order).status, 'verify_unknown')
+        self.client.get(callback, {'Authority': 'retry-verify', 'Status': 'OK'})
+        order.refresh_from_db()
+        self.assertTrue(order.is_paid)
+        self.assertEqual(PaymentAttempt.objects.get(order=order).status, 'paid')
+        self.assertEqual(post.call_count, 2)
+
+    @patch('apps.payment.services.requests.post')
+    def test_gateway_explicit_rejection_permits_new_attempt(self, post):
+        from apps.payment.models import PaymentAttempt
+        order = self.create_order()
+        self.client.force_login(self.user)
+        self.set_order_session(order)
+        post.side_effect = [Mock(raise_for_status=Mock(), json=Mock(return_value={'errors': {'code': -9}})),
+                            Mock(raise_for_status=Mock(), json=Mock(return_value={'data': {'code': 100, 'authority': 'second'}}))]
+        self.client.get(reverse('payment:payment_process'))
+        self.client.get(reverse('payment:payment_process'))
+        self.assertEqual(list(PaymentAttempt.objects.filter(order=order).values_list('status', flat=True)), ['failed', 'ready'])
+
+    @patch('apps.payment.views.requests.post')
+    def test_invalid_authority_allows_another_attempt(self, post):
+        from apps.payment.models import PaymentAttempt
+        order = self.create_order(authority='expired')
+        post.return_value = Mock(raise_for_status=Mock(), json=Mock(return_value={'errors': {'code': -54}}))
+        self.client.get(reverse('payment:payment_callback'), {'Authority': 'expired', 'Status': 'OK'})
+        self.assertEqual(PaymentAttempt.objects.get(order=order).status, 'failed')
+        post.return_value.json.return_value = {'data': {'code': 100, 'authority': 'replacement'}}
+        self.client.force_login(self.user)
+        self.set_order_session(order)
+        self.client.get(reverse('payment:payment_process'))
+        self.assertEqual(PaymentAttempt.objects.get(authority='replacement').status, 'ready')
+
+    @patch('apps.payment.views.requests.post')
+    def test_invalid_callback_status_does_not_cancel_attempt(self, post):
+        from apps.payment.models import PaymentAttempt
+        order = self.create_order(authority='missing-status')
+        self.client.get(reverse('payment:payment_callback'), {'Authority': 'missing-status'})
+        self.assertEqual(PaymentAttempt.objects.get(order=order).status, 'ready')
+        post.assert_not_called()
+
+    @patch('apps.payment.views.requests.post')
+    def test_late_success_after_cancellation_is_verified(self, post):
+        from apps.payment.models import PaymentAttempt
+        order = self.create_order(authority='late-success')
+        callback = reverse('payment:payment_callback')
+        self.client.get(callback, {'Authority': 'late-success', 'Status': 'NOK'})
+        post.return_value = Mock(raise_for_status=Mock(), json=Mock(return_value={'data': {'code': 100, 'ref_id': 123}}))
+        self.client.get(callback, {'Authority': 'late-success', 'Status': 'OK'})
+        order.refresh_from_db()
+        self.assertTrue(order.is_paid)
+        self.assertEqual(PaymentAttempt.objects.get(order=order).status, 'paid')
+        post.assert_called_once()
+
+    @patch('apps.payment.views.requests.post')
+    def test_late_success_with_new_attempt_requires_reconciliation(self, post):
+        from apps.payment.models import PaymentAttempt
+        order = self.create_order(authority='old-late')
+        callback = reverse('payment:payment_callback')
+        self.client.get(callback, {'Authority': 'old-late', 'Status': 'NOK'})
+        PaymentAttempt.objects.create(order=order, authority='new-active', status='ready', amount=5000, sandbox=True)
+        self.client.get(callback, {'Authority': 'old-late', 'Status': 'OK'})
+        order.refresh_from_db()
+        self.assertFalse(order.is_paid)
+        self.assertTrue(order.payment_review_required)
+        self.client.force_login(self.user)
+        self.set_order_session(order)
+        self.client.get(reverse('payment:payment_process'))
+        self.assertEqual(PaymentAttempt.objects.filter(order=order).count(), 2)
+        self.assertEqual(PaymentAttempt.objects.get(authority='old-late').status, 'cancelled')
+        post.assert_not_called()

@@ -29,6 +29,7 @@ def create_checkout(request, data):
 
     existing = existing_order()
     if existing:
+        request.session['order_id'] = existing.pk
         return existing, False
     cart = request.session.get('cart', {})
     if not cart:
@@ -41,17 +42,20 @@ def create_checkout(request, data):
         raise ValidationError('محتوای سبد معتبر نیست.') from None
     try:
         with transaction.atomic():
-            products = list(Product.objects.select_for_update().filter(pk__in=quantities, active=True).order_by("pk"))
+            products = list(Product.objects.select_for_update().filter(pk__in=quantities, active=True, inventory__gt=0).order_by("pk"))
             if len(products) != len(quantities):
                 raise ValidationError('برخی دوره‌های سبد دیگر قابل خرید نیستند.')
+            if any(product.price <= 0 for product in products):
+                raise ValidationError('قیمت برخی دوره‌های سبد معتبر نیست.')
             order = Order.objects.create(user=request.user, **data)
             OrderItem.objects.bulk_create([
-                OrderItem(order=order, product=p, quantity=quantities[p.pk], price=p.price)
+                OrderItem(order=order, product=p, quantity=quantities[p.pk], price=p.price, product_title=p.title, product_slug=p.slug)
                 for p in products
             ])
     except IntegrityError:
         existing = existing_order()
         if existing:
+            request.session['order_id'] = existing.pk
             return existing, False
         raise
     request.session['order_id'] = order.pk

@@ -52,3 +52,12 @@ class CartSecurityTests(TestCase):
             self.client.session["cart"],
             {str(self.product.id): {"quantity": 1}},
         )
+
+    def test_unavailable_course_cannot_be_added_through_either_cart_route(self):
+        self.product.inventory = 0
+        self.product.save()
+        legacy = self.client.post(reverse('cart:cart_add', args=[self.product.pk]), {'quantity': 1})
+        api = self.client.post('/api/v1/cart/', {'product_id': self.product.pk, 'quantity': 1}, content_type='application/json')
+        self.assertEqual(legacy.status_code, 404)
+        self.assertEqual(api.status_code, 400)
+        self.assertFalse(self.client.session.get('cart'))

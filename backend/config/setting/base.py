@@ -248,6 +248,8 @@ CKEDITOR_5_CONFIGS = ckeditor.CKEDITOR_5_CONFIGS
 CKEDITOR_5_FILE_UPLOAD_PERMISSION = ckeditor.CKEDITOR_5_FILE_UPLOAD_PERMISSION
 
 ZARINPAL_MERCHANT_ID = read_secret("DJANGO_ZARINPAL_MERCHANT_ID")
+# None preserves the previous DEBUG-based behavior when not explicitly configured.
+ZARINPAL_SANDBOX = env.bool("DJANGO_ZARINPAL_SANDBOX", None)
 
 # REST API
 REST_FRAMEWORK = {
@@ -282,8 +284,10 @@ SPECTACULAR_SETTINGS = {
 }
 
 #minio
-DATA_UPLOAD_MAX_MEMORY_SIZE = 5242880000  # 5GB
-FILE_UPLOAD_MAX_MEMORY_SIZE = 10485760
+# Match the deployed nginx 6 MiB request cap; file uploads above the memory
+# threshold are streamed to disk rather than being held in worker memory.
+DATA_UPLOAD_MAX_MEMORY_SIZE = env.int('DJANGO_DATA_UPLOAD_MAX_MEMORY_SIZE', 6 * 1024 * 1024)
+FILE_UPLOAD_MAX_MEMORY_SIZE = env.int('DJANGO_FILE_UPLOAD_MAX_MEMORY_SIZE', 2_621_440)
 
 AWS_ACCESS_KEY_ID = minio.AWS_ACCESS_KEY_ID
 AWS_SECRET_ACCESS_KEY = minio.AWS_SECRET_ACCESS_KEY
