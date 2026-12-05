@@ -61,8 +61,7 @@ class ProfileDashboardTests(TestCase):
         response = self.client.get(reverse("profile"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Owned course")
-        self.assertContains(response, "My ticket")
+        self.assertContains(response, 'data-page="profile"')
         self.assertNotContains(response, "Other course")
         self.assertNotContains(response, "Private ticket")
         self.assertEqual(response.context["paid_orders_count"], 1)

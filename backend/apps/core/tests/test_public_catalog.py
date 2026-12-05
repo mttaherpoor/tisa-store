@@ -54,6 +54,13 @@ class PublicCatalogTests(TestCase):
         self.assertEqual(self.client.get(url, {"category": "invalid"}).status_code, 400)
         self.assertEqual(self.client.get("/api/v1/posts/", {"free_resources": "false"}).data["count"], 0)
 
+    def test_product_filters_accept_legacy_category_title_and_description_search(self):
+        self.product.description = 'Distinctive mapping lesson'
+        self.product.save()
+        url = '/api/v1/products/'
+        self.assertEqual(self.client.get(url, {'category_title': 'Courses', 'search': 'mapping'}).data['count'], 1)
+        self.assertEqual(self.client.get(url, {'category_title': 'Missing'}).data['count'], 0)
+
     def test_query_count_stays_bounded(self):
         with self.assertNumQueries(2):
             self.assertEqual(self.client.get("/api/v1/products/").status_code, 200)

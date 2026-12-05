@@ -29,12 +29,12 @@ from .services import download_link, purchased_file
 
 
 class ProfileDetailView(LoginRequiredMixin, TemplateView):
-    template_name = "core/profile.html"
+    template_name = "react_page.html"
 
     def get_context_data(self, **kwargs):
         user = self.request.user
         context = super().get_context_data(**kwargs)
-
+        context.update(react_page="profile", react_page_title="حساب کاربری")
 
         context["form"] = ProfileForm(instance=user)
         context["ticket_form"] = TicketForm()

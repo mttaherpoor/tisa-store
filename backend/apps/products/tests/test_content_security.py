@@ -15,7 +15,8 @@ class ProductContentSecurityTests(TestCase):
         page_response = self.client.get('/api/v1/site/products/product/')
         self.assertEqual(api_response.status_code, 200)
         self.assertEqual(page_response.status_code, 200)
-        for content in (api_response.json()['description'], page_response.content.decode()):
+        self.assertContains(page_response, 'data-page="product-detail"')
+        for content in (api_response.json()['description'],):
             self.assertIn('<p>Safe', content)
             self.assertNotIn('<script>alert(1)</script>', content)
             self.assertNotIn('javascript:alert(1)', content)

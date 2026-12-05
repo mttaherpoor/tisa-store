@@ -25,7 +25,7 @@ from .serializers import BlogCategorySerializer, ManagedPostSerializer, PostComm
 
 class PostListView(generic.ListView):
     model = Post
-    template_name = "blog/post_list.html"
+    template_name = "react_page.html"
     context_object_name = "post_list"
     paginate_by = 9
 
@@ -48,12 +48,13 @@ class PostListView(generic.ListView):
         context = super().get_context_data(**kwargs)
         context["categories"] = Category.objects.all()
         context["selected_category"] = self.request.GET.get("category", "")
+        context.update(react_page="blog-list", react_page_title=_("Posts"))
         return context
 
 
 class PostDetailView(generic.DetailView):
     model = Post
-    template_name = "blog/post_detail.html"
+    template_name = "react_page.html"
     context_object_name = "post"
 
     def get_queryset(self):
@@ -63,6 +64,9 @@ class PostDetailView(generic.DetailView):
         context = super().get_context_data(**kwargs)
         context["comment_form"] = CommentForm()
         context["comments"] = Comment.objects.filter(post=self.object, active=True)
+        context.update(react_page="blog-detail", react_page_title=self.object.title, react_blog_slug=self.object.slug)
+        context.update(react_blog_author=str(self.object.author), react_blog_pdf=self.object.pdf.url if self.object.pdf else '',
+                       react_blog_pdf_name=self.object.pdf_filename)
         return context
 
 
@@ -175,7 +179,7 @@ class CategoryCreateView(LoginRequiredMixin, UserPassesTestMixin, generic.Create
 class PostViewSet(CommentActionMixin, PublicViewSet):
     comment_serializer_class = PostCommentSerializer
     comment_parent_field = "post"
-    queryset = Post.objects.filter(status="pub").select_related("category").order_by("-datetime_created", "-pk")
+    queryset = Post.objects.filter(status="pub").select_related("category", "author").order_by("-datetime_created", "-pk")
     serializer_class = PostSerializer
     lookup_field = "slug"
 
@@ -196,6 +200,11 @@ class PostViewSet(CommentActionMixin, PublicViewSet):
 
     def get_queryset(self):
         queryset = super().get_queryset()
+        if self.request.query_params.get("site_order") == "true":
+            queryset = queryset.order_by("-datetime_modified", "-pk")
+        category_name = self.request.query_params.get("category_name")
+        if category_name:
+            queryset = queryset.filter(category__name=category_name)
         value = self.request.query_params.get("free_resources")
         if value is not None:
             if value not in ("true", "false"):

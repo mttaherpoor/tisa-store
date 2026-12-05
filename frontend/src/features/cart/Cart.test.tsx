@@ -1,0 +1,21 @@
+import { afterEach, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+const { get, request } = vi.hoisted(() => ({ get: vi.fn(), request: vi.fn() }));
+vi.mock('../../shared/api/account-api', () => ({ accountApi: { get, request }, errorMessage: () => 'خطا' }));
+import { Cart } from './Cart';
+afterEach(() => { cleanup(); get.mockReset(); request.mockReset(); });
+it('updates quantities and removes products using server totals', async () => {
+  const item = { product: { id: 7, slug: 'gis', title: 'GIS' }, quantity: 1, total_price: 100 };
+  get.mockResolvedValue({ data: { items: [item], total_price: 100, count: 1 } });
+  request.mockResolvedValueOnce({ data: { items: [{ ...item, quantity: 2, total_price: 200 }], total_price: 200, count: 2 } });
+  render(<QueryClientProvider client={new QueryClient()}><Cart /></QueryClientProvider>);
+  const quantity = await screen.findByRole('combobox');
+  fireEvent.change(quantity, { target: { value: '2' } });
+  await waitFor(() => expect(request).toHaveBeenCalledWith({ method: 'post', url: '/api/v1/cart/', data: { product_id: 7, quantity: 2 } }));
+  await waitFor(() => expect(screen.getByRole('combobox')).toHaveValue('2'));
+  request.mockResolvedValueOnce({ data: { items: [], total_price: 0, count: 0 } });
+  fireEvent.click(screen.getByRole('button', { name: 'حذف GIS' }));
+  expect(await screen.findByText('سبد خرید خالی است.')).toBeInTheDocument();
+  expect(screen.queryByText('ادامه خرید')).not.toBeInTheDocument();
+});

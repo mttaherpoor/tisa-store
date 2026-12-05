@@ -64,7 +64,7 @@
     </div>
   {% endif %}
 
-  {% if request.resolver_match.url_name|endswith:"-list" %}
+  {% if request.resolver_match.url_name|endswith:"-list" and request.resolver_match.url_name != "product-list" and request.resolver_match.url_name != "post-list" %}
     <!-- Hero -->
     <section class="py-5 bg-light">
       <div class="container text-center">

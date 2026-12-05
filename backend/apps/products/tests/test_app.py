@@ -60,10 +60,16 @@ class ProductTest(TestCase):
         response = self.client.get(reverse("product-list"))
         self.assertEqual(response.status_code, 200)
 
-    def test_page_title_on_product_list_page(self):
-        response = self.client.get(reverse("product-list"))
-        self.assertContains(response, self.product1.title)
-        self.assertContains(response, "Toman")
+    def test_product_list_mounts_react_page(self):
+        response = self.client.get(reverse('product-list'))
+        self.assertContains(response, 'id="react-page" data-page="products"')
+        self.assertTemplateUsed(response, 'react_page.html')
+
+    def test_product_detail_mounts_react_with_auth_state(self):
+        response = self.client.get(self.product1.get_absolute_url())
+        self.assertContains(response, 'data-page="product-detail"')
+        self.assertContains(response, f'data-product-slug="{self.product1.slug}"')
+        self.assertContains(response, 'data-authenticated="false"')
 
     def test_product_detail_url(self):
         response = self.client.get(f"/api/v1/site/products/{self.product1.slug}/")
@@ -82,8 +88,8 @@ class ProductTest(TestCase):
         response = self.client.get(reverse("product-detail", args=["missing-product"]))
         self.assertEqual(response.status_code, 404)
 
-    def test_draft_product_not_show_in_products_list(self):
-        response = self.client.get(reverse("product-list"))
+    def test_draft_product_not_show_in_products_api(self):
+        response = self.client.get('/api/v1/products/')
         self.assertContains(response, self.product1.title)
         self.assertNotContains(response, self.product2.title)
 

@@ -1,0 +1,19 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@source "../../**/*.tsx";
+.tisa-home { font-family: inherit; color: #0f172a; font-size: 1rem; }
+.tisa-home a:focus-visible, .tisa-home button:focus-visible, .tisa-home summary:focus-visible { outline: 3px solid #2c4a9a; outline-offset: 4px; }
+.tisa-home article { border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; background: white; }
+.tisa-home a { color: #234181; }
+.tisa-home summary { cursor: pointer; padding: 1rem; font-weight: 600; }
+.tisa-home details { border-bottom: 1px solid #cbd5e1; }
+.tisa-home button { min-height: 44px; padding: .5rem 1rem; border: 1px solid #234181; border-radius: .5rem; background: white; color: #234181; }
+
+/* Rich course content comes from the sanitized product API. */
+.tisa-home .product-description img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.5rem auto;
+  border-radius: 0.5rem;
+}

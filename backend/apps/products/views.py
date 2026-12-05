@@ -6,7 +6,6 @@ from rest_framework.response import Response
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect
 from django.utils.decorators import method_decorator
 from django.utils.translation import gettext as _
@@ -19,43 +18,22 @@ from config.comment_api import CommentActionMixin
 from config.viewsets import PublicViewSet
 
 from .forms import CommentForm
-from .models import Category, Category as ProductCategory, Comment, Product, Wishlist
+from .models import Category as ProductCategory, Comment, Product, Wishlist
 from .serializers import ProductCategorySerializer, ProductCommentSerializer, ProductSerializer, WishlistSerializer
 
 
-class ProductListView(generic.ListView):
-    # model = Product
-    template_name = "products/product_list.html"
-    context_object_name = "products"
-    paginate_by = 9
-
+class ProductListView(generic.TemplateView):
+    template_name = "react_page.html"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["categories"] = Category.objects.all()
-        context["search_query"] = self.request.GET.get("q", "")
+        context.update(react_page="products", react_page_title=_("Products"))
         return context
-
-    def get_queryset(self):
-        queryset = Product.objects.filter(active=True)
-        category_title = self.request.GET.get("category")
-
-        if category_title:
-            queryset = queryset.select_related('category').filter(category__title=category_title)
-
-        # Filter by search query
-        search_query = self.request.GET.get("q")
-        if search_query:
-            queryset = queryset.filter(
-                Q(title__icontains=search_query) | Q(description__icontains=search_query)
-            )
-
-        return queryset.order_by("-datetime_created")
 
 
 class ProductDetailView(generic.DetailView):
     model = Product
-    template_name = "products/product_detail.html"
+    template_name = "react_page.html"
     context_object_name = "product"
     slug_field = "slug"
     slug_url_kwarg = "slug"
@@ -65,7 +43,11 @@ class ProductDetailView(generic.DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["comment_form"] = CommentForm()
+        context.update(
+            react_page="product-detail",
+            react_page_title=context["product"].title,
+            react_product_slug=context["product"].slug,
+        )
         return context
 
 
@@ -110,7 +92,7 @@ class WishlistPageViewSet(viewsets.ViewSet):
 
 # Public read-only API
 @extend_schema_view(
-    list=extend_schema(parameters=[OpenApiParameter("category", int)]),
+    list=extend_schema(parameters=[OpenApiParameter("category", int), OpenApiParameter("category_title", str)]),
 )
 class ProductViewSet(CommentActionMixin, PublicViewSet):
     comment_serializer_class = ProductCommentSerializer
@@ -118,6 +100,12 @@ class ProductViewSet(CommentActionMixin, PublicViewSet):
     queryset = Product.objects.filter(active=True).select_related("category").order_by("-datetime_created", "-pk")
     serializer_class = ProductSerializer
     lookup_field = "slug"
+    search_fields: ClassVar = ["title", "description"]
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        category_title = self.request.query_params.get("category_title")
+        return queryset.filter(category__title=category_title) if category_title else queryset
 
     @extend_schema(responses=inline_serializer(name='PaginatedProductComments', fields={
         'count': serializers.IntegerField(),

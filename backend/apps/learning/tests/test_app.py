@@ -28,8 +28,8 @@ class LearningPathViewTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Active Learning Path")
-        self.assertNotContains(response, "Inactive Learning Path")
+        self.assertContains(response, 'data-page="learning-paths"')
+        self.assertEqual(list(response.context["learning_paths"]), [self.active_path])
 
     def test_active_learning_path_detail(self):
         response = self.client.get(
@@ -38,6 +38,8 @@ class LearningPathViewTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Active Learning Path")
+        self.assertContains(response, 'data-page="learning-path-detail"')
+        self.assertContains(response, 'data-learning-slug="active-learning-path"')
 
     def test_inactive_learning_path_detail(self):
         response = self.client.get(
@@ -55,6 +57,16 @@ class LearningPathViewTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 404)
+
+    def test_api_matches_page_order_for_paths_with_equal_priority(self):
+        LearningPath.objects.create(title="Z path", slug="z-path", order=1)
+        LearningPath.objects.create(title="A path", slug="a-path", order=1)
+        page = self.client.get(reverse("learning_path_list"))
+        api = self.client.get("/api/v1/learning-paths/?page_size=12")
+        self.assertEqual(
+            [path.slug for path in page.context["learning_paths"]],
+            [path["slug"] for path in api.json()["results"]],
+        )
 
 
 class FeaturedLearningPathTests(TestCase):
