@@ -63,7 +63,14 @@ class CheckoutPageViewSet(viewsets.ViewSet):
                     return redirect('payment:payment_process')
             else:
                 order_form.add_error(None, str(serializer.errors))
-        return render(request, 'orders/order_create.html', {'form': order_form})
+        return render(request, "react_page.html", {
+            "react_page": "checkout",
+            "react_page_title": _("Checkout"),
+            "react_data": {
+                "values": {name: order_form[name].value() or '' for name in order_form.fields},
+                "errors": [str(error) for errors in order_form.errors.values() for error in errors],
+            },
+        })
 
 
 

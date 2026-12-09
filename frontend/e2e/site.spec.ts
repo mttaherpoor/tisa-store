@@ -141,12 +141,92 @@ test('React blog list shows categories and article links', async ({page}, testIn
 });
 
 test('React blog article shows content and comments', async ({page}, testInfo) => {
-  test.skip(!process.env.TISA_E2E_ARTICLE, 'Requires an isolated article fixture');
   const fa = testInfo.project.name === 'mobile-rtl';
   await page.goto('/api/v1/site/blog/e2e-article/');
   await expect(page.getByRole('heading', {name:'E2E Article'})).toBeVisible();
   await expect(page.getByText('Article content')).toBeVisible();
   await expect(page.getByRole('heading', {name:fa ? 'دیدگاه‌ها' : 'Comments'})).toBeVisible();
+});
+
+test('React post deletion requires confirmation and removes the article', async ({page}, testInfo) => {
+  const fa = testInfo.project.name === 'mobile-rtl';
+  await page.goto('/api/v1/site/accounts/login/');
+  await page.locator('[name="login"]').fill('e2e-editor@example.test');
+  await page.locator('[name="password"]').fill('tisa-e2e-only-123');
+  await page.locator('form button[type="submit"]').click();
+  await page.waitForURL('**/api/v1/site/');
+  const id = await page.evaluate(async () => {
+    const categories = await fetch('/api/v1/blog-categories/').then(res => res.json());
+    const csrf = document.cookie.split('; ').find(cookie => cookie.startsWith('csrftoken='))?.slice(10) ?? '';
+    const response = await fetch('/api/v1/manage/posts/', {
+      method:'POST',
+      headers:{'Content-Type':'application/json', 'X-CSRFToken':csrf},
+      body:JSON.stringify({title:`E2E Delete ${Date.now()}`, text:'Temporary article', category:categories.results[0].id, status:'pub'}),
+    });
+    if (!response.ok) throw new Error(`Fixture creation failed: ${response.status}`);
+    return (await response.json()).id;
+  });
+  const detail = `/api/v1/manage/posts/${id}/`;
+  await page.goto(`/api/v1/site/blog/${id}/delete/`);
+  const label = fa ? 'حذف مقاله' : 'Delete article';
+  await expect(page.getByRole('heading', {name:label})).toBeVisible();
+  expect((await page.request.get(detail)).status()).toBe(200);
+  await page.getByRole('button', {name:label}).click();
+  await expect(page).toHaveURL(/\/blog\/$/);
+  expect((await page.request.get(detail)).status()).toBe(404);
+});
+
+test('React article editor creates and updates an article with formatted content', async ({page}) => {
+  await page.goto('/api/v1/site/accounts/login/');
+  await page.locator('[name="login"]').fill('e2e-editor@example.test');
+  await page.locator('[name="password"]').fill('tisa-e2e-only-123');
+  await page.locator('form button[type="submit"]').click();
+  await page.waitForURL('**/api/v1/site/');
+  await page.goto('/api/v1/site/blog/create/');
+  const title = `Editor article ${Date.now()}`;
+  await page.getByLabel('عنوان', {exact:true}).fill(title);
+  await page.locator('[name="category"]').selectOption({index:1});
+  await page.locator('[name="status"]').selectOption('pub');
+  const editor = page.locator('.ck-editor__editable');
+  await editor.fill('Original article text');
+  await page.getByRole('button', {name:'ذخیره مقاله'}).click();
+  await expect(page.getByRole('heading', {name:title})).toBeVisible();
+  await expect(page.getByText('Original article text')).toBeVisible();
+  await page.getByRole('link', {name:/^(ویرایش|Edit)$/}).click();
+  await expect(editor).toContainText('Original article text');
+  await editor.fill('Updated article text');
+  await page.getByRole('button', {name:'ذخیره تغییرات'}).click();
+  await expect(page.getByText('Updated article text')).toBeVisible();
+});
+
+test('React public pages retain navigation and the contact form', async ({page}, testInfo) => {
+  const fa = testInfo.project.name === 'mobile-rtl';
+  await page.goto('/api/v1/site/');
+  const nav = page.getByRole('navigation', {name:fa ? 'ناوبری اصلی' : 'Main navigation'});
+  await expect(nav).toBeVisible();
+  const toggle = nav.locator('button[aria-controls="mainNavbar"]');
+  if (await toggle.isVisible()) await toggle.click();
+  await nav.getByRole('link', {name:fa ? 'درباره ما' : 'About Us'}).click();
+  await expect(page.getByRole('heading', {level:1})).toBeVisible();
+  await page.goto('/api/v1/site/contactus/');
+  await page.getByLabel(fa ? 'نام' : 'Name', {exact:true}).fill('Test visitor');
+  await page.getByLabel(fa ? 'ایمیل' : 'Email', {exact:true}).fill('contact-test@example.test');
+  await page.getByLabel(fa ? 'پیام' : 'Message', {exact:true}).fill('This is an isolated browser test.');
+  await page.getByRole('button', {name:fa ? 'ارسال پیام' : 'Send message', exact:true}).click();
+  await expect(page.getByRole('alert')).toContainText('Your message has been sent successfully!');
+});
+
+test('React category creation saves and returns to article creation', async ({page}, testInfo) => {
+  const fa = testInfo.project.name === 'mobile-rtl';
+  await page.goto('/api/v1/site/accounts/login/');
+  await page.locator('[name="login"]').fill('e2e-editor@example.test');
+  await page.locator('[name="password"]').fill('tisa-e2e-only-123');
+  await page.locator('form button[type="submit"]').click();
+  await page.waitForURL('**/api/v1/site/');
+  await page.goto('/api/v1/site/blog/add-category/');
+  await page.getByLabel(fa ? 'نام دسته‌بندی' : 'Category name').fill(`E2E category ${Date.now()}`);
+  await page.getByRole('button', {name:fa ? 'ذخیره دسته‌بندی' : 'Save category'}).click();
+  await expect(page).toHaveURL(/\/blog\/create\/$/);
 });
 
 test('React password reset request keeps the response private', async ({page}, testInfo) => {

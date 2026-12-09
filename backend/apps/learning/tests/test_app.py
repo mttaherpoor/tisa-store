@@ -91,22 +91,9 @@ class FeaturedLearningPathTests(TestCase):
         )
 
     def test_home_displays_three_active_learning_paths(self):
-        response = self.client.get(reverse("home"))
-
+        response = self.client.get("/api/v1/learning-paths/?page_size=3")
         self.assertEqual(response.status_code, 200)
-
-        featured_paths = response.context["featured_learning_paths"]
-
-        self.assertEqual(len(featured_paths), 3)
-
         self.assertEqual(
-            [path.order for path in featured_paths],
-            [1, 2, 3],
+            [path["slug"] for path in response.json()["results"]],
+            ["learning-path-1", "learning-path-2", "learning-path-3"],
         )
-
-        self.assertContains(response, "Learning Path 1")
-        self.assertContains(response, "Learning Path 2")
-        self.assertContains(response, "Learning Path 3")
-
-        self.assertNotContains(response, "Hidden Learning Path")
-        self.assertNotContains(response, "Learning Path 4")

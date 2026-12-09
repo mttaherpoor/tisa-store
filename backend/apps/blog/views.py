@@ -7,6 +7,7 @@ from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.middleware.csrf import get_token
 from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
 from django.utils.decorators import method_decorator
@@ -41,6 +42,8 @@ class PostListView(generic.ListView):
 
         if category_name:
             queryset = queryset.filter(category__name=category_name)
+        if self.request.GET.get("free_resources") == "true":
+            queryset = queryset.filter(is_free_resource=True)
 
         return queryset
 
@@ -71,9 +74,31 @@ class PostDetailView(generic.DetailView):
 
 
 
-class PostCreateView(LoginRequiredMixin, UserPassesTestMixin, generic.CreateView):
+class PostEditorContext:
+    template_name = "react_page.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        form = context["form"]
+        context.update(
+            react_page="blog-editor",
+            react_page_title=_("Edit post") if self.object else _("Create post"),
+            react_editor_form=form,
+            react_data={
+                "editing": self.object is not None,
+                "staff": self.request.user.is_staff,
+                "csrfToken": get_token(self.request),
+                "values": {name: form[name].value() for name in ("title", "slug", "category", "status", "is_free_resource")},
+                "categories": list(Category.objects.values("id", "name").order_by("name", "pk")),
+                "errors": [str(error) for errors in form.errors.values() for error in errors],
+                "pdfName": self.object.pdf_filename if self.object else "",
+            },
+        )
+        return context
+
+
+class PostCreateView(LoginRequiredMixin, UserPassesTestMixin, PostEditorContext, generic.CreateView):
     form_class = PostForm
-    template_name = "blog/post_create.html"
 
     def form_valid(self, form):
         form.instance.author = self.request.user
@@ -84,10 +109,9 @@ class PostCreateView(LoginRequiredMixin, UserPassesTestMixin, generic.CreateView
         return self.request.user.is_staff
 
 
-class PostUpdateView(LoginRequiredMixin, UserPassesTestMixin, generic.UpdateView):
+class PostUpdateView(LoginRequiredMixin, UserPassesTestMixin, PostEditorContext, generic.UpdateView):
     model = Post
     form_class = PostForm
-    template_name = "blog/post_create.html"
 
     def test_func(self):
         post = self.get_object()
@@ -97,8 +121,15 @@ class PostUpdateView(LoginRequiredMixin, UserPassesTestMixin, generic.UpdateView
 
 class PostDeleteView(LoginRequiredMixin, UserPassesTestMixin, generic.DeleteView):
     model = Post
-    template_name = "blog/post_delete.html"
+    template_name = "react_page.html"
     success_url = reverse_lazy("post-list")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(react_page="blog-delete", react_page_title=_("Delete post"),
+                       react_delete_title=self.object.title, react_delete_url=self.object.get_absolute_url(),
+                       react_csrf_token=get_token(self.request))
+        return context
 
     def test_func(self):
         post = self.get_object()
@@ -159,8 +190,15 @@ class CommentCreateView(generic.CreateView):
 
 class CategoryCreateView(LoginRequiredMixin, UserPassesTestMixin, generic.CreateView):
     form_class = CategoryForm
-    template_name = "blog/category_create.html"
+    template_name = "react_page.html"
     success_url = reverse_lazy("post-create")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(react_page="blog-category-create", react_page_title=_("Create category"))
+        if context['form'].errors:
+            context['react_category_error'] = ' '.join(context['form'].errors.get_json_data()[key][0]['message'] for key in context['form'].errors)
+        return context
 
     # def form_valid(self, form):
 

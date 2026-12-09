@@ -24,6 +24,7 @@ FROM base AS development
 ENV DJANGO_SETTINGS_MODULE=config.setting.development
 RUN uv sync --locked
 COPY backend/ .
+COPY frontend/templates/ /frontend/templates/
 RUN mkdir -p /app/media /app/staticfiles && chown -R app:app /app
 USER app
 EXPOSE 8000
@@ -33,6 +34,7 @@ FROM base AS production
 ENV DJANGO_SETTINGS_MODULE=config.setting.production
 RUN uv sync --locked --no-dev
 COPY backend/ .
+COPY frontend/templates/ /frontend/templates/
 COPY --from=frontend /build/backend/static/home/ /app/static/home/
 RUN mkdir -p /app/media /app/staticfiles && chown -R app:app /app
 USER app

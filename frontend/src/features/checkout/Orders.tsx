@@ -7,16 +7,21 @@ import type { components } from '../../schema';
 type S = components['schemas'];
 function Files({ orderId }: { orderId: number }) {
   const files = useQuery({ queryKey: ['order-files', orderId], queryFn: async () => (await accountApi.get<S['PurchasedFile'][]>(`/api/v1/orders/${orderId}/files/`)).data, retry: false });
+  if (files.isPending) return <Loading>در حال دریافت فایل‌ها…</Loading>;
+  if (files.isError) return <RetryError message={errorMessage(files.error)} onRetry={() => void files.refetch()} retryLabel="تلاش دوباره" />;
+  return <DownloadFiles files={files.data} />;
+}
+
+export type PurchasedFile = S['PurchasedFile'];
+export function DownloadFiles({ files }: { files: PurchasedFile[] }) {
   const download = useMutation({ retry: false, mutationFn: async (id: number) => {
     await accountApi.get('/api/v1/me/');
     return (await accountApi.post<S['DownloadLink']>(`/api/v1/files/${id}/download/`)).data;
   }, onSuccess: data => window.location.assign(data.download_url) });
-  if (files.isPending) return <Loading>در حال دریافت فایل‌ها…</Loading>;
-  if (files.isError) return <RetryError message={errorMessage(files.error)} onRetry={() => void files.refetch()} retryLabel="تلاش دوباره" />;
   return <div className="space-y-4">
-    {!files.data.length && <p>هنوز فایلی منتشر نشده است.</p>}
+    {!files.length && <p>هنوز فایلی منتشر نشده است.</p>}
     {download.isError && <ActionError>{errorMessage(download.error)}</ActionError>}
-    {files.data.map(file => <div key={file.id} className="flex flex-wrap items-center gap-4"><span>{file.title} · {file.filename}</span><button disabled={download.isPending} onClick={() => download.mutate(file.id)}>دانلود {file.filename}</button></div>)}
+    {files.map(file => <div key={file.id} className="flex flex-wrap items-center gap-4"><span>{file.title} · {file.filename}</span><button disabled={download.isPending} onClick={() => download.mutate(file.id)}>دانلود {file.filename}</button></div>)}
   </div>;
 }
 export function Orders() {

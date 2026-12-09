@@ -47,6 +47,16 @@ class CheckoutTransactionTests(TestCase):
         self.assertEqual(response.status_code, 403)
         self.assertFalse(Order.objects.exists())
 
+    def test_invalid_legacy_checkout_preserves_values_for_react_and_cart(self):
+        response = self.client.post(reverse("order_create"), {
+            **self.checkout_data(), "phone_number": "", "order_notes": "<note>",
+        })
+        self.assertContains(response, 'data-page="checkout"')
+        self.assertEqual(response.context["react_data"]["values"]["order_notes"], "<note>")
+        self.assertTrue(response.context["react_data"]["errors"])
+        self.assertFalse(Order.objects.exists())
+        self.assertIn(str(self.product.pk), self.client.session["cart"])
+
     def test_checkout_form_includes_address(self):
         self.assertIn("address", OrderForm().fields)
 

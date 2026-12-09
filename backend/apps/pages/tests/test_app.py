@@ -13,11 +13,11 @@ class HomePageTest(TestCase):
 
     def test_home_page_content(self):
         response = self.client.get(reverse('home'))
-        self.assertContains(response, 'Spatial Intelligence for Urban Planning')
+        self.assertContains(response, 'data-page="home"')
 
     def test_home_page_template_used(self):
         response = self.client.get(reverse('home'))
-        self.assertTemplateUsed(response, 'pages/home.html')
+        self.assertTemplateUsed(response, 'react_page.html')
 
     def test_default_document_language_and_direction_are_persian_rtl(self):
         response = self.client.get(reverse('home'))
@@ -25,7 +25,7 @@ class HomePageTest(TestCase):
 
     def test_learning_paths_navigation_uses_learning_route(self):
         response = self.client.get(reverse('home'))
-        self.assertContains(response, f'href="{reverse("learning_path_list")}"')
+        self.assertContains(response, 'id="site-header"')
 
 
 class AboutUSPageTest(TestCase):
@@ -39,11 +39,11 @@ class AboutUSPageTest(TestCase):
 
     def test_home_page_content(self):
         response = self.client.get(reverse('aboutus'))
-        self.assertContains(response, 'About Us')
+        self.assertContains(response, 'data-page="about"')
 
     def test_home_page_template_used(self):
         response = self.client.get(reverse('aboutus'))
-        self.assertTemplateUsed(response, 'pages/aboutus.html')
+        self.assertTemplateUsed(response, 'react_page.html')
 
 
 class ContactPageTests(TestCase):
@@ -62,6 +62,8 @@ class ContactPageTests(TestCase):
         response = self.client.post(reverse('contactus'), {'name': 'Test', 'email': 'invalid', 'message': ''})
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.context['form'].errors)
+        self.assertEqual(response.context['react_data']['values']['email'], 'invalid')
+        self.assertIn('email', response.context['react_data']['errors'])
         self.assertEqual(len(mail.outbox), 0)
 
     def test_contact_form_requires_csrf(self):

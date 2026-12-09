@@ -3,7 +3,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from apps.orders.models import Order, OrderItem
-from apps.products.models import Category, Product, Wishlist
+from apps.products.models import Category, Product, Video, VideoFile, Wishlist
 
 from ..models import Ticket
 
@@ -73,6 +73,22 @@ class ProfileDashboardTests(TestCase):
         response = self.client.get(reverse("profile"))
         self.assertEqual(response.status_code, 302)
         self.assertIn(reverse("account_login"), response.url)
+
+    def test_purchased_files_page_exposes_only_owned_paid_file_metadata(self):
+        video = Video.objects.create(product=self.product, title="Lesson")
+        file = VideoFile.objects.create(video=video, file="protected/private-lesson.mp4", filename="Lesson.mp4")
+        line = OrderItem.objects.get(product=self.product)
+        url = reverse("video-file-list", args=[line.pk])
+        response = self.client.get(url)
+        self.assertContains(response, 'data-page="purchased-files"')
+        self.assertEqual(response.context["react_data"]["files"], [
+            {"id": file.pk, "filename": "Lesson.mp4", "title": "Lesson"},
+        ])
+        self.assertNotContains(response, "protected/private-lesson.mp4")
+        unpaid_line = OrderItem.objects.get(product=self.other_product)
+        self.assertEqual(self.client.get(reverse("video-file-list", args=[unpaid_line.pk])).status_code, 404)
+        self.client.force_login(self.other_user)
+        self.assertEqual(self.client.get(url).status_code, 404)
 
     def test_ticket_submission_assigns_current_user(self):
         response = self.client.post(

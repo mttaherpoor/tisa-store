@@ -1,9 +1,0 @@
-{% extends "_base.html" %}
-{% load home_assets i18n %}
-
-{% block page_title %}{{ react_page_title }}{% endblock %}
-{% block content %}
-<div id="react-page" data-page="{{ react_page }}"{% if react_page == "blog-detail" %} data-blog-slug="{{ react_blog_slug }}" data-blog-author="{{ react_blog_author }}" data-blog-pdf="{{ react_blog_pdf }}" data-blog-pdf-name="{{ react_blog_pdf_name }}" data-authenticated="{% if user.is_authenticated %}true{% else %}false{% endif %}"{% endif %}{% if react_page == "blog-list" or react_page == "blog-detail" %} data-staff="{% if user.is_staff %}true{% else %}false{% endif %}"{% endif %}{% if react_learning_slug %} data-learning-slug="{{ react_learning_slug }}"{% endif %}{% if react_page == "password-reset-key" %} data-reset-invalid="{% if react_reset_invalid %}true{% else %}false{% endif %}" data-reset-error="{{ react_reset_error }}" data-csrf-token="{{ react_csrf_token }}"{% endif %}{% if react_page == "email-confirm" %} data-confirmation-key="{{ react_confirmation_key }}" data-confirmation-succeeded="{% if react_confirmation_succeeded %}true{% else %}false{% endif %}"{% endif %}{% if react_product_slug %} data-product-slug="{{ react_product_slug }}" data-authenticated="{% if user.is_authenticated %}true{% else %}false{% endif %}"{% endif %}><p class="container py-5" role="status">{% trans "Loading…" %}</p></div>
-<noscript><p class="container py-5">{% trans "JavaScript is required to use this page." %}</p></noscript>
-{% endblock %}
-{% block extra_js %}{% home_assets %}{% endblock %}

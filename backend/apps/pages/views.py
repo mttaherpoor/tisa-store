@@ -8,9 +8,11 @@ from django.conf import settings
 from django.contrib import messages
 from django.core.mail import EmailMessage
 from django.http import HttpResponse
+from django.middleware.csrf import get_token
 from django.shortcuts import redirect, render
-from django.urls import reverse, reverse_lazy
+from django.urls import reverse
 from django.utils.decorators import method_decorator
+from django.utils.translation import gettext as _
 from django.views.decorators.csrf import csrf_protect
 
 from typing import ClassVar
@@ -32,16 +34,17 @@ class PublicPageViewSet(viewsets.ViewSet):
     permission_classes: ClassVar = [AllowAny]
 
     def home(self, request):
-        context = {
-            'products': Product.objects.filter(active=True).select_related('category').order_by('-datetime_created', '-pk')[:3],
-            'posts': Post.objects.filter(status='pub', is_free_resource=True).order_by('-datetime_created', '-pk')[:3],
-            'faqs': FAQ.objects.all(),
-            'featured_learning_paths': LearningPath.objects.filter(is_active=True).order_by('order', 'title')[:3],
-        }
-        return render(request, 'pages/home.html', context)
+        return render(request, 'react_page.html', {
+            'react_page': 'home',
+            'react_page_title': _('TisaVista | Spatial Intelligence for Planning & Decision Support'),
+            'home_products': Product.objects.filter(active=True).order_by('-datetime_created', '-pk')[:3],
+            'home_posts': Post.objects.filter(status='pub', is_free_resource=True).order_by('-datetime_created', '-pk')[:3],
+            'home_paths': LearningPath.objects.filter(is_active=True).order_by('order', 'title')[:3],
+            'home_faqs': FAQ.objects.order_by('order', 'pk')[:100],
+        })
 
     def about(self, request):
-        return render(request, 'pages/aboutus.html')
+        return render(request, 'react_page.html', {'react_page': 'about', 'react_page_title': _('About Us')})
 
     def contact(self, request):
         form = ContactForm(request.POST if request.method == 'POST' else None)
@@ -49,9 +52,15 @@ class PublicPageViewSet(viewsets.ViewSet):
             form.save()
             messages.success(request, 'Your message has been sent successfully!')
             return redirect('contactus')
-        return render(request, 'pages/contactus.html', {
+        return render(request, 'react_page.html', {
             'form': form,
-            'signup_url': reverse_lazy('account_signup'),
+            'react_page': 'contact',
+            'react_page_title': _('Contact Us'),
+            'react_data': {
+                'csrfToken': get_token(request),
+                'values': {name: form[name].value() or '' for name in form.fields},
+                'errors': {name: [str(error) for error in errors] for name, errors in form.errors.items()},
+            },
         })
 
 

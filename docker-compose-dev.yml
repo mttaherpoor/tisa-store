@@ -16,6 +16,7 @@ services:
 
     volumes:
       - ./backend:/app
+      - ./frontend/templates:/frontend/templates:ro
 
     ports:
       - "8080:8000"

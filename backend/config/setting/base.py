@@ -106,7 +106,7 @@ ROOT_URLCONF = "config.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [str(BASE_DIR / "templates")],
+        "DIRS": [str(BASE_DIR / "templates"), str(BASE_DIR.parent / "frontend" / "templates")],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [

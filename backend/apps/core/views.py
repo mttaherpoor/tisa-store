@@ -20,11 +20,11 @@ from django.views.generic import TemplateView
 from typing import ClassVar
 
 from apps.orders.models import Order, OrderItem
-from apps.products.models import Video, VideoFile
+from apps.products.models import VideoFile
 
 from .forms import ProfileForm, TicketForm
 from .models import Ticket
-from .serializers import DownloadLinkSerializer, ProfileSerializer, TicketSerializer
+from .serializers import DownloadLinkSerializer, ProfileSerializer, PurchasedFileSerializer, TicketSerializer
 from .services import download_link, purchased_file
 
 
@@ -111,7 +111,7 @@ class VideoDownloadURLView(LoginRequiredMixin, View):
 
 
 class VideoFilesListView(LoginRequiredMixin, View):
-    template_name = "core/video_files_list.html"
+    template_name = "react_page.html"
 
     def get(self, request, order_item_id):
         order_item = get_object_or_404(
@@ -121,21 +121,24 @@ class VideoFilesListView(LoginRequiredMixin, View):
             order__is_paid=True,
         )
 
-        videos = Video.objects.filter(product=order_item.product).prefetch_related("files")
-
-        if not videos.exists():
-            raise Http404("ویدیویی برای این محصول یافت نشد.")
-
-        video_files = VideoFile.objects.filter(video__in=videos)
-
-        if not video_files.exists():
+        product = order_item.product
+        if not product:
+            raise Http404("فایلی برای این ویدیو یافت نشد.")
+        files = list(
+            VideoFile.objects.filter(video__product=product).select_related('video').order_by('pk')
+        )
+        if not files:
             raise Http404("فایلی برای این ویدیو یافت نشد.")
 
-        return render(request,self.template_name,{
-                "product": order_item.product,
-                "video_files": video_files,
+        return render(request, self.template_name, {
+            "react_page": "purchased-files",
+            "react_page_title": product.title,
+            "react_data": {
+                "title": product.title,
+                "productUrl": product.get_absolute_url() if product.active else '',
+                "files": PurchasedFileSerializer(files, many=True).data,
             },
-        )
+        })
 
 
 

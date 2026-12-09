@@ -10,7 +10,9 @@ export function PayButton({ orderId }: { orderId: number }) {
   }, onSuccess: data => { window.location.assign(data.payment_url); } });
   return <><button type="button" disabled={pay.isPending} onClick={() => pay.mutate()}>{pay.isPending ? 'در حال اتصال…' : 'پرداخت با زرین‌پال'}</button>{pay.isError && <p role="alert">{errorMessage(pay.error)}</p>}</>;
 }
-export function Checkout() {
+type CheckoutDraft = { values: Record<string, string>; errors: string[] };
+
+export function Checkout({ draft }: { draft?: CheckoutDraft }) {
   const cart = useQuery({ queryKey: ['cart'], queryFn: async () => (await accountApi.get<S['Cart']>('/api/v1/cart/')).data, retry: false });
   const profile = useQuery({ queryKey: ['account', 'profile'], queryFn: async () => (await accountApi.get<S['Profile']>('/api/v1/me/')).data, retry: false });
   const [order, setOrder] = useState<S['Order'] | null>(null);
@@ -53,11 +55,11 @@ export function Checkout() {
   return <div className="grid gap-6 md:grid-cols-2">
     <form onSubmit={submit} className="space-y-4">
       <h2 className="text-xl font-bold">اطلاعات خریدار</h2>
-      <label className="block">نام<input name="first_name" className="form-control" required maxLength={100} defaultValue={profile.data?.first_name} autoComplete="given-name" /></label>
-      <label className="block">نام خانوادگی<input name="last_name" className="form-control" required maxLength={100} defaultValue={profile.data?.last_name} autoComplete="family-name" /></label>
-      <label className="block">تلفن<input name="phone_number" className="form-control" type="tel" required maxLength={15} autoComplete="tel" /></label>
-      <label className="block">آدرس<textarea name="address" className="form-control" maxLength={700} autoComplete="street-address" /></label>
-      <label className="block">یادداشت<textarea name="order_notes" className="form-control" maxLength={700} /></label>
+      <label className="block">نام<input name="first_name" className="form-control" required maxLength={100} defaultValue={draft?.values.first_name ?? profile.data?.first_name} autoComplete="given-name" /></label>
+      <label className="block">نام خانوادگی<input name="last_name" className="form-control" required maxLength={100} defaultValue={draft?.values.last_name ?? profile.data?.last_name} autoComplete="family-name" /></label>
+      <label className="block">تلفن<input name="phone_number" defaultValue={draft?.values.phone_number} className="form-control" type="tel" required maxLength={15} autoComplete="tel" /></label>
+      <label className="block">آدرس<textarea name="address" defaultValue={draft?.values.address} className="form-control" maxLength={700} autoComplete="street-address" /></label>
+      <label className="block">یادداشت<textarea name="order_notes" defaultValue={draft?.values.order_notes} className="form-control" maxLength={700} /></label>
       {checkout.isError && <p role="alert">{errorMessage(checkout.error)}</p>}
       <button disabled={checkout.isPending}>{checkout.isPending ? 'در حال ثبت…' : 'ثبت سفارش'}</button>
       <button type="button" disabled={checkout.isPending} onClick={startNewOrder}>شروع سفارش تازه</button>

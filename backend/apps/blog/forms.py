@@ -29,6 +29,7 @@ class PostForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["category"].required = True
         # If instance exists, pre-fill slug
         if self.instance and self.instance.pk:
             self.fields["slug"].initial = self.instance.slug
