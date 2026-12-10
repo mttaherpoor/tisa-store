@@ -57,7 +57,16 @@ PostgreSQL 17 cannot start directly from a PostgreSQL 16 data directory. Before 
    docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > backups/pre-release.dump
    ```
 
-3. Review `python manage.py migrate --plan` in the candidate image, then run `docker compose run --rm backend python manage.py migrate --noinput` with the intended `.env`/image tag. Phase 7 adds only a nullable UUID checkout key; earlier orders remain valid.
+3. **The production backend starts with `migrate` automatically. Do not start the candidate against the target database before the checks below.** Use a restored isolated backup and the candidate image first. Override the Compose service command when running checks so the startup command cannot migrate the target database:
+
+   ```sh
+   docker compose run --rm --no-deps backend python manage.py payment_migration_preflight
+   docker compose run --rm --no-deps backend python manage.py migrate --plan
+   ```
+
+   Confirm the commands point to the isolated restore, not production. The preflight reports counts of duplicate slugs, duplicate or unclassified legacy authorities, and inventory values above one. Investigate any blocking results without automatically renaming existing links or altering financial records. Rehearse all migrations and verify financial snapshots on the restore. A preflight pass alone does not establish that production data is safe.
+
+   After a verified backup and a coordinated maintenance window, repeat the read-only preflight and migration plan against the intended target. Apply migrations with the approved deployment procedure. Existing title/slug snapshots use the product values at migration time; historical values are not recoverable if they were never stored.
 4. Start the release with `docker compose up -d backend edge`. The backend collects static files before Gunicorn starts. Wait for container readiness (`/api/v1/ready/` checks the database); `/api/v1/health/` only checks process liveness.
 5. Over the final HTTPS origin verify home, product/blog/path detail pages, CSS/JS, `/robots.txt`, `/sitemap.xml`, login/CSRF, cart, profile and ownership denials. Use mocked/sandbox payment and an isolated order for checkout/callback/download; do not use production payment credentials for a smoke test.
 6. Verify logs with `docker compose logs --tail=100 backend edge`. Keep access logs private and rotate them through the Docker logging driver or host policy; do not log tokens, payment payloads or signed download URLs.
@@ -66,7 +75,7 @@ Gunicorn uses a bounded 60-second timeout; gateway HTTP calls have their existin
 
 ## Rollback
 
-Stop writes if a schema/data problem is suspected. Set `TISA_IMAGE` to the recorded previous tag and run `docker compose up -d --no-build backend edge`. Startup collects that image's static assets into the shared static volume; keep older hashed assets until old browser sessions expire. The nullable checkout-key migration can remain in place when reverting to phase 6 code. Never reverse migrations or restore a database backup on an active system without assessing newer orders and payments first. Restore backups only in a coordinated maintenance window after preserving any newer transactions.
+Stop writes if a schema/data problem is suspected. Set `TISA_IMAGE` to the recorded previous tag and run `docker compose up -d --no-build backend edge`. Startup collects that image's static assets into the shared static volume; keep older hashed assets until old browser sessions expire. The financial and payment migrations require a version-specific rollback plan; do not assume older application code is compatible with the new schema or data. Never reverse migrations or restore a database backup on an active system without assessing newer orders and payments first. Restore backups only in a coordinated maintenance window after preserving any newer transactions.
 
 ## Verification limits
 
@@ -77,3 +86,5 @@ The Docker user `app` must be able to write the public media/static volumes. If 
 Browser suite: `TISA_E2E_PYTHON=/absolute/path/to/python pnpm --dir frontend test:e2e` after installing Chromium with Playwright. It starts its own server on port 8099 and creates a fresh temporary SQLite database for each run and removes it after the test server exits. The seeding command refuses normal application settings. CI runs desktop, mobile English and mobile Persian RTL projects. Checkout tests simulate a lost success response and verify that an explicit retry returns the original order. This suite is separate from Vitest; only `src/**/*.test.{ts,tsx}` belongs to the component suite.
 
 `check --deploy` may report HSTS subdomain/preload warnings with the deliberately conservative defaults. Do not silence them by enabling these options before every affected subdomain has working HTTPS and an operational rollback plan.
+
+Set `DJANGO_ZARINPAL_SANDBOX=True` explicitly for a sandbox deployment; when unset, the application retains its prior DEBUG-based behavior. Compose passes this variable through only when supplied in the environment.

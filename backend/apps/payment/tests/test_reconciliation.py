@@ -58,3 +58,20 @@ class PaymentReconciliationTests(TestCase):
         call_command('reconcile_payment', self.attempt.pk, stdout=output)
         self.assertIn('status=verifying', output.getvalue())
         self.assertFalse(PaymentReconciliation.objects.exists())
+
+
+class PaymentMigrationPreflightTests(TestCase):
+    def test_preflight_succeeds_without_mutating_data(self):
+        output = StringIO()
+        call_command('payment_migration_preflight', stdout=output)
+        self.assertIn('duplicate_slug_groups: 0', output.getvalue())
+        self.assertIn('Preflight passed', output.getvalue())
+
+    def test_preflight_blocks_unclassified_legacy_authority(self):
+        user = get_user_model().objects.create_user(username='preflight', email='preflight@example.com')
+        Order.objects.create(user=user, first_name='A', last_name='B', phone_number='1', zarinpal_authority='ambiguous')
+        output = StringIO()
+        with self.assertRaises(CommandError):
+            call_command('payment_migration_preflight', stdout=output)
+        self.assertIn('unclassified_authorities: 1', output.getvalue())
+        self.assertEqual(Order.objects.get().zarinpal_authority, 'ambiguous')
