@@ -1,3 +1,4 @@
+import { translate } from '../../shared/i18n';
 import { useMutation } from '@tanstack/react-query';
 import { accountApi, errorMessage } from '../../shared/api/account-api';
 export function ProductActions({ productId }: { productId: number }) {
@@ -6,10 +7,10 @@ export function ProductActions({ productId }: { productId: number }) {
     return accountApi.post(`/api/v1/${kind}/`, { product_id: productId, quantity: 1 });
   } });
   return <div className="flex flex-wrap items-center gap-4 p-4">
-    <button disabled={mutation.isPending} onClick={() => mutation.mutate('cart')}>افزودن به سبد</button>
-    <button disabled={mutation.isPending} onClick={() => mutation.mutate('wishlist')}>ذخیره در علاقه‌مندی‌ها</button>
-    {mutation.isSuccess && <p role="status">ثبت شد.</p>}
-    {mutation.isError && <p role="alert">{errorMessage(mutation.error)} <a href={`/accounts/login/?next=${encodeURIComponent(location.pathname)}`}>ورود به حساب</a></p>}
-    <a href="/cart/">مشاهده سبد</a>
+    <button disabled={mutation.isPending} onClick={() => mutation.mutate('cart')}>{translate('Add to cart')}</button>
+    <button disabled={mutation.isPending} onClick={() => mutation.mutate('wishlist')}>{translate('Save to wishlist')}</button>
+    {mutation.isSuccess && <p role="status">{translate('Saved.')}</p>}
+    {mutation.isError && <p role="alert">{errorMessage(mutation.error)} <a href={`/accounts/login/?next=${encodeURIComponent(location.pathname)}`}>{translate('Sign in', undefined, 'heading')}</a></p>}
+    <a href="/cart/">{translate('View cart')}</a>
   </div>;
 }

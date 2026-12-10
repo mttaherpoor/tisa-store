@@ -1,9 +1,8 @@
+import { translate } from '../shared/i18n';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderToString } from 'react-dom/server';
 import { HomePage } from '../features/pages/HomePage';
 
-const title = 'TisaVista | Spatial Intelligence for Planning & Decision Support';
-const description = 'Learn GIS, Python, spatial analysis and urban planning through practical projects.';
 const origin = 'https://storefront-origin.invalid';
 const themeBootstrap = `(() => {
   let preference;
@@ -18,6 +17,8 @@ type Assets = { file: string; css?: string[] };
 
 export function renderHomeDocument(locale: 'en' | 'fa', assets: Assets) {
   const fa = locale === 'fa';
+  const title = translate('TisaVista | Spatial Intelligence for Planning & Decision Support', locale);
+  const description = translate('Learn GIS, Python, spatial analysis and urban planning through practical projects.', locale);
   return renderToString(<html lang={locale} dir={fa ? 'rtl' : 'ltr'}>
     <head>
       <meta charSet="utf-8" />
@@ -49,14 +50,14 @@ export function renderHomeDocument(locale: 'en' | 'fa', assets: Assets) {
       <script type="module" src={`/static/home/${assets.file}`} />
     </head>
     <body className="bg-slate-100! text-slate-900! dark:bg-slate-950! dark:text-slate-100!">
-      <a className="visually-hidden-focusable" href="#main-content">{fa ? 'پرش به محتوا' : 'Skip to content'}</a>
+      <a className="visually-hidden-focusable" href="#main-content">{translate('Skip to content', locale)}</a>
       <div id="site-header" data-free-resources="/blog/?free_resources=true" />
       <div id="home-notices" />
       <main id="main-content">
         <div id="react-page" data-page="home" data-prerendered="" className="tisa-home">
           <QueryClientProvider client={new QueryClient()}><HomePage locale={locale} /></QueryClientProvider>
         </div>
-        <noscript><p className="container py-3">{fa ? 'برای نمایش تازه‌ترین محتوا جاوااسکریپت را فعال کنید.' : 'Enable JavaScript to see the latest catalogue content.'}</p></noscript>
+        <noscript><p className="container py-3">{translate('Enable JavaScript to see the latest catalogue content.', locale)}</p></noscript>
       </main>
       <div id="site-footer" />
     </body>

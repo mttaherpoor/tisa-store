@@ -1,3 +1,4 @@
+import { translate } from '../../shared/i18n';
 import { useState, type FormEvent } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { accountApi } from '../../shared/api/account-api';
@@ -12,7 +13,6 @@ function signupError(error: unknown, fallback: string): string {
   return message || fallback;
 }
 export function SignupPage() {
-  const fa = (document.documentElement.lang || 'fa').startsWith('fa');
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -29,18 +29,17 @@ export function SignupPage() {
     if (!signup.isPending) signup.mutate();
   }
   if (signup.isSuccess) return <VerificationSentPage />;
-  return <section className="mx-auto max-w-lg px-4 py-12"><h1 className="mb-6 text-3xl font-bold">{fa ? 'ساخت حساب' : 'Create an account'}</h1>
+  return <section className="mx-auto max-w-lg px-4 py-12"><h1 className="mb-6 text-3xl font-bold">{translate('Create an account')}</h1>
     <form onSubmit={submit} className="space-y-4">
-      <label className="block">{fa ? 'نام کاربری' : 'Username'}<input name="username" className="form-control" autoComplete="username" required maxLength={150} value={username} onChange={event => setUsername(event.target.value)} /></label>
-      <label className="block">{fa ? 'ایمیل' : 'Email'}<input name="email" type="email" className="form-control" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} /></label>
-      <label className="block">{fa ? 'رمز عبور' : 'Password'}<input name="password" type="password" className="form-control" autoComplete="new-password" required value={password} onChange={event => setPassword(event.target.value)} /></label>
-      {signup.isError && <p role="alert">{signupError(signup.error, fa ? 'ثبت‌نام انجام نشد. اطلاعات را بررسی کنید.' : 'Sign up failed. Check your information.')}</p>}
-      <button type="submit" disabled={signup.isPending}>{signup.isPending ? (fa ? 'در حال ثبت…' : 'Submitting…') : (fa ? 'ثبت‌نام' : 'Sign up')}</button>
-    </form><p className="mt-4"><a href="/accounts/login/">{fa ? 'ورود به حساب' : 'Sign in'}</a></p>
+      <label className="block">{translate('Username')}<input name="username" className="form-control" autoComplete="username" required maxLength={150} value={username} onChange={event => setUsername(event.target.value)} /></label>
+      <label className="block">{translate('Email')}<input name="email" type="email" className="form-control" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} /></label>
+      <label className="block">{translate('Password')}<input name="password" type="password" className="form-control" autoComplete="new-password" required value={password} onChange={event => setPassword(event.target.value)} /></label>
+      {signup.isError && <p role="alert">{signupError(signup.error, translate('Sign up failed. Check your information.'))}</p>}
+      <button type="submit" disabled={signup.isPending}>{signup.isPending ? (translate('Submitting…', undefined, 'registration')) : (translate('Sign up'))}</button>
+    </form><p className="mt-4"><a href="/accounts/login/">{translate('Sign in', undefined, 'heading')}</a></p>
   </section>;
 }
 
 export function VerificationSentPage() {
-  const fa = (document.documentElement.lang || 'fa').startsWith('fa');
-  return <section className="mx-auto max-w-lg px-4 py-12"><h1 className="text-3xl font-bold">{fa ? 'تأیید ایمیل' : 'Verify your email'}</h1><p role="status">{fa ? 'پیوند تأیید به ایمیل شما ارسال شد. برای فعال‌سازی حساب، ایمیل را بررسی کنید.' : 'A confirmation link was sent to your email. Check your inbox to activate your account.'}</p><a href="/accounts/login/">{fa ? 'ورود به حساب' : 'Sign in'}</a></section>;
+  return <section className="mx-auto max-w-lg px-4 py-12"><h1 className="text-3xl font-bold">{translate('Verify your email')}</h1><p role="status">{translate('A confirmation link was sent to your email. Check your inbox to activate your account.')}</p><a href="/accounts/login/">{translate('Sign in', undefined, 'heading')}</a></section>;
 }

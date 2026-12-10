@@ -1,3 +1,4 @@
+import { translate } from '../../shared/i18n';
 import type { ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { components } from '../../schema';
@@ -21,15 +22,15 @@ type PanelQuery = {
 export function AccountPanel({
   profile, query = profile, children,
 }: { profile: PanelQuery; query?: PanelQuery; children: ReactNode }) {
-  if (profile.isPending || query.isPending) return <p role="status">در حال دریافت اطلاعات…</p>;
+  if (profile.isPending || query.isPending) return <p role="status">{translate('Loading…')}</p>;
   if (profile.isError || query.isError) {
     return <div role="alert">
       <p>{errorMessage(profile.error ?? query.error)}</p>
-      <a href="/accounts/login/?next=/accounts/profile/">ورود به حساب</a>
+      <a href="/accounts/login/?next=/accounts/profile/">{translate('Sign in', undefined, 'heading')}</a>
       <button onClick={() => {
         void profile.refetch();
         if (query !== profile) void query.refetch();
-      }}>تلاش دوباره</button>
+      }}>{translate('Try again')}</button>
     </div>;
   }
   return <div className="space-y-4">{children}</div>;
@@ -39,7 +40,7 @@ export function AccountChangeStatus({ saved, failed, error }: {
   saved: boolean; failed: boolean; error: unknown;
 }) {
   return <>
-    {saved && <p role="status">تغییرات ثبت شد.</p>}
+    {saved && <p role="status">{translate('Changes saved.')}</p>}
     {failed && <p role="alert">{errorMessage(error)}</p>}
   </>;
 }

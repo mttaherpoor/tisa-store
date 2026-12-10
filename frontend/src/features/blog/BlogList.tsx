@@ -1,3 +1,4 @@
+import { translate, translateMessages } from '../../shared/i18n';
 import { useQuery } from '@tanstack/react-query';
 import { accountApi, allPages, errorMessage } from '../../shared/api/account-api';
 import { Loading, RetryError } from '../../shared/ui/AsyncState';
@@ -8,7 +9,7 @@ type Category = components['schemas']['BlogCategory'];
 type Page = { results: Post[]; count: number; previous: string | null; next: string | null };
 export function BlogList({ staff }: { staff: boolean }) {
   const fa = (document.documentElement.lang || 'fa').startsWith('fa');
-  const t = fa ? { title:'مقاله‌ها', categories:'دسته‌بندی‌ها', all:'همه', create:'ایجاد مقاله', read:'ادامه مطلب', empty:'هنوز مقاله‌ای وجود ندارد.', loading:'در حال دریافت مقاله‌ها…', retry:'تلاش دوباره', previous:'قبلی', next:'بعدی' } : { title:'Posts', categories:'Categories', all:'All', create:'Create New Post', read:'Read More', empty:'No posts available yet.', loading:'Loading posts…', retry:'Try again', previous:'Previous', next:'Next' };
+  const t = translateMessages({ title:'Posts', categories:'Categories', all:'All', create:'Create New Post', read:'Read More', empty:'No posts available yet.', loading:'Loading posts…', retry:'Try again', previous:'Previous', next:'Next' });
   const params = new URLSearchParams(location.search);
   const category = params.get('category') || '';
   const free = params.get('free_resources') === 'true';
@@ -33,7 +34,7 @@ export function BlogList({ staff }: { staff: boolean }) {
     {posts.isPending ? <Loading>{t.loading}</Loading> : posts.isError ? <RetryError message={errorMessage(posts.error)} onRetry={() => void posts.refetch()} retryLabel={t.retry} /> : <>
       {!posts.data.results.length && <p>{t.empty}</p>}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3">{posts.data.results.map(post => <article key={post.id} className="rounded-lg border p-5"><time dateTime={post.datetime_created}>{new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en', { dateStyle:'long' }).format(new Date(post.datetime_created))}</time><h2 className="my-4 text-xl font-bold">{post.title}</h2><p>{new DOMParser().parseFromString(post.text, 'text/html').body.textContent?.slice(0, 160)}</p><a href={`/blog/${encodeURIComponent(post.slug)}/`}>{t.read}<span className="sr-only">: {post.title}</span></a></article>)}</div>
-      {(posts.data.previous || posts.data.next) && <nav className="mt-8 flex gap-4" aria-label={fa ? 'صفحه‌بندی' : 'Pagination'}>{posts.data.previous && <a href={listUrl(category, (page === 'last' ? Math.ceil(posts.data.count / 9) : page) - 1)}>{t.previous}</a>}<span aria-current="page">{page === 'last' ? Math.ceil(posts.data.count / 9) : page}</span>{posts.data.next && typeof page === 'number' && <a href={listUrl(category, page + 1)}>{t.next}</a>}</nav>}
+      {(posts.data.previous || posts.data.next) && <nav className="mt-8 flex gap-4" aria-label={translate('Pagination')}>{posts.data.previous && <a href={listUrl(category, (page === 'last' ? Math.ceil(posts.data.count / 9) : page) - 1)}>{t.previous}</a>}<span aria-current="page">{page === 'last' ? Math.ceil(posts.data.count / 9) : page}</span>{posts.data.next && typeof page === 'number' && <a href={listUrl(category, page + 1)}>{t.next}</a>}</nav>}
     </>}
   </section>;
 }

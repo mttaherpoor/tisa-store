@@ -1,3 +1,4 @@
+import { translate } from '../../shared/i18n';
 import { readPageData } from '../../shared/page-data';
 
 type FieldName = 'name' | 'email' | 'message';
@@ -10,12 +11,11 @@ type ContactData = {
 export function ContactForm() {
   const data = readPageData<ContactData>();
   if (!data) return null;
-  const fa = document.documentElement.lang.startsWith('fa');
   return <form method="post" className="space-y-4">
     <input type="hidden" name="csrfmiddlewaretoken" value={data.csrfToken} />
     {data.errors.__all__?.map(error => <p role="alert" key={error}>{error}</p>)}
     {(['name', 'email', 'message'] as const).map(field => {
-      const label = { name: fa ? 'نام' : 'Name', email: fa ? 'ایمیل' : 'Email', message: fa ? 'پیام' : 'Message' }[field];
+      const label = { name: translate('Name'), email: translate('Email'), message: translate('Message') }[field];
       const errors = data.errors[field];
       const attrs = {
         id: `contact-${field}`, name: field, required:true, defaultValue:data.values[field],
@@ -28,6 +28,6 @@ export function ContactForm() {
         {errors && <p id={attrs['aria-describedby']} role="alert">{errors.join(' ')}</p>}
       </div>;
     })}
-    <button className="btn btn-success" type="submit">{fa ? 'ارسال پیام' : 'Send message'}</button>
+    <button className="btn btn-success" type="submit">{translate('Send message')}</button>
   </form>;
 }

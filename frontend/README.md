@@ -17,6 +17,8 @@ Use `auth/login` (POST with `email` or `username` and `password`), `auth/signup`
 - `src/shared/styles/` contains the Tailwind entry and shared island styles. Prefer Tailwind utility classes for new component styles.
 - `src/schema.d.ts` is generated from the backend API schema; `src/test/` contains test setup.
 
+React uses English source messages and the Persian catalogue in `src/locales/fa.json`. Use `translate` for labels and `formatMessage` for messages with named placeholders. Pass the language explicitly when prerendering a document. Persian is the storefront default. Django's app-level `locale/fa/LC_MESSAGES/` catalogues still handle its own templates and server messages.
+
 Requires Node 22 and pnpm 10.11.0.
 
 ```sh

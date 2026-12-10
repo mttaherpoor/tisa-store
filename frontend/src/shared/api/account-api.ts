@@ -1,3 +1,4 @@
+import { translate } from '../i18n';
 import axios from 'axios';
 export const accountApi = axios.create({ timeout: 10000, withCredentials: true, headers: { Accept: 'application/json' } });
 accountApi.interceptors.request.use(config => {
@@ -19,8 +20,8 @@ export async function allPages<T>(url: string): Promise<T[]> {
 }
 export function errorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
-    if (error.response?.status === 403) return 'دسترسی مجاز نیست؛ صفحه را تازه کنید یا وارد حساب شوید.';
-    return error.response?.data?.error?.message ?? 'عملیات انجام نشد. دوباره تلاش کنید.';
+    if (error.response?.status === 403) return translate('Access denied. Refresh the page or sign in.');
+    return error.response?.data?.error?.message ?? translate('The operation failed. Please try again.');
   }
-  return 'عملیات انجام نشد. دوباره تلاش کنید.';
+  return translate('The operation failed. Please try again.');
 }

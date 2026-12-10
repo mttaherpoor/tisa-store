@@ -1,3 +1,4 @@
+import { translate, translateMessages } from '../../shared/i18n';
 import { useState } from 'react';
 import { formatLocalizedNumber, productUrl } from '../../shared/catalog';
 import { Loading, RetryError, ActionError } from '../../shared/ui/AsyncState';
@@ -8,14 +9,11 @@ import type { components } from '../../schema';
 type Product = components['schemas']['Product'];
 type Category = components['schemas']['ProductCategory'];
 type Page = { results: Product[]; next: string | null; previous: string | null };
-const messages = {
-  fa: { title: 'دوره‌ها', search: 'جستجوی دوره', category: 'دسته‌بندی', all: 'همه', apply: 'جستجو', loading: 'در حال دریافت دوره‌ها…', retry: 'تلاش دوباره', empty: 'دوره‌ای پیدا نشد.', details: 'مشاهده دوره', add: 'افزودن به سبد', added: 'به سبد اضافه شد.', previous: 'قبلی', next: 'بعدی', toman: 'تومان' },
-  en: { title: 'Courses', search: 'Search courses', category: 'Category', all: 'All', apply: 'Search', loading: 'Loading courses…', retry: 'Try again', empty: 'No courses found.', details: 'View course', add: 'Add to cart', added: 'Added to cart.', previous: 'Previous', next: 'Next', toman: 'Toman' },
-};
+const messages = { title: 'Courses', search: 'Search courses', category: 'Category', all: 'All', apply: 'Search', loading: 'Loading courses…', retry: 'Try again', empty: 'No courses found.', details: 'View course', add: 'Add to cart', added: 'Added to cart.', previous: 'Previous', next: 'Next', toman: 'Toman' };
 
 export function ProductCatalog() {
   const language = (document.documentElement.lang || 'fa').startsWith('fa') ? 'fa' : 'en';
-  const t = messages[language];
+  const t = translateMessages(messages, language);
   const query = new URLSearchParams(location.search);
   const search = query.get('q') || '';
   const category = query.get('category') || '';
@@ -59,7 +57,7 @@ export function ProductCatalog() {
           <div className="flex grow flex-col gap-3 p-5"><h2 className="text-xl font-bold">{product.title}</h2><p>{product.short_description}</p><p>{formatLocalizedNumber(product.price ?? 0, language)} {t.toman}</p><a href={productUrl(product.slug)}>{t.details}<span className="sr-only">: {product.title}</span></a><button type="button" disabled={cart.isPending} onClick={() => cart.mutate(product.id)}>{t.add}<span className="sr-only">: {product.title}</span></button></div>
         </article>)}
       </div>
-      <nav className="mt-8 flex gap-4" aria-label={language === 'fa' ? 'صفحه‌بندی' : 'Pagination'}>
+      <nav className="mt-8 flex gap-4" aria-label={translate('Pagination', language === 'fa')}>
         {products.data.previous && <a href={pageUrl(page - 1)}>{t.previous}</a>}
         <span aria-current="page">{formatLocalizedNumber(page, language)}</span>
         {products.data.next && <a href={pageUrl(page + 1)}>{t.next}</a>}

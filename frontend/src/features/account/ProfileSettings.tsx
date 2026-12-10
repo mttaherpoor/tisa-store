@@ -1,3 +1,4 @@
+import { translate } from '../../shared/i18n';
 import type { FormEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { accountApi } from '../../shared/api/account-api';
@@ -23,10 +24,10 @@ export function ProfileSettings() {
     <AccountChangeStatus saved={mutation.isSuccess} failed={mutation.isError} error={mutation.error} />
     <form onSubmit={submit} className="space-y-4" key={profile.data?.id}>
       <p>{profile.data?.username} · {profile.data?.email}</p>
-      <label className="block">نام<input className="form-control" name="first_name" maxLength={150} defaultValue={profile.data?.first_name} /></label>
-      <label className="block">نام خانوادگی<input className="form-control" name="last_name" maxLength={150} defaultValue={profile.data?.last_name} /></label>
-      <label className="block">تصویر پروفایل<input className="form-control" name="profile_image" type="file" accept="image/*" /></label>
-      <button disabled={mutation.isPending}>ذخیره تغییرات</button>
+      <label className="block">{translate('Name')}<input className="form-control" name="first_name" maxLength={150} defaultValue={profile.data?.first_name} /></label>
+      <label className="block">{translate('Last name')}<input className="form-control" name="last_name" maxLength={150} defaultValue={profile.data?.last_name} /></label>
+      <label className="block">{translate('Profile picture')}<input className="form-control" name="profile_image" type="file" accept="image/*" /></label>
+      <button disabled={mutation.isPending}>{translate('Save changes')}</button>
     </form>
   </AccountPanel>;
 }

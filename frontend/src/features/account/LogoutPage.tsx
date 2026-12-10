@@ -1,9 +1,9 @@
+import { translate } from '../../shared/i18n';
 import { useMutation } from '@tanstack/react-query';
 import { accountApi } from '../../shared/api/account-api';
 import { safeLoginDestination } from './LoginPage';
 
 export function LogoutPage({ onLoggedOut = destination => window.location.assign(destination) }: { onLoggedOut?: (destination: string) => void }) {
-  const fa = (document.documentElement.lang || 'fa').startsWith('fa');
   const logout = useMutation({ retry: false, mutationFn: async () => {
     await accountApi.get('/api/v1/auth/browser/v1/config');
     try {
@@ -17,9 +17,9 @@ export function LogoutPage({ onLoggedOut = destination => window.location.assign
     sessionStorage.removeItem('tisa-checkout-order-id');
     onLoggedOut(safeLoginDestination(new URLSearchParams(location.search).get('next'), location.origin));
   } });
-  return <section className="mx-auto max-w-lg px-4 py-12"><h1 className="mb-6 text-3xl font-bold">{fa ? 'خروج از حساب' : 'Sign out'}</h1><p>{fa ? 'آیا می‌خواهید از حساب خارج شوید؟' : 'Do you want to sign out?'}</p>
-    {logout.isError && <p role="alert">{fa ? 'خروج انجام نشد. دوباره تلاش کنید.' : 'Sign out failed. Please try again.'}</p>}
-    <button type="button" disabled={logout.isPending} onClick={() => logout.mutate()}>{logout.isPending ? (fa ? 'در حال خروج…' : 'Signing out…') : (fa ? 'خروج' : 'Sign out')}</button>
-    <a className="ms-4" href="/accounts/profile/">{fa ? 'بازگشت به حساب' : 'Back to account'}</a>
+  return <section className="mx-auto max-w-lg px-4 py-12"><h1 className="mb-6 text-3xl font-bold">{translate('Sign out', undefined, 'heading')}</h1><p>{translate('Do you want to sign out?')}</p>
+    {logout.isError && <p role="alert">{translate('Sign out failed. Please try again.')}</p>}
+    <button type="button" disabled={logout.isPending} onClick={() => logout.mutate()}>{logout.isPending ? (translate('Signing out…')) : (translate('Sign out'))}</button>
+    <a className="ms-4" href="/accounts/profile/">{translate('Back to account')}</a>
   </section>;
 }

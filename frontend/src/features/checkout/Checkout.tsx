@@ -1,3 +1,5 @@
+import { formatLocalizedNumber } from '../../shared/catalog';
+import { formatMessage, storefrontLocale, translate } from '../../shared/i18n';
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { accountApi, errorMessage } from '../../shared/api/account-api';
@@ -29,8 +31,8 @@ export function Checkout({ draft }: { draft?: CheckoutDraft }) {
     sessionStorage.setItem('tisa-checkout-order-id', String(data.id));
     setOrder(data);
   } });
-  if (cart.isPending || profile.isPending || (savedOrderId && savedOrder.isPending)) return <p role="status">در حال دریافت اطلاعات خرید…</p>;
-  if (cart.isError || profile.isError) return <div role="alert"><p>{errorMessage(cart.error ?? profile.error)}</p><a href="/accounts/login/?next=/order/create/">ورود به حساب</a><button onClick={() => { void cart.refetch(); void profile.refetch(); }}>تلاش دوباره</button></div>;
+  if (cart.isPending || profile.isPending || (savedOrderId && savedOrder.isPending)) return <p role="status">{translate('Loading checkout…')}</p>;
+  if (cart.isError || profile.isError) return <div role="alert"><p>{errorMessage(cart.error ?? profile.error)}</p><a href="/accounts/login/?next=/order/create/">{translate('Sign in', undefined, 'heading')}</a><button onClick={() => { void cart.refetch(); void profile.refetch(); }}>{translate('Try again')}</button></div>;
   function startNewOrder() {
     sessionStorage.removeItem('tisa-checkout-key');
     sessionStorage.removeItem('tisa-checkout-order-id');
@@ -38,27 +40,34 @@ export function Checkout({ draft }: { draft?: CheckoutDraft }) {
     setOrder(null);
     checkout.reset();
   }
-  if (savedOrderId && savedOrder.isError) return <div role="alert"><p>بازیابی سفارش ممکن نشد. برای جلوگیری از ثبت تکراری، ابتدا دوباره تلاش کنید یا سفارش‌ها را بررسی کنید.</p><button onClick={() => void savedOrder.refetch()}>تلاش دوباره</button><a href="/accounts/profile/#orders">مشاهده سفارش‌ها</a><button type="button" onClick={startNewOrder}>شروع سفارش تازه</button></div>;
+  if (savedOrderId && savedOrder.isError) return <div role="alert"><p>{translate('Unable to restore the order. Try again or check your orders before starting a new one.')}</p><button onClick={() => void savedOrder.refetch()}>{translate('Try again')}</button><a href="/accounts/profile/#orders">{translate('View orders')}</a><button type="button" onClick={startNewOrder}>{translate('Start a new order')}</button></div>;
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = Object.fromEntries(new FormData(event.currentTarget).entries()) as Record<string, string>;
     checkout.mutate(data);
   }
   const currentOrder = order ?? savedOrder.data;
-  if (currentOrder) return <div className="space-y-4"><p role="status">سفارش {currentOrder.id} ثبت شد.</p><p>مبلغ: {new Intl.NumberFormat('fa').format(currentOrder.total_price)} تومان</p>{currentOrder.is_paid ? <p>پرداخت تأیید شده است.</p> : <PayButton orderId={currentOrder.id} />}<a href="/accounts/profile/#orders">مشاهده سفارش‌ها و فایل‌ها</a><button type="button" onClick={startNewOrder}>شروع سفارش تازه</button></div>;
-  if (!cart.data.items.length) return <p>سبد خرید خالی است. <a href="/products/">انتخاب دوره</a></p>;
+  const formatPrice = (value: number) => formatLocalizedNumber(value, storefrontLocale());
+  if (currentOrder) return <div className="space-y-4">
+    <p role="status">{formatMessage('Order {id} placed.', { id: currentOrder.id })}</p>
+    <p>{formatMessage('Amount: {price} Toman', { price: formatPrice(currentOrder.total_price) })}</p>
+    {currentOrder.is_paid ? <p>{translate('Payment confirmed.')}</p> : <PayButton orderId={currentOrder.id} />}
+    <a href="/accounts/profile/#orders">{translate('View orders and files')}</a>
+    <button type="button" onClick={startNewOrder}>{translate('Start a new order')}</button>
+  </div>;
+  if (!cart.data.items.length) return <p>{translate('Your cart is empty.')}{' '}<a href="/products/">{translate('Choose a course')}</a></p>;
   return <div className="grid gap-6 md:grid-cols-2">
     <form onSubmit={submit} className="space-y-4">
-      <h2 className="text-xl font-bold">اطلاعات خریدار</h2>
-      <label className="block">نام<input name="first_name" className="form-control" required maxLength={100} defaultValue={draft?.values.first_name ?? profile.data?.first_name} autoComplete="given-name" /></label>
-      <label className="block">نام خانوادگی<input name="last_name" className="form-control" required maxLength={100} defaultValue={draft?.values.last_name ?? profile.data?.last_name} autoComplete="family-name" /></label>
-      <label className="block">تلفن<input name="phone_number" defaultValue={draft?.values.phone_number} className="form-control" type="tel" required maxLength={15} autoComplete="tel" /></label>
-      <label className="block">آدرس<textarea name="address" defaultValue={draft?.values.address} className="form-control" maxLength={700} autoComplete="street-address" /></label>
-      <label className="block">یادداشت<textarea name="order_notes" defaultValue={draft?.values.order_notes} className="form-control" maxLength={700} /></label>
+      <h2 className="text-xl font-bold">{translate('Buyer information')}</h2>
+      <label className="block">{translate('Name')}<input name="first_name" className="form-control" required maxLength={100} defaultValue={draft?.values.first_name ?? profile.data?.first_name} autoComplete="given-name" /></label>
+      <label className="block">{translate('Last name')}<input name="last_name" className="form-control" required maxLength={100} defaultValue={draft?.values.last_name ?? profile.data?.last_name} autoComplete="family-name" /></label>
+      <label className="block">{translate('Phone')}<input name="phone_number" defaultValue={draft?.values.phone_number} className="form-control" type="tel" required maxLength={15} autoComplete="tel" /></label>
+      <label className="block">{translate('Address')}<textarea name="address" defaultValue={draft?.values.address} className="form-control" maxLength={700} autoComplete="street-address" /></label>
+      <label className="block">{translate('Notes')}<textarea name="order_notes" defaultValue={draft?.values.order_notes} className="form-control" maxLength={700} /></label>
       {checkout.isError && <p role="alert">{errorMessage(checkout.error)}</p>}
-      <button disabled={checkout.isPending}>{checkout.isPending ? 'در حال ثبت…' : 'ثبت سفارش'}</button>
-      <button type="button" disabled={checkout.isPending} onClick={startNewOrder}>شروع سفارش تازه</button>
+      <button disabled={checkout.isPending}>{checkout.isPending ? translate('Submitting…', undefined, 'registration') : translate('Place order')}</button>
+      <button type="button" disabled={checkout.isPending} onClick={startNewOrder}>{translate('Start a new order')}</button>
     </form>
-    <div><h2 className="text-xl font-bold">خلاصه خرید</h2>{cart.data.items.map(item => <p key={item.product.id}>{item.product.title} × {item.quantity}</p>)}<p>مجموع: {new Intl.NumberFormat('fa').format(cart.data.total_price)} تومان</p><a href="/cart/">ویرایش سبد</a></div>
+    <div><h2 className="text-xl font-bold">{translate('Order summary')}</h2>{cart.data.items.map(item => <p key={item.product.id}>{item.product.title} × {item.quantity}</p>)}<p>{formatMessage('Total: {price} Toman', { price: formatPrice(cart.data.total_price) })}</p><a href="/cart/">{translate('Edit cart')}</a></div>
   </div>;
 }

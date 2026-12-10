@@ -1,3 +1,4 @@
+import { translate } from '../../shared/i18n';
 import { useMutation } from '@tanstack/react-query';
 import { accountApi, errorMessage } from '../../shared/api/account-api';
 import type { components } from '../../schema';
@@ -14,7 +15,7 @@ export function PayButton({ orderId }: { orderId: number }) {
 
   return <>
     <button type="button" disabled={pay.isPending} onClick={() => pay.mutate()}>
-      {pay.isPending ? 'در حال اتصال…' : 'پرداخت با زرین‌پال'}
+      {pay.isPending ? translate('Connecting…') : translate('Pay with Zarinpal')}
     </button>
     {pay.isError && <p role="alert">{errorMessage(pay.error)}</p>}
   </>;

@@ -1,3 +1,4 @@
+import { translateMessages } from '../../shared/i18n';
 import { useState, type FormEvent } from 'react';
 import { Loading, RetryError, ActionError } from '../../shared/ui/AsyncState';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -5,14 +6,11 @@ import { accountApi, allPages, errorMessage } from '../../shared/api/account-api
 import type { components } from '../../schema';
 
 type Comment = components['schemas']['ProductComment'];
-const messages = {
-  fa: { title: 'دیدگاه‌ها', loading: 'در حال دریافت دیدگاه‌ها…', empty: 'هنوز دیدگاهی ثبت نشده است.', retry: 'تلاش دوباره', login: 'برای ثبت دیدگاه وارد حساب شوید.', loginLink: 'ورود', form: 'ثبت دیدگاه', body: 'متن دیدگاه', rating: 'امتیاز', submit: 'ارسال دیدگاه', sending: 'در حال ارسال…', submitted: 'دیدگاه شما ثبت شد و پس از تأیید نمایش داده می‌شود.', stars: 'از ۵' },
-  en: { title: 'Comments', loading: 'Loading comments…', empty: 'There are no comments yet.', retry: 'Try again', login: 'Sign in to leave a comment.', loginLink: 'Sign in', form: 'Leave a comment', body: 'Comment', rating: 'Rating', submit: 'Submit comment', sending: 'Submitting…', submitted: 'Your comment was submitted and will appear after moderation.', stars: 'out of 5' },
-};
+const messages = { title: 'Comments', loading: 'Loading comments…', empty: 'There are no comments yet.', retry: 'Try again', login: 'Sign in to leave a comment.', loginLink: 'Sign in', form: 'Leave a comment', body: 'Comment', rating: 'Rating', submit: 'Submit comment', sending: 'Submitting…', submitted: 'Your comment was submitted and will appear after moderation.', stars: 'out of 5' };
 
 export function ProductComments({ slug, authenticated, resource = 'products' }: { slug: string; authenticated: boolean; resource?: 'products' | 'posts' }) {
   const language = (document.documentElement.lang || 'fa').startsWith('fa') ? 'fa' : 'en';
-  const t = messages[language];
+  const t = translateMessages(messages, language);
   const endpoint = `/api/v1/${resource}/${encodeURIComponent(slug)}/comments/`;
   const comments = useQuery({ queryKey: ['comments', resource, slug], queryFn: () => allPages<Comment>(`${endpoint}?page_size=100`), retry: false });
   const [body, setBody] = useState('');

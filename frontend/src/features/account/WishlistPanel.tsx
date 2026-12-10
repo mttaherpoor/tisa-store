@@ -1,3 +1,4 @@
+import { translate } from '../../shared/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { components } from '../../schema';
 import { accountApi, allPages } from '../../shared/api/account-api';
@@ -30,12 +31,12 @@ export function WishlistPanel() {
 
   return <AccountPanel profile={profile} query={wishlist}>
     <AccountChangeStatus saved={mutation.isSuccess} failed={mutation.isError} error={mutation.error} />
-    {!wishlist.data?.length && <p>علاقه‌مندی‌ها خالی است.</p>}
+    {!wishlist.data?.length && <p>{translate('Your wishlist is empty.')}</p>}
     {wishlist.data?.map(item => <article key={item.id} className="flex flex-wrap items-center justify-between gap-4 p-4">
       <a href={productUrl(item.product.slug)}>{item.product.title}</a>
-      <button disabled={mutation.isPending} onClick={() => mutation.mutate({ remove: item.id })}>حذف {item.product.title}</button>
-      <button disabled={mutation.isPending} onClick={() => mutation.mutate({ addToCart: item.product.id })}>افزودن به سبد</button>
+      <button disabled={mutation.isPending} onClick={() => mutation.mutate({ remove: item.id })}>{translate('Delete')}{' '}{item.product.title}</button>
+      <button disabled={mutation.isPending} onClick={() => mutation.mutate({ addToCart: item.product.id })}>{translate('Add to cart')}</button>
     </article>)}
-    <a href="/products/">مشاهده دوره‌ها</a>
+    <a href="/products/">{translate('Browse courses')}</a>
   </AccountPanel>;
 }

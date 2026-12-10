@@ -1,3 +1,4 @@
+import { translateMessages } from '../../shared/i18n';
 import { useQuery } from '@tanstack/react-query';
 import { formatLocalizedNumber } from '../../shared/catalog';
 import { Loading, RetryError } from '../../shared/ui/AsyncState';
@@ -7,14 +8,11 @@ import { ProductActions } from './ProductActions';
 import { ProductComments } from './ProductComments';
 
 type Product = components['schemas']['Product'];
-const messages = {
-  fa: { loading: 'در حال دریافت دوره…', retry: 'تلاش دوباره', course: 'دوره آنلاین', about: 'درباره این دوره', toman: 'تومان' },
-  en: { loading: 'Loading course…', retry: 'Try again', course: 'Online course', about: 'About this course', toman: 'Toman' },
-};
+const messages = { loading: 'Loading course…', retry: 'Try again', course: 'Online course', about: 'About this course', toman: 'Toman' };
 
 export function ProductDetail({ slug, authenticated }: { slug: string; authenticated: boolean }) {
   const language = (document.documentElement.lang || 'fa').startsWith('fa') ? 'fa' : 'en';
-  const t = messages[language];
+  const t = translateMessages(messages, language);
   const product = useQuery({
     queryKey: ['product', slug],
     queryFn: async () => (await accountApi.get<Product>(`/api/v1/products/${encodeURIComponent(slug)}/`)).data,

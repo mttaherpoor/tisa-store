@@ -10,7 +10,8 @@ test('frontend serves the prerendered homepage and restores payment notices from
   expect(html).toMatch(/^<!DOCTYPE html>/i);
   expect(html).toContain(`<html lang="${fa ? 'fa' : 'en'}" dir="${fa ? 'rtl' : 'ltr'}">`);
   expect(html).toContain('data-prerendered=""');
-  expect(html).toContain('Spatial Intelligence for Urban Planning,');
+  expect(html).toContain(fa ? 'هوش مکانی برای برنامه‌ریزی شهری،' : 'Spatial Intelligence for Urban Planning,');
+  expect(html).toContain(fa ? 'تیساویستا | هوش مکانی برای برنامه‌ریزی و پشتیبانی تصمیم‌گیری' : 'TisaVista | Spatial Intelligence for Planning');
   expect(html).toContain(`href="${new URL('/', response.url()).href}"`);
   expect(html).not.toContain('storefront-origin.invalid');
 
@@ -69,8 +70,9 @@ test('theme changes the storefront and follows the saved choice across pages', a
   await expect(html).toHaveAttribute('data-bs-theme', 'dark');
 });
 
-test('login, cart and idempotent checkout reach an explicit mocked payment', async ({page}) => {
-  await page.setExtraHTTPHeaders({ 'Accept-Language': 'fa' });
+test('login, cart and idempotent checkout reach an explicit mocked payment', async ({ page, baseURL }, testInfo) => {
+  const fa = testInfo.project.name === 'mobile-rtl';
+  await page.context().addCookies([{ name: 'django_language', value: fa ? 'fa' : 'en', url: baseURL! }]);
   await page.goto('/accounts/login/');
   await page.locator('[name="login"]').fill('e2e@example.test');
   await page.locator('[name="password"]').fill('tisa-e2e-only-123');
@@ -78,15 +80,15 @@ test('login, cart and idempotent checkout reach an explicit mocked payment', asy
   await page.waitForURL(url => url.pathname === '/');
   await page.goto('/products/e2e-gis/');
   await expect.poll(() => page.locator('main img').first().evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
-  await page.getByRole('button',{name:'افزودن به سبد',exact:true}).click();
-  await expect(page.getByRole('status')).toHaveText('ثبت شد.');
+  await page.getByRole('button',{name:fa ? 'افزودن به سبد' : 'Add to cart',exact:true}).click();
+  await expect(page.getByRole('status')).toHaveText(fa ? 'ثبت شد.' : 'Saved.');
   await page.goto('/cart/');
   await expect(page.getByRole('link',{name:'E2E GIS Course',exact:true})).toBeVisible();
   await page.goto('/order/create/');
-  await page.getByLabel('نام',{exact:true}).fill('Test');
-  await page.getByLabel('نام خانوادگی',{exact:true}).fill('Buyer');
-  await page.getByLabel('تلفن',{exact:true}).fill('09120000000');
-  await page.getByRole('button',{name:'شروع سفارش تازه'}).click();
+  await page.getByLabel(fa ? 'نام' : 'Name',{exact:true}).fill('Test');
+  await page.getByLabel(fa ? 'نام خانوادگی' : 'Last name',{exact:true}).fill('Buyer');
+  await page.getByLabel(fa ? 'تلفن' : 'Phone',{exact:true}).fill('09120000000');
+  await page.getByRole('button',{name:fa ? 'شروع سفارش تازه' : 'Start a new order'}).click();
   // Persist the order, then simulate a lost success response. An explicit retry
   // must reuse the same checkout key and return the already-created order.
   let firstOrderId: number | undefined;
@@ -97,24 +99,24 @@ test('login, cart and idempotent checkout reach an explicit mocked payment', asy
     await route.fulfill({status:503, json:{error:{message:'Simulated lost checkout response'}}});
     await page.unroute('**/api/v1/orders/checkout/');
   });
-  await page.getByRole('button',{name:'ثبت سفارش',exact:true}).click();
+  await page.getByRole('button',{name:fa ? 'ثبت سفارش' : 'Place order',exact:true}).click();
   await expect(page.getByRole('alert').filter({hasText:'Simulated lost checkout response'})).toBeVisible();
   const retryResponse = page.waitForResponse(response => response.url().endsWith('/api/v1/orders/checkout/') && response.request().method() === 'POST');
-  await page.getByRole('button',{name:'ثبت سفارش',exact:true}).click();
+  await page.getByRole('button',{name:fa ? 'ثبت سفارش' : 'Place order',exact:true}).click();
   const retriedOrder = await (await retryResponse).json();
   expect(firstOrderId).toBeDefined();
   expect(retriedOrder.id).toBe(firstOrderId);
-  await expect(page.getByRole('button',{name:'پرداخت با زرین‌پال'})).toBeVisible();
+  await expect(page.getByRole('button',{name:fa ? 'پرداخت با زرین‌پال' : 'Pay with Zarinpal'})).toBeVisible();
   // Returning from the gateway or refreshing must restore the same order.
   await page.reload();
-  await expect(page.getByText(`سفارش ${firstOrderId} ثبت شد.`)).toBeVisible();
-  await expect(page.getByRole('button',{name:'پرداخت با زرین‌پال'})).toBeVisible();
+  await expect(page.getByText(fa ? `سفارش ${firstOrderId} ثبت شد.` : `Order ${firstOrderId} placed.`)).toBeVisible();
+  await expect(page.getByRole('button',{name:fa ? 'پرداخت با زرین‌پال' : 'Pay with Zarinpal'})).toBeVisible();
   // Never contact a real gateway from a browser smoke test.
   await page.route('**/api/v1/orders/*/pay/', route => route.fulfill({ json:{payment_url:new URL('/accounts/profile/#orders', route.request().url()).href} }));
-  await page.getByRole('button',{name:'پرداخت با زرین‌پال'}).click();
-  await expect(page.getByRole('heading',{name:'سفارش‌های من'})).toBeVisible();
-  await expect(page.getByText(/در انتظار پرداخت/).first()).toBeVisible();
-  await expect(page.getByRole('button',{name:/فایل‌های سفارش/})).toHaveCount(0);
+  await page.getByRole('button',{name:fa ? 'پرداخت با زرین‌پال' : 'Pay with Zarinpal'}).click();
+  await expect(page.getByRole('heading',{name:fa ? 'سفارش‌های من' : 'My orders'})).toBeVisible();
+  await expect(page.getByText(fa ? /در انتظار پرداخت/ : /Awaiting payment/).first()).toBeVisible();
+  await expect(page.getByRole('button',{name:fa ? /فایل‌های سفارش/ : /Files for order/})).toHaveCount(0);
   await page.goto('/cart/');
   await expect(page.getByRole('link',{name:'E2E GIS Course',exact:true})).toBeVisible();
 });
@@ -226,7 +228,8 @@ test('React post deletion requires confirmation and removes the article', async 
   expect((await page.request.get(detail)).status()).toBe(404);
 });
 
-test('React article editor creates and updates an article with formatted content', async ({page}) => {
+test('React article editor creates and updates an article with formatted content', async ({page}, testInfo) => {
+  const fa = testInfo.project.name === 'mobile-rtl';
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/accounts/login/');
   await page.locator('[name="login"]').fill('e2e-editor@example.test');
@@ -235,20 +238,20 @@ test('React article editor creates and updates an article with formatted content
   await page.waitForURL(url => url.pathname === '/');
   await page.goto('/blog/create/');
   const title = `Editor article ${Date.now()}`;
-  await page.getByLabel('عنوان', {exact:true}).fill(title);
+  await page.getByLabel(fa ? 'عنوان' : 'Title', {exact:true}).fill(title);
   await page.locator('[name="category"]').selectOption({index:1});
   await page.locator('[name="status"]').selectOption('pub');
   const editor = page.locator('.ck-editor__editable');
   await expect(page.locator('html')).toHaveAttribute('data-bs-theme', 'dark');
   await expect(editor).not.toHaveCSS('background-color', 'rgb(255, 255, 255)');
   await editor.fill('Original article text');
-  await page.getByRole('button', {name:'ذخیره مقاله'}).click();
+  await page.getByRole('button', {name:fa ? 'ذخیره مقاله' : 'Save article'}).click();
   await expect(page.getByRole('heading', {name:title})).toBeVisible();
   await expect(page.getByText('Original article text')).toBeVisible();
   await page.getByRole('link', {name:/^(ویرایش|Edit)$/}).click();
   await expect(editor).toContainText('Original article text');
   await editor.fill('Updated article text');
-  await page.getByRole('button', {name:'ذخیره تغییرات'}).click();
+  await page.getByRole('button', {name:fa ? 'ذخیره تغییرات' : 'Save changes'}).click();
   await expect(page.getByText('Updated article text')).toBeVisible();
 });
 
@@ -260,8 +263,9 @@ test('React public pages retain navigation and the contact form', async ({page},
   const toggle = nav.locator('button[aria-controls="mainNavbar"]');
   if (await toggle.isVisible()) await toggle.click();
   await nav.getByRole('link', {name:fa ? 'درباره ما' : 'About Us'}).click();
-  await expect(page.getByRole('heading', {level:1})).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: fa ? 'درباره ما' : 'About Us' })).toBeVisible();
   await page.goto('/contactus/');
+  await expect(page.getByRole('heading', { level: 1, name: fa ? 'تماس با ما' : 'Contact Us' })).toBeVisible();
   await page.getByLabel(fa ? 'نام' : 'Name', {exact:true}).fill('Test visitor');
   await page.getByLabel(fa ? 'ایمیل' : 'Email', {exact:true}).fill('contact-test@example.test');
   await page.getByLabel(fa ? 'پیام' : 'Message', {exact:true}).fill('This is an isolated browser test.');

@@ -1,11 +1,12 @@
+import { translate } from '../shared/i18n';
 import { Monitor, Moon, Sun } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 type ThemePreference = 'system' | 'light' | 'dark';
 const choices = [
-  { value: 'system', fa: 'سیستم', en: 'System', Icon: Monitor },
-  { value: 'light', fa: 'روشن', en: 'Light', Icon: Sun },
-  { value: 'dark', fa: 'تیره', en: 'Dark', Icon: Moon },
+  { value: 'system', label: 'System', Icon: Monitor },
+  { value: 'light', label: 'Light', Icon: Sun },
+  { value: 'dark', label: 'Dark', Icon: Moon },
 ] as const;
 
 // The document head uses the same key to apply the theme before React loads.
@@ -59,18 +60,18 @@ export function ThemeControl({ persian }: { persian: boolean }) {
 
   return <div
     role="group"
-    aria-label={persian ? 'پوسته' : 'Theme'}
+    aria-label={translate('Theme', persian)}
     className="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-950/70 p-1 ring-1 ring-slate-700"
   >
-    {choices.map(({ value, fa, en, Icon }) => {
-      const label = persian ? fa : en;
+    {choices.map(({ value, label, Icon }) => {
+      const localizedLabel = translate(label, persian);
       const active = preference === value;
       return <button
         key={value}
         type="button"
-        aria-label={label}
+        aria-label={localizedLabel}
         aria-pressed={active}
-        title={label}
+        title={localizedLabel}
         onClick={() => choose(value)}
         className={`grid size-8 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 ${active
           ? 'bg-sky-300 text-slate-950'
