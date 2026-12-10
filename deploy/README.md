@@ -21,6 +21,8 @@ Required deployment values include the existing Django/database/mail/Zarinpal va
 
 The edge request limit is 6 MiB by default. Article create and update routes accept up to 11 MiB of multipart request data so a 10 MiB PDF fits with its form fields. Django enforces the 10 MiB limit on the PDF itself. Configure the outer TLS proxy to allow at least 11 MiB on those routes as well.
 
+Password reset requests share a PostgreSQL send budget across workers and both browser routes. Each recipient can receive one reset email per 15 minutes, with a site budget of 60 send attempts per 10-minute window. Suppressed requests receive the usual public response, and unknown addresses receive no email. Keep the existing edge and allauth request limits in place.
+
 The existing external network `shared_net` and volumes `tisa_db`, `tisa_static`, `tisa_media`, `tisa_protected` are retained. Confirm these names refer to the intended environment before release. No production resources are provisioned automatically.
 
 ## Validate and build

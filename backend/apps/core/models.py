@@ -14,6 +14,12 @@ class CustomUser(AbstractUser):
     profile_image = models.ImageField(_("Profile Image"), upload_to="accounts/profile_image/", blank=True,)
 
 
+class PasswordResetWindow(models.Model):
+    key = models.CharField(max_length=64, primary_key=True)
+    expires_at = models.DateTimeField()
+    attempts = models.PositiveIntegerField(default=0)
+
+
 class Ticket(models.Model):
     TICKET_STATUS_OPEN = 'o'
     TICKET_STATUS_IN_PROGRESS = 'p'
