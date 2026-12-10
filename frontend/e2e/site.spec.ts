@@ -1,6 +1,27 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+test('frontend serves the prerendered homepage and restores payment notices from the API', async ({ page, request }, testInfo) => {
+  test.skip(!process.env.TISA_E2E_BASE_URL, 'Requires the frontend service');
+  const fa = testInfo.project.name === 'mobile-rtl';
+  const response = await request.get('/', { headers: { 'Accept-Language': fa ? 'fa-IR,fa;q=0.9' : 'en-US,en;q=0.9' } });
+  expect(response.ok()).toBe(true);
+  const html = await response.text();
+  expect(html).toMatch(/^<!DOCTYPE html>/i);
+  expect(html).toContain(`<html lang="${fa ? 'fa' : 'en'}" dir="${fa ? 'rtl' : 'ltr'}">`);
+  expect(html).toContain('data-prerendered=""');
+  expect(html).toContain('Spatial Intelligence for Urban Planning,');
+  expect(html).toContain(`href="${new URL('/', response.url()).href}"`);
+  expect(html).not.toContain('storefront-origin.invalid');
+
+  await page.goto('/api/v1/site/payment/callback/');
+  await expect(page.getByRole('alert')).toHaveText('اطلاعات بازگشت از درگاه کامل نیست.');
+  const context = page.waitForResponse(result => new URL(result.url()).pathname === '/api/v1/home-context/');
+  await page.reload();
+  await context;
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
 test('home renders API sections and fits the viewport', async ({ page }, testInfo) => {
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('dir', testInfo.project.name === 'mobile-rtl' ? 'rtl' : 'ltr');

@@ -40,6 +40,8 @@ services:
         condition: service_healthy
   frontend:
     image: ${TISA_STAGING_FRONTEND_IMAGE:-tisa-frontend:local}
+    environment:
+      STOREFRONT_SITE_URL: http://localhost:8088
     depends_on:
       backend:
         condition: service_healthy

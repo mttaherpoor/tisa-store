@@ -7,16 +7,19 @@ from rest_framework.throttling import ScopedRateThrottle
 from django.conf import settings
 from django.contrib import messages
 from django.core.mail import EmailMessage
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.middleware.csrf import get_token
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.decorators import method_decorator
 from django.utils.translation import gettext as _
+from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect
+from django.views.decorators.http import require_GET
 
 from typing import ClassVar
 
+from apps.blog.context_processors import free_resources_url
 from apps.blog.models import Post
 from apps.learning.models import LearningPath
 from apps.products.models import Product
@@ -25,6 +28,19 @@ from config.viewsets import PublicViewSet
 from .forms import ContactForm
 from .models import FAQ
 from .serializers import ContactMessageResponseSerializer, ContactMessageSerializer, FAQSerializer
+
+
+@require_GET
+@never_cache
+def home_context(request):
+    user = request.user
+    cart = request.session.get('cart', {})
+    return JsonResponse({
+        'accountName': (user.get_full_name() or user.username) if user.is_authenticated else '',
+        'cartCount': sum(item['quantity'] for item in cart.values()),
+        'freeResources': free_resources_url(request)['free_resources_url'],
+        'messages': [{'text': str(message), 'tag': message.level_tag} for message in messages.get_messages(request)],
+    })
 
 
 @method_decorator(csrf_protect, name='dispatch')

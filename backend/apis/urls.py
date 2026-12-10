@@ -16,7 +16,7 @@ from apps.core.views import (
 )
 from apps.learning.views import PathViewSet
 from apps.orders.views import OrderViewSet
-from apps.pages.views import ContactMessageViewSet, FAQViewSet
+from apps.pages.views import ContactMessageViewSet, FAQViewSet, home_context
 from apps.products.views import ProductCategoryViewSet, ProductViewSet, WishlistViewSet
 
 api_patterns = [
@@ -25,6 +25,7 @@ api_patterns = [
     path("", ApiRootViewSet.as_view({'get': 'list'}), name="root"),
     path("ready/", ReadinessViewSet.as_view({'get': 'list'}), name="ready"),
     path("health/", HealthCheckViewSet.as_view({'get': 'list'}), name="health"),
+    path("home-context/", home_context, name="home-context"),
     path("schema/", SpectacularAPIView.as_view(permission_classes=[IsAdminUser]), name="schema"),
     path("docs/", SpectacularSwaggerView.as_view(url_name="apis:schema", permission_classes=[IsAdminUser]), name="swagger-ui"),
     path("redoc/", SpectacularRedocView.as_view(url_name="apis:schema", permission_classes=[IsAdminUser]), name="redoc"),

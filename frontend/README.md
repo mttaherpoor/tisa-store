@@ -1,6 +1,6 @@
 # TisaVista frontend
 
-React renders the storefront, navigation, account, cart and checkout screens. It reads catalogue and account data from same-origin APIs. Django supplies the document metadata, session context, and the homepage's fallback content for visitors without JavaScript. Persian and English labels follow the document language.
+React renders the storefront, navigation, account, cart and checkout screens. It reads catalogue and account data from same-origin APIs. In Docker, the frontend serves prerendered English and Persian homepages with canonical and Open Graph metadata from the configured public origin. React hydrates the homepage and loads the live catalogue. The no-cache `/api/v1/home-context/` endpoint supplies the cart count, account name and one-time notices. Django still supplies the document for other pages and provides a standalone homepage for local Python development.
 
 ## Browser authentication API
 
@@ -48,4 +48,4 @@ Checkout persists a UUID key in session storage so retrying after a lost respons
 The callback URL remains `/api/v1/site/payment/callback/`. The server verifies payment before marking the order paid and removing purchased quantities from the cart. Purchased-file requests are scoped to the order owner. Signed download URLs are requested on an explicit click, expire after 600 seconds and are excluded from catalogue and order metadata. Local smoke tests use mocked payment navigation.
 
 
-Phase 8 adds `pnpm test:e2e` (Chromium desktop/mobile/RTL, a fresh temporary Django database per run and seeded test account) and axe accessibility checks. Set `TISA_E2E_PYTHON` to the backend virtualenv Python and run `pnpm exec playwright install chromium` first. The server uses port 8099 and refuses to seed outside `config.setting.test with TISA_E2E=1`; payment navigation is mocked. Browser tests are configured for CI and must pass there before release. `pnpm build` enforces total gzip budgets of 140 KiB JavaScript and 6 KiB CSS. See `../deploy/README.md` for image build, TLS, migration and rollback instructions.
+`pnpm test:e2e` runs Chromium desktop/mobile/RTL and axe against an isolated, seeded Django server on port 8099. Set `TISA_E2E_PYTHON` to the backend virtualenv Python and run `pnpm exec playwright install chromium` first. To test the prerendered homepage, set `TISA_E2E_BASE_URL` to a seeded Docker test stack. Use the same origin as its `STOREFRONT_SITE_URL`. Payment navigation is mocked. `pnpm build` enforces total gzip budgets of 140 KiB JavaScript and 6 KiB CSS. See `../deploy/README.md` for image build, TLS, migration and rollback instructions.

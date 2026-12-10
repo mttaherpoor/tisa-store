@@ -67,6 +67,8 @@ services:
     build:
       context: ./frontend
     image: ${TISA_FRONTEND_IMAGE:-tisa-frontend:local}
+    environment:
+      STOREFRONT_SITE_URL: ${DJANGO_SITE_URL:-https://tisavista.ir}
     depends_on:
       backend:
         condition: service_healthy

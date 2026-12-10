@@ -12,10 +12,12 @@ const links = [
 ] as const;
 const persian = () => document.documentElement.lang.startsWith('fa');
 
-export function SiteHeader({ host }: { host: HTMLElement }) {
+type HeaderContext = { accountName?: string; cartCount?: string | number; freeResources?: string };
+
+export function SiteHeader({ host, context = host.dataset }: { host: HTMLElement; context?: HeaderContext }) {
   const fa = persian();
   const [open, setOpen] = useState(false);
-  const { accountName, cartCount, freeResources } = host.dataset;
+  const { accountName, cartCount, freeResources } = context;
   return <>
     <div className="bg-slate-900 py-2 text-center text-sm text-slate-100"><div className="container flex flex-wrap items-center justify-center gap-2 lg:justify-between">
       <span>{fa ? 'منابع رایگان GIS • آکادمی ArcGIS • پایتون برای GIS • PostGIS • پشتیبانی تصمیم‌گیری مکانی' : 'Free GIS Resources • ArcGIS Academy • Python for GIS • PostGIS • Spatial Decision Support'}</span>

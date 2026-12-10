@@ -58,6 +58,8 @@ services:
   frontend:
     build:
       context: ./frontend
+    environment:
+      STOREFRONT_SITE_URL: ${DJANGO_SITE_URL:-http://localhost:3000}
     ports:
       - "127.0.0.1:3000:80"
     depends_on:

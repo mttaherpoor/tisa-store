@@ -1,11 +1,42 @@
+from django.contrib import messages
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.contrib.messages.storage.base import Message
+from django.contrib.messages.storage.cookie import MessageEncoder
+from django.contrib.messages.storage.session import SessionStorage
+from django.test import TestCase, override_settings
 
 from apps.blog.models import Category as BlogCategory, Post
 from apps.products.models import Category, Product
 
 
 class HybridHomeTests(TestCase):
+    @override_settings(MESSAGE_STORAGE='django.contrib.messages.storage.session.SessionStorage')
+    def test_home_context_is_private_and_consumes_notices_once(self):
+        user = get_user_model().objects.create_user(username='buyer', first_name='Buyer')
+        self.client.force_login(user)
+        session = self.client.session
+        session['cart'] = {'1': {'quantity': 2}}
+        session[SessionStorage.session_key] = MessageEncoder().encode(
+            [Message(messages.SUCCESS, 'Payment confirmed')]
+        )
+        session.save()
+
+        response = self.client.get('/api/v1/home-context/')
+        self.assertIn('no-store', response.headers['Cache-Control'])
+        self.assertIn('Cookie', response.headers['Vary'])
+        self.assertEqual(response.json(), {
+            'accountName': 'Buyer',
+            'cartCount': 2,
+            'freeResources': '/blog/',
+            'messages': [{'text': 'Payment confirmed', 'tag': 'success'}],
+        })
+        self.assertEqual(self.client.get('/api/v1/home-context/').json()['messages'], [])
+        self.client.logout()
+        guest = self.client.get('/api/v1/home-context/')
+        self.assertEqual(guest.json()['accountName'], '')
+        self.assertEqual(guest.json()['cartCount'], 0)
+        self.assertNotIn('sessionid', guest.cookies)
+
     def test_fallback_hides_nonpublic_content_and_mounts_sections(self):
         category = Category.objects.create(title='Courses')
         for active in (True, False):

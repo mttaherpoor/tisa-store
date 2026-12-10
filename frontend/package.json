@@ -6,7 +6,7 @@
   "packageManager": "pnpm@10.11.0",
   "scripts": {
     "dev": "vite build --watch",
-    "build": "tsc --noEmit && vite build && node scripts/check-budgets.mjs",
+    "build": "tsc --noEmit && vite build && node scripts/render-home.mjs && node scripts/check-budgets.mjs",
     "test": "vitest run",
     "types": "openapi-typescript ../api-schema.yml -o src/schema.d.ts",
     "test:e2e": "playwright test"

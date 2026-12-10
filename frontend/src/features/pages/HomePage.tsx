@@ -1,8 +1,8 @@
 import { HomeSection } from '../home/HomeSection';
 import './home.css';
 
-export function HomePage() {
-  const fa = document.documentElement.lang.startsWith('fa');
+export function HomePage({ locale = document.documentElement.lang }: { locale?: string }) {
+  const fa = locale.startsWith('fa');
   const text = (en: string, persian: string) => fa ? persian : en;
   return <>{/* HERO */}
 <section className="hero text-white">
@@ -187,7 +187,7 @@ export function HomePage() {
       {text("Featured Learning Paths", "Featured Learning Paths")}
     </h2>
 
-    <HomeSection kind="learning-paths" endpoint="/api/v1/learning-paths/?page_size=3" detailBase="/learning/" locale={document.documentElement.lang} />
+    <HomeSection kind="learning-paths" endpoint="/api/v1/learning-paths/?page_size=3" detailBase="/learning/" locale={locale} />
 
     <div className="text-center mt-5">
       <a
@@ -209,7 +209,7 @@ export function HomePage() {
         <p className="lead mb-5">{text("Start learning today — no payment required", "Start learning today — no payment required")}</p>
       </div>
 
-      <HomeSection kind="posts" endpoint="/api/v1/posts/?page_size=3&free_resources=true" detailBase="/blog/" locale={document.documentElement.lang} />
+    <HomeSection kind="posts" endpoint="/api/v1/posts/?page_size=3&free_resources=true" detailBase="/blog/" locale={locale} />
 
       <div className="text-center">
         <a href="/blog/?free_resources=true"className="btn btn-primary btn-lg mt-5">{text("Browse All Free Resources", "Browse All Free Resources")} </a>
@@ -220,11 +220,11 @@ export function HomePage() {
 
 <section className="py-5"><div className="container">
   <h2 className="text-center display-5 fw-bold mb-5">{text("Professional Courses", "Professional Courses")}</h2>
-  <HomeSection kind="products" endpoint="/api/v1/products/?page_size=3" detailBase="/products/" locale={document.documentElement.lang} />
+  <HomeSection kind="products" endpoint="/api/v1/products/?page_size=3" detailBase="/products/" locale={locale} />
 </div></section>
 <section className="py-5 bg-slate-50 dark:bg-slate-900"><div className="container">
   <h2 className="text-center display-5 fw-bold mb-5">{text("Frequently Asked Questions", "Frequently Asked Questions")}</h2>
-  <HomeSection kind="faqs" endpoint="/api/v1/faqs/?page_size=100" detailBase="/" locale={document.documentElement.lang} />
+  <HomeSection kind="faqs" endpoint="/api/v1/faqs/?page_size=100" detailBase="/" locale={locale} />
 </div></section>
 
 {/* Final CTA */}
