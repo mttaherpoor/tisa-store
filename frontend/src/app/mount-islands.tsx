@@ -17,6 +17,8 @@ if (page && content) {
 
 const header = document.querySelector<HTMLElement>('#site-header');
 const notices = document.getElementById('home-notices');
-if (header) createRoot(header).render(notices ? <HomeChrome host={header} notices={notices} /> : <SiteHeader host={header} />);
+if (header) createRoot(header).render(<QueryClientProvider client={client}>
+  {notices ? <HomeChrome host={header} notices={notices} /> : <SiteHeader host={header} />}
+</QueryClientProvider>);
 const footer = document.getElementById('site-footer');
 if (footer) createRoot(footer).render(<SiteFooter />);

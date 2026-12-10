@@ -46,28 +46,56 @@ test('home renders API sections and fits the viewport', async ({ page }, testInf
 
 test('theme changes the storefront and follows the saved choice across pages', async ({ page }, testInfo) => {
   const fa = testInfo.project.name === 'mobile-rtl';
-  const themeName = fa ? 'پوسته' : 'Theme';
-  await page.emulateMedia({ colorScheme: 'light' });
+  const darkLabel = fa ? 'تغییر به حالت تیره' : 'Switch to dark mode';
+  const lightLabel = fa ? 'تغییر به حالت روشن' : 'Switch to light mode';
+  await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/');
   const html = page.locator('html');
   const bodyBackground = () => page.locator('body').evaluate(body => getComputedStyle(body).backgroundColor);
+  const hero = page.locator('.hero');
+  const heroOverlay = hero.locator('[aria-hidden="true"]');
+  await expect(html).toHaveAttribute('data-bs-theme', 'light');
   const lightBackground = await bodyBackground();
-  const control = page.getByRole('group', { name: themeName });
-  const dark = control.getByRole('button', { name: fa ? 'تیره' : 'Dark' });
-  await dark.click();
+  const lightHero = await hero.evaluate(element => getComputedStyle(element).backgroundColor);
+  const lightOverlay = await heroOverlay.evaluate(element => getComputedStyle(element).backgroundImage);
+  const nav = page.getByRole('navigation', { name: fa ? 'ناوبری اصلی' : 'Main navigation' });
+  await expect(nav.getByRole('button', { name: darkLabel })).toBeVisible();
+  await expect(page.getByRole('button', { name: fa ? 'سیستم' : 'System', exact: true })).toHaveCount(0);
+  await nav.getByRole('button', { name: darkLabel }).click();
   await expect(html).toHaveAttribute('data-bs-theme', 'dark');
   await expect.poll(bodyBackground).not.toBe(lightBackground);
+  await expect.poll(() => hero.evaluate(element => getComputedStyle(element).backgroundColor)).not.toBe(lightHero);
+  await expect.poll(() => heroOverlay.evaluate(element => getComputedStyle(element).backgroundImage)).not.toBe(lightOverlay);
+  await expect(nav.locator('img')).toHaveCSS('filter', /navbar-logo-dark/);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   const darkAccessibility = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
   expect(darkAccessibility.violations).toEqual([]);
 
   await page.goto('/accounts/login/');
   await expect(html).toHaveAttribute('data-bs-theme', 'dark');
-  await expect(dark).toHaveAttribute('aria-pressed', 'true');
-  await control.getByRole('button', { name: fa ? 'سیستم' : 'System' }).click();
+  await nav.getByRole('button', { name: lightLabel }).click();
   await expect(html).toHaveAttribute('data-bs-theme', 'light');
-  await page.emulateMedia({ colorScheme: 'dark' });
-  await expect(html).toHaveAttribute('data-bs-theme', 'dark');
+  await page.reload();
+  await expect(html).toHaveAttribute('data-bs-theme', 'light');
+});
+
+test('desktop navigation icons display tooltips on hover and keyboard focus', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'The touch layout keeps the labels visible');
+  await page.setViewportSize({ width: 1030, height: 637 });
+  await page.goto('/');
+  const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  const academy = nav.getByRole('link', { name: 'Academy', exact: true });
+  const cart = nav.getByRole('link', { name: 'Shopping cart', exact: true });
+  await expect(academy.locator('svg.lucide')).toBeVisible();
+  await expect(cart.locator('svg.lucide')).toBeVisible();
+  await expect(academy.locator('[role="tooltip"]')).toBeHidden();
+  await academy.hover();
+  await expect(academy.locator('[role="tooltip"]')).toBeVisible();
+  await page.mouse.move(0, 0);
+  await page.keyboard.press('Tab');
+  await cart.focus();
+  await expect(cart.locator('[role="tooltip"]')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
 test('login, cart and idempotent checkout reach an explicit mocked payment', async ({ page, baseURL }, testInfo) => {
@@ -121,12 +149,27 @@ test('login, cart and idempotent checkout reach an explicit mocked payment', asy
   await expect(page.getByRole('link',{name:'E2E GIS Course',exact:true})).toBeVisible();
 });
 
+test('header search shows matching courses and supports submitting the full search', async ({ page }, testInfo) => {
+  const fa = testInfo.project.name === 'mobile-rtl';
+  const label = fa ? 'جستجوی دوره' : 'Search courses';
+  await page.goto('/');
+  const search = page.getByRole('searchbox', { name: label });
+  await expect(search).toBeVisible();
+  expect((await search.boundingBox())?.width).toBeGreaterThan(200);
+  await search.fill('E2E GIS');
+  const result = page.getByRole('search', { name: label }).getByRole('link', { name: 'E2E GIS Course' });
+  await expect(result).toHaveAttribute('href', '/products/e2e-gis/');
+  await search.press('Enter');
+  await expect(page).toHaveURL(url => url.pathname === '/products/' && url.searchParams.get('q') === 'E2E GIS');
+  await expect(page.getByRole('searchbox', { name: label })).toHaveValue('E2E GIS');
+});
+
 test('React catalog filters courses and adds one to the cart', async ({page}, testInfo) => {
   const fa = testInfo.project.name === 'mobile-rtl';
   await page.goto('/products/?q=E2E');
   await expect(page.getByRole('heading', {name:fa ? 'دوره‌ها' : 'Courses', exact:true})).toBeVisible();
   await expect(page.getByRole('heading', {name:'E2E GIS Course'})).toBeVisible();
-  await expect(page.getByLabel(fa ? 'جستجوی دوره' : 'Search courses')).toHaveValue('E2E');
+  await expect(page.getByRole('searchbox', { name: fa ? 'جستجوی دوره' : 'Search courses' })).toHaveValue('E2E');
   await page.getByLabel(fa ? 'دسته‌بندی' : 'Category').selectOption({label:'E2E GIS'});
   await page.getByRole('button', {name:fa ? 'جستجو' : 'Search', exact:true}).click();
   await expect(page.getByRole('heading', {name:'E2E GIS Course'})).toBeVisible();
@@ -230,7 +273,7 @@ test('React post deletion requires confirmation and removes the article', async 
 
 test('React article editor creates and updates an article with formatted content', async ({page}, testInfo) => {
   const fa = testInfo.project.name === 'mobile-rtl';
-  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.addInitScript(() => localStorage.setItem('tisa-theme', 'dark'));
   await page.goto('/accounts/login/');
   await page.locator('[name="login"]').fill('e2e-editor@example.test');
   await page.locator('[name="password"]').fill('tisa-e2e-only-123');
@@ -263,7 +306,8 @@ test('React public pages retain navigation and the contact form', async ({page},
   const toggle = nav.locator('button[aria-controls="mainNavbar"]');
   if (await toggle.isVisible()) await toggle.click();
   await nav.getByRole('link', {name:fa ? 'درباره ما' : 'About Us'}).click();
-  await expect(page.getByRole('heading', { level: 1, name: fa ? 'درباره ما' : 'About Us' })).toBeVisible();
+  await expect(page).toHaveURL(/\/aboutus\/$/);
+  await expect(page.getByRole('heading', { level: 1, name: fa ? 'درباره ما' : 'About Us' })).toBeVisible({ timeout: 15_000 });
   await page.goto('/contactus/');
   await expect(page.getByRole('heading', { level: 1, name: fa ? 'تماس با ما' : 'Contact Us' })).toBeVisible();
   await page.getByLabel(fa ? 'نام' : 'Name', {exact:true}).fill('Test visitor');

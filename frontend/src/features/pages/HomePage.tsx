@@ -4,21 +4,22 @@ import './home.css';
 
 export function HomePage({ locale = storefrontLocale() }: { locale?: string }) {
   return <>{/* HERO */}
-<section className="hero text-white">
-  <div className="container">
-    <div className="hero-content">
-      <h1 className="mb-4">
+<section className="hero relative flex min-h-[78vh] items-center bg-slate-50 bg-cover bg-center py-12 text-slate-950 dark:bg-slate-950 dark:text-slate-50">
+  <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-r from-slate-50 via-slate-50/95 to-slate-50/75 rtl:bg-linear-to-l dark:from-slate-950 dark:via-slate-950/95 dark:to-slate-950/75" />
+  <div className="container relative">
+    <div className="max-w-[680px]">
+      <h1 className="mb-4 text-[clamp(2rem,4.7vw,3rem)]! leading-[1.15]! font-extrabold!">
         {translate("Spatial Intelligence for Urban Planning,", locale)}<br />
         {translate("GIS & Better Decision Making", locale)}
       </h1>
-      <p className="lead fs-3 mb-4">
+      <p className="mb-4 text-lg leading-relaxed text-slate-700 sm:text-xl dark:text-slate-200">
         {translate("Master GIS, Spatial Analysis, Python for GIS and Spatial Decision Support through real-world urban projects, professional workflows and practical datasets.", locale)}
       </p>
       <div className="d-flex gap-3 flex-wrap">
-        <a href="/products/" className="btn btn-light btn-lg px-5 py-3">
+        <a href="/products/" className="btn rounded-xl! border-blue-800! bg-blue-800! px-4 py-3 font-semibold! text-white! hover:bg-blue-900! dark:border-sky-300! dark:bg-sky-300! dark:text-slate-950! dark:hover:bg-sky-200!">
           {translate("Explore Academy", locale)}
         </a>
-        <a href="/blog/?free_resources=true" className="btn btn-outline-light btn-lg px-5 py-3">
+        <a href="/blog/?free_resources=true" className="btn rounded-xl! border-slate-500! bg-white/70! px-4 py-3 font-semibold! text-slate-900! hover:bg-white! dark:border-slate-400! dark:bg-slate-900/70! dark:text-slate-100! dark:hover:bg-slate-800!">
           {translate("Start with Free Resources", locale)}
         </a>
       </div>

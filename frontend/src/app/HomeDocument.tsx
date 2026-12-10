@@ -7,8 +7,7 @@ const origin = 'https://storefront-origin.invalid';
 const themeBootstrap = `(() => {
   let preference;
   try { preference = localStorage.getItem('tisa-theme'); } catch {}
-  const dark = preference === 'dark' ||
-    (preference !== 'light' && window.matchMedia?.('(prefers-color-scheme: dark)').matches);
+  const dark = preference === 'dark';
   document.documentElement.dataset.bsTheme = dark ? 'dark' : 'light';
   document.querySelector('meta[name="theme-color"]').content = dark ? '#020617' : '#f1f5f9';
 })();`;

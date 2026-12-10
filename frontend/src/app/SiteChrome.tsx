@@ -1,61 +1,99 @@
-import { storefrontLocale, translate } from '../shared/i18n';
+import { BookOpen, CircleUserRound, GraduationCap, House, Info, LogIn, LogOut, Mail, Map, Menu, Newspaper, Package, ShoppingCart, UserRoundPlus, X, type LucideIcon } from 'lucide-react';
+import { translate } from '../shared/i18n';
 import { useState } from 'react';
 import { ThemeControl } from './ThemeControl';
+import { CourseSearch } from '../features/products/CourseSearch';
 
 const site = '/';
 const links = [
-  ['', 'Home'],
-  ['products/', 'Academy'],
-  ['learning/', 'Learning Paths'],
-  ['blog/', 'Blog'],
-  ['aboutus/', 'About Us'],
-  ['contactus/', 'Contact Us'],
+  ['', 'Home', House],
+  ['products/', 'Academy', GraduationCap],
+  ['learning/', 'Learning Paths', Map],
+  ['blog/', 'Blog', Newspaper],
+  ['aboutus/', 'About Us', Info],
+  ['contactus/', 'Contact Us', Mail],
 ] as const;
 type HeaderContext = { accountName?: string; cartCount?: string | number; freeResources?: string };
+
+function NavLink({ href, label, icon: Icon, current, count }: {
+  href: string; label: string; icon: LucideIcon; current?: boolean; count?: number;
+}) {
+  return <a
+    href={href}
+    aria-label={label}
+    aria-current={current ? 'page' : undefined}
+    className="group/nav-link relative inline-flex min-h-11 items-center gap-2 rounded-xl px-2.5 text-sm font-medium text-slate-700! no-underline! hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 aria-[current=page]:bg-blue-50 aria-[current=page]:text-blue-800! dark:text-slate-200! dark:hover:bg-slate-800 dark:focus-visible:outline-sky-300 dark:aria-[current=page]:bg-slate-800 dark:aria-[current=page]:text-sky-300!"
+  >
+    <Icon size={20} aria-hidden="true" />
+    <span className="pointer-fine:min-[992px]:sr-only">{label}</span>
+    {!!count && <span className="rounded-full bg-blue-700 px-1.5 text-xs leading-5 text-white dark:bg-sky-300 dark:text-slate-950">{count}</span>}
+    <span role="tooltip" aria-hidden="true" className="pointer-events-none absolute start-1/2 top-full z-30 mt-1 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-slate-900! px-2 py-1 text-xs text-white! shadow-sm [visibility:hidden] group-hover/nav-link:[visibility:visible] group-focus-visible/nav-link:[visibility:visible] rtl:translate-x-1/2 pointer-fine:min-[992px]:block dark:bg-slate-100! dark:text-slate-900!">
+      {label}
+    </span>
+  </a>;
+}
 
 export function SiteHeader({ host, context = host.dataset }: { host: HTMLElement; context?: HeaderContext }) {
   const [open, setOpen] = useState(false);
   const { accountName, cartCount, freeResources } = context;
+  const MenuIcon = open ? X : Menu;
   return <>
-    <div className="bg-slate-900 py-2 text-center text-sm text-slate-100"><div className="container flex flex-wrap items-center justify-center gap-2 lg:justify-between">
-      <span>{translate('Free GIS Resources • ArcGIS Academy • Python for GIS • PostGIS • Spatial Decision Support')}</span>
-      <ThemeControl persian={storefrontLocale() === 'fa'} />
+    <div className="bg-slate-900 py-2 text-center text-sm text-slate-100"><div className="container">
+      {translate('Free GIS Resources • ArcGIS Academy • Python for GIS • PostGIS • Spatial Decision Support')}
     </div></div>
     <header className="bg-white! shadow-sm dark:bg-slate-900!">
       <nav className="container navbar navbar-expand-lg py-3" aria-label={translate('Main navigation')}>
         <div className="container-fluid p-0">
           <a className="navbar-brand d-flex align-items-center" href={site}>
-            <img src="/static/images/logo.png" width={64} height={64} className="me-3" alt="" />
+            {/* The source logo has an opaque, near-white background. Fade that matte in dark mode. */}
+            <svg width="0" height="0" className="absolute" aria-hidden="true" focusable="false">
+              <filter id="navbar-logo-dark" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+                <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -2 -2 -2 0 5.65" />
+                <feComponentTransfer>
+                  <feFuncR type="linear" slope=".74" intercept=".26" />
+                  <feFuncG type="linear" slope=".74" intercept=".26" />
+                  <feFuncB type="linear" slope=".74" intercept=".26" />
+                </feComponentTransfer>
+              </filter>
+            </svg>
+            <img src="/static/images/logo.png" width={64} height={64} className="me-3 dark:[filter:url(#navbar-logo-dark)]" alt="" />
             <span className="fs-3 tv-brand">TisaVista</span>
           </a>
-          <button type="button" className="navbar-toggler" aria-controls="mainNavbar" aria-expanded={open} aria-label={translate('Toggle navigation')} onClick={() => setOpen(value => !value)}>
-            <span className="navbar-toggler-icon" />
-          </button>
+          <div className="order-lg-last ms-auto! flex shrink-0 items-center gap-2 lg:ms-3!">
+            <ThemeControl />
+            <button type="button" className="navbar-toggler text-slate-700! dark:text-slate-200!" aria-controls="mainNavbar" aria-expanded={open} aria-label={translate('Toggle navigation')} onClick={() => setOpen(value => !value)}>
+              <MenuIcon size={22} aria-hidden="true" />
+            </button>
+          </div>
           <div className="navbar-collapse site-navigation-menu" data-open={open} id="mainNavbar">
-            <ul className="navbar-nav me-auto mb-2 mb-lg-0">
-              {links.map(([path, label]) => <li className="nav-item" key={path}>
-                <a className="nav-link" href={site + path} aria-current={location.pathname === site + path ? 'page' : undefined}>{translate(label)}</a>
+            <ul className="navbar-nav me-auto mb-2 mb-lg-0 gap-1">
+              {links.map(([path, label, icon]) => <li key={path}>
+                <NavLink href={site + path} label={translate(label)} icon={icon} current={location.pathname === site + path} />
               </li>)}
-              <li className="nav-item"><a className="nav-link" href={freeResources || site + 'blog/'}>{translate('Free Resources')}</a></li>
+              <li><NavLink href={freeResources || site + 'blog/'} label={translate('Free Resources')} icon={BookOpen} /></li>
             </ul>
-            <div className="d-flex flex-wrap align-items-center gap-3">
-              <a href={site + 'products/'} aria-label={translate('Search')}><i aria-hidden="true" className="bi bi-search" /></a>
-              <a href={site + 'cart/'} aria-label={translate('Shopping cart')}><i aria-hidden="true" className="bi bi-cart-fill" /> {Number(cartCount) > 0 && cartCount}</a>
+            <div className="d-flex flex-wrap align-items-center gap-1">
+              <NavLink href={site + 'cart/'} label={translate('Shopping cart')} icon={ShoppingCart} count={Number(cartCount)} />
               {accountName ? <details>
-                <summary>{accountName}</summary>
+                <summary className="cursor-pointer rounded-xl px-2.5 py-2 text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">
+                  <CircleUserRound size={20} className="me-1 inline-block" aria-hidden="true" />{accountName}
+                </summary>
                 <ul className="list-unstyled mb-0">
-                  <li><a href={site + 'accounts/profile/'}>{translate('Profile')}</a></li>
-                  <li><a href={site + 'accounts/profile/#orders'}>{translate('Orders')}</a></li>
-                  <li><a href={site + 'accounts/logout/'}>{translate('Logout')}</a></li>
+                  <li><NavLink href={site + 'accounts/profile/'} label={translate('Profile')} icon={CircleUserRound} /></li>
+                  <li><NavLink href={site + 'accounts/profile/#orders'} label={translate('Orders')} icon={Package} /></li>
+                  <li><NavLink href={site + 'accounts/logout/'} label={translate('Logout')} icon={LogOut} /></li>
                 </ul>
               </details> : <>
-                <a href={site + 'accounts/login/'}>{translate('Login')}</a>
-                <a className="btn btn-success btn-sm" href={site + 'accounts/signup/'}>{translate('Sign up')}</a>
+                <NavLink href={site + 'accounts/login/'} label={translate('Login')} icon={LogIn} />
+                <NavLink href={site + 'accounts/signup/'} label={translate('Sign up')} icon={UserRoundPlus} />
               </>}
             </div>
           </div>
         </div>
       </nav>
+      {location.pathname !== '/products/' && location.pathname !== '/api/v1/site/products/' && <div className="container pb-3">
+        <CourseSearch />
+      </div>}
     </header>
   </>;
 }

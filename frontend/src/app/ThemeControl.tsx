@@ -1,84 +1,56 @@
-import { translate } from '../shared/i18n';
-import { Monitor, Moon, Sun } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { translate } from '../shared/i18n';
 
-type ThemePreference = 'system' | 'light' | 'dark';
-const choices = [
-  { value: 'system', label: 'System', Icon: Monitor },
-  { value: 'light', label: 'Light', Icon: Sun },
-  { value: 'dark', label: 'Dark', Icon: Moon },
-] as const;
+type Theme = 'light' | 'dark';
 
 // The document head uses the same key to apply the theme before React loads.
 const storageKey = 'tisa-theme';
-const systemQuery = '(prefers-color-scheme: dark)';
 
-function readPreference(): ThemePreference {
+function readTheme(): Theme {
   try {
-    const saved = window.localStorage.getItem(storageKey);
-    if (saved === 'light' || saved === 'dark') return saved;
+    return window.localStorage.getItem(storageKey) === 'dark' ? 'dark' : 'light';
   } catch {
-    // Theme controls remain usable when browser storage is blocked.
+    return 'light';
   }
-  return 'system';
 }
 
-function applyTheme(preference: ThemePreference, systemDark: boolean) {
-  const dark = preference === 'dark' || (preference === 'system' && systemDark);
-  document.documentElement.dataset.bsTheme = dark ? 'dark' : 'light';
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#020617' : '#f1f5f9');
-}
-
-export function ThemeControl({ persian }: { persian: boolean }) {
-  const [preference, setPreference] = useState(readPreference);
+export function ThemeControl() {
+  const [theme, setTheme] = useState(readTheme);
+  const dark = theme === 'dark';
+  const label = translate(dark ? 'Switch to light mode' : 'Switch to dark mode');
+  const Icon = dark ? Sun : Moon;
 
   useEffect(() => {
-    const scheme = window.matchMedia?.(systemQuery);
-    const update = () => applyTheme(preference, scheme?.matches ?? false);
-    update();
-    scheme?.addEventListener('change', update);
-    return () => scheme?.removeEventListener('change', update);
-  }, [preference]);
+    document.documentElement.dataset.bsTheme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#020617' : '#f1f5f9');
+  }, [theme, dark]);
 
   useEffect(() => {
     function sync(event: StorageEvent) {
-      if (event.key === storageKey || event.key === null) setPreference(readPreference());
+      if (event.key === storageKey || event.key === null) setTheme(readTheme());
     }
     window.addEventListener('storage', sync);
     return () => window.removeEventListener('storage', sync);
   }, []);
 
-  function choose(value: ThemePreference) {
-    setPreference(value);
+  function toggle() {
+    const next = dark ? 'light' : 'dark';
+    setTheme(next);
     try {
-      if (value === 'system') window.localStorage.removeItem(storageKey);
-      else window.localStorage.setItem(storageKey, value);
+      window.localStorage.setItem(storageKey, next);
     } catch {
       // The selected mode still applies to the current page.
     }
   }
 
-  return <div
-    role="group"
-    aria-label={translate('Theme', persian)}
-    className="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-950/70 p-1 ring-1 ring-slate-700"
+  return <button
+    type="button"
+    aria-label={label}
+    title={label}
+    onClick={toggle}
+    className="grid size-11 shrink-0 place-items-center rounded-full! border! border-slate-200! bg-slate-50! text-slate-700! transition-colors hover:border-slate-300! hover:bg-slate-100! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-slate-700! dark:bg-slate-800! dark:text-amber-200! dark:hover:bg-slate-700! dark:focus-visible:outline-sky-300"
   >
-    {choices.map(({ value, label, Icon }) => {
-      const localizedLabel = translate(label, persian);
-      const active = preference === value;
-      return <button
-        key={value}
-        type="button"
-        aria-label={localizedLabel}
-        aria-pressed={active}
-        title={localizedLabel}
-        onClick={() => choose(value)}
-        className={`grid size-8 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 ${active
-          ? 'bg-sky-300 text-slate-950'
-          : 'text-slate-300 hover:bg-slate-800 hover:text-white'}`}
-      >
-        <Icon size={16} aria-hidden="true" />
-      </button>;
-    })}
-  </div>;
+    <Icon size={20} aria-hidden="true" />
+  </button>;
 }
