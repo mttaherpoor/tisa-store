@@ -10,6 +10,7 @@ function mount() {
   fireEvent.change(screen.getByLabelText('نام کاربری'), { target: { value: 'buyer' } });
   fireEvent.change(screen.getByLabelText('ایمیل'), { target: { value: 'buyer@example.test' } });
   fireEvent.change(screen.getByLabelText('رمز عبور'), { target: { value: 'Strong-password-473!' } });
+  fireEvent.change(screen.getByLabelText('تکرار رمز عبور'), { target: { value: 'Strong-password-473!' } });
 }
 it('recognizes the pending verification flow after registration', async () => {
   get.mockResolvedValue({ data: {} });
@@ -31,4 +32,19 @@ it('shows a real validation failure instead of claiming registration succeeded',
 it('does not treat an unrelated 401 as a successful signup', () => {
   expect(isVerificationPending({ response: { status: 401, data: { data: { flows: [{ id: 'login' }] } } } })).toBe(false);
   expect(isVerificationPending(new Error('offline'))).toBe(false);
+});
+
+it('explains the password rules and prevents signup until the passwords match', () => {
+  mount();
+  const password = screen.getByLabelText('رمز عبور');
+  const confirmation = screen.getByLabelText('تکرار رمز عبور');
+  expect(password).toHaveAccessibleDescription(/حداقل ۸ کاراکتر/);
+  expect(confirmation).toHaveAttribute('placeholder', 'رمز عبور را دوباره وارد کنید');
+  expect(screen.getByText('قبلاً حساب ساخته‌اید؟')).toBeInTheDocument();
+
+  fireEvent.change(confirmation, { target: { value: 'Different-password-473!' } });
+  fireEvent.click(screen.getByRole('button', { name: 'ثبت‌نام' }));
+  expect(confirmation).toHaveAccessibleDescription('رمز عبور و تکرار آن یکسان نیستند.');
+  expect(get).not.toHaveBeenCalled();
+  expect(post).not.toHaveBeenCalled();
 });

@@ -1,6 +1,8 @@
+import { MailCheck } from 'lucide-react';
 import { translate } from '../../shared/i18n';
 import { useMutation } from '@tanstack/react-query';
 import { accountApi } from '../../shared/api/account-api';
+import { AuthCard, AuthNotice, AuthSubmit } from './AuthCard';
 
 type VerifyError = { response?: { status?: number; data?: { status?: number; data?: { flows?: { id?: string; is_pending?: boolean }[] } } } };
 export function isVerifiedUnauthenticated(error: unknown): boolean {
@@ -17,12 +19,17 @@ export function ConfirmEmailPage({ confirmationKey, initiallyConfirmed = false }
       if (!isVerifiedUnauthenticated(error)) throw error;
     }
   } });
-  return <section className="mx-auto max-w-lg px-4 py-12"><h1 className="mb-6 text-3xl font-bold">{translate('Confirm your email')}</h1>
-    {initiallyConfirmed || confirm.isSuccess ? <p role="status">{translate('Your email has been confirmed.')}</p> : !confirmationKey ? <p role="alert">{translate('This confirmation link is invalid or expired.')}</p> : <>
-      <p>{translate('Select the button below to confirm your email.')}</p>
-      {confirm.isError && <p role="alert">{translate('Email confirmation failed. Please try again.')}</p>}
-      <button type="button" disabled={confirm.isPending} onClick={() => confirm.mutate()}>{confirm.isPending ? (translate('Confirming…')) : (translate('Confirm email'))}</button>
-    </>}
-    <p className="mt-4"><a href="/accounts/login/">{translate('Sign in', undefined, 'heading')}</a></p>
-  </section>;
+  return <AuthCard icon={MailCheck} title={translate('Confirm your email')}
+    footer={<a className="font-semibold" href="/accounts/login/">{translate('Sign in', undefined, 'heading')}</a>}>
+    {initiallyConfirmed || confirm.isSuccess ? <AuthNotice>{translate('Your email has been confirmed.')}</AuthNotice>
+      : !confirmationKey ? <AuthNotice error>{translate('This confirmation link is invalid or expired.')}</AuthNotice>
+        : <form className="space-y-4" onSubmit={event => {
+          event.preventDefault();
+          if (!confirm.isPending) confirm.mutate();
+        }}>
+          <p className="text-sm">{translate('Select the button below to confirm your email.')}</p>
+          {confirm.isError && <AuthNotice error>{translate('Email confirmation failed. Please try again.')}</AuthNotice>}
+          <AuthSubmit pending={confirm.isPending}>{translate(confirm.isPending ? 'Confirming…' : 'Confirm email')}</AuthSubmit>
+        </form>}
+  </AuthCard>;
 }

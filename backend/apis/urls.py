@@ -47,5 +47,4 @@ for application, resources in [
 
 urlpatterns = [
     path("", include((api_patterns, "apis"), namespace="apis")),
-    path("site/", include("apis.site_urls")),
 ]

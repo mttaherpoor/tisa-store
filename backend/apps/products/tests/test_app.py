@@ -53,7 +53,7 @@ class ProductTest(TestCase):
         self.assertEqual(self.product1.description, "This is a product1.")
 
     def test_product_list_url(self):
-        response = self.client.get("/api/v1/site/products/")
+        response = self.client.get("/products/")
         self.assertEqual(response.status_code, 200)
 
     def test_product_list_url_by_name(self):
@@ -72,7 +72,7 @@ class ProductTest(TestCase):
         self.assertContains(response, 'data-authenticated="false"')
 
     def test_product_detail_url(self):
-        response = self.client.get(f"/api/v1/site/products/{self.product1.slug}/")
+        response = self.client.get(f"/products/{self.product1.slug}/")
         self.assertEqual(response.status_code, 200)
 
     def test_product_detail_url_by_name(self):
@@ -80,7 +80,7 @@ class ProductTest(TestCase):
         self.assertEqual(response.status_code, 200)
 
     def test_product_details_on_product_detail_page(self):
-        response = self.client.get(f"/api/v1/site/products/{self.product1.slug}/")
+        response = self.client.get(f"/products/{self.product1.slug}/")
         self.assertContains(response, self.product1.title)
         self.assertContains(response, self.product1.title)
 

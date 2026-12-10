@@ -54,8 +54,8 @@ class OrderApiTests(TestCase):
         self.assertEqual(post.call_args.kwargs['json']['amount'], 5000)
         self.assertTrue(self.client.session['cart'])
         post.return_value.json.return_value = {'data':{'code':100,'ref_id':123}}
-        self.client.get('/api/v1/site/payment/callback/', {'Authority':'mock-authority','Status':'OK'})
-        self.client.get('/api/v1/site/payment/callback/', {'Authority':'mock-authority','Status':'OK'})
+        self.client.get('/payment/callback/', {'Authority':'mock-authority','Status':'OK'})
+        self.client.get('/payment/callback/', {'Authority':'mock-authority','Status':'OK'})
         self.assertEqual(post.call_count, 2)
         order.refresh_from_db()
         self.assertTrue(order.is_paid)
@@ -79,7 +79,7 @@ class OrderApiTests(TestCase):
         pay_url = f'/api/v1/orders/{order.pk}/pay/'
         self.assertEqual(self.client.post(pay_url, **self.headers).status_code, 200)
         self.assertEqual(self.client.session['cart'], original_cart)
-        self.client.get('/api/v1/site/payment/callback/', {'Authority': 'first-attempt', 'Status': 'NOK'})
+        self.client.get('/payment/callback/', {'Authority': 'first-attempt', 'Status': 'NOK'})
         self.assertEqual(self.client.session['cart'], original_cart)
         order.refresh_from_db()
         self.assertFalse(order.is_paid)
@@ -88,7 +88,7 @@ class OrderApiTests(TestCase):
         self.assertEqual(self.client.post(pay_url, **self.headers).status_code, 200)
         self.assertEqual(self.client.session['cart'], original_cart)
         post.return_value.json.return_value = {'data': {'code': 100, 'ref_id': 123}}
-        self.client.get('/api/v1/site/payment/callback/', {'Authority': 'second-attempt', 'Status': 'OK'})
+        self.client.get('/payment/callback/', {'Authority': 'second-attempt', 'Status': 'OK'})
         order.refresh_from_db()
         self.assertTrue(order.is_paid)
         self.assertFalse(self.client.session.get('cart'))
@@ -171,11 +171,11 @@ class OrderApiTests(TestCase):
         session['cart'] = {str(self.product.pk): {'quantity':3}}
         session.save()
         post.return_value = Mock(raise_for_status=Mock(), json=Mock(return_value={'data':{'code':101,'ref_id':456}}))
-        self.client.get('/api/v1/site/payment/callback/', {'Authority':'verified-already','Status':'OK'})
+        self.client.get('/payment/callback/', {'Authority':'verified-already','Status':'OK'})
         order.refresh_from_db()
         self.assertTrue(order.is_paid)
         self.assertEqual(self.client.session['cart'][str(self.product.pk)]['quantity'], 2)
-        self.client.get('/api/v1/site/payment/callback/', {'Authority':'verified-already','Status':'OK'})
+        self.client.get('/payment/callback/', {'Authority':'verified-already','Status':'OK'})
         self.assertEqual(self.client.session['cart'][str(self.product.pk)]['quantity'], 2)
 
     @patch('apps.core.services.boto3.client')
@@ -184,11 +184,11 @@ class OrderApiTests(TestCase):
         order.is_paid = True
         order.save()
         s3.return_value.generate_presigned_url.return_value = 'https://storage.example/signed-test'
-        response = self.client.get(f'/api/v1/site/accounts/api/video/{self.file.pk}/stream/')
+        response = self.client.get(f'/accounts/api/video/{self.file.pk}/stream/')
         self.assertEqual(response.status_code, 200)
         self.assertIn('no-store', response['Cache-Control'])
         self.client.force_login(self.other)
-        self.assertEqual(self.client.get(f'/api/v1/site/accounts/api/video/{self.file.pk}/stream/').status_code, 404)
+        self.assertEqual(self.client.get(f'/accounts/api/video/{self.file.pk}/stream/').status_code, 404)
 
     @patch('apps.payment.services.requests.post')
     def test_cancelled_callback_and_missing_reference_do_not_grant_access(self, post):
@@ -197,14 +197,14 @@ class OrderApiTests(TestCase):
         order.save()
         from apps.payment.models import PaymentAttempt
         PaymentAttempt.objects.create(order=order, authority='cancelled', status='ready', amount=5000, sandbox=True)
-        self.client.get('/api/v1/site/payment/callback/', {'Authority':'cancelled','Status':'NOK'})
+        self.client.get('/payment/callback/', {'Authority':'cancelled','Status':'NOK'})
         post.assert_not_called()
         post.return_value = Mock(raise_for_status=Mock(), json=Mock(return_value={'data':{'code':100}}))
         attempt = PaymentAttempt.objects.get(authority='cancelled')
         self.assertEqual(attempt.status, 'cancelled')
         attempt.status = 'ready'
         attempt.save()
-        self.client.get('/api/v1/site/payment/callback/', {'Authority':'cancelled','Status':'OK'})
+        self.client.get('/payment/callback/', {'Authority':'cancelled','Status':'OK'})
         order.refresh_from_db()
         self.assertFalse(order.is_paid)
         self.assertTrue(self.client.session['cart'])

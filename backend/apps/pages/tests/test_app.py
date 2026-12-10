@@ -30,7 +30,7 @@ class HomePageTest(TestCase):
 
 class AboutUSPageTest(TestCase):
     def test_aboutus_page_url(self):
-        response = self.client.get('/api/v1/site/aboutus/')
+        response = self.client.get('/aboutus/')
         self.assertEqual(response.status_code, 200)
 
     def test_home_page_url_by_name(self):

@@ -37,6 +37,8 @@ export function SiteHeader({ host, context = host.dataset }: { host: HTMLElement
   const [open, setOpen] = useState(false);
   const { accountName, cartCount, freeResources } = context;
   const MenuIcon = open ? X : Menu;
+  const path = location.pathname;
+  const showSearch = path !== '/products/' && !/^\/accounts\/(login|signup|password\/reset|confirm-email)\//.test(path);
   return <>
     <div className="bg-slate-900 py-2 text-center text-sm text-slate-100"><div className="container">
       {translate('Free GIS Resources • ArcGIS Academy • Python for GIS • PostGIS • Spatial Decision Support')}
@@ -91,7 +93,7 @@ export function SiteHeader({ host, context = host.dataset }: { host: HTMLElement
           </div>
         </div>
       </nav>
-      {location.pathname !== '/products/' && location.pathname !== '/api/v1/site/products/' && <div className="container pb-3">
+      {showSearch && <div className="container pb-3">
         <CourseSearch />
       </div>}
     </header>

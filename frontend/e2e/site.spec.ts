@@ -1,6 +1,33 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+test('account pages share a responsive layout and link to each other', async ({ page, baseURL }, testInfo) => {
+  const fa = testInfo.project.name === 'mobile-rtl';
+  await page.context().addCookies([{ name: 'django_language', value: fa ? 'fa' : 'en', url: baseURL! }]);
+  await page.goto('/accounts/login/');
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { name: fa ? 'ورود به حساب' : 'Sign in' })).toBeVisible();
+  const password = main.getByLabel(fa ? 'رمز عبور' : 'Password', { exact: true });
+  await expect(password).toHaveAttribute('type', 'password');
+  await expect(password).toHaveAttribute('placeholder', fa ? 'رمز عبورتان را وارد کنید' : 'Enter your password');
+  await expect(main.getByLabel(fa ? 'ایمیل یا نام کاربری' : 'Email or username')).toHaveAttribute(
+    'placeholder', fa ? 'ایمیل یا نام کاربری‌تان را وارد کنید' : 'Enter your email or username',
+  );
+  await expect(main.getByText(fa ? 'حساب ندارید؟' : 'Don’t have an account?')).toBeVisible();
+  const reveal = main.getByRole('button', { name: fa ? 'نمایش رمز عبور' : 'Show password' });
+  await expect(reveal).toHaveCSS(fa ? 'left' : 'right', '0px');
+  await expect(main.getByRole('link', { name: fa ? 'ساخت حساب' : 'Create an account' })).toHaveAttribute('href', '/accounts/signup/');
+
+  await page.goto('/accounts/signup/');
+  await expect(main.getByRole('heading', { name: fa ? 'ساخت حساب' : 'Create an account' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+  await page.goto('/accounts/password/reset/');
+  await expect(main.getByRole('heading', { name: fa ? 'بازیابی رمز عبور' : 'Reset your password' })).toBeVisible();
+  await expect(main.getByRole('link', { name: fa ? 'بازگشت به ورود' : 'Back to sign in' })).toHaveAttribute('href', '/accounts/login/');
+  expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()).violations).toEqual([]);
+});
+
 test('frontend serves the prerendered homepage and restores payment notices from the API', async ({ page, request }, testInfo) => {
   test.skip(!process.env.TISA_E2E_BASE_URL, 'Requires the frontend service');
   const fa = testInfo.project.name === 'mobile-rtl';
@@ -15,7 +42,7 @@ test('frontend serves the prerendered homepage and restores payment notices from
   expect(html).toContain(`href="${new URL('/', response.url()).href}"`);
   expect(html).not.toContain('storefront-origin.invalid');
 
-  await page.goto('/api/v1/site/payment/callback/');
+  await page.goto('/payment/callback/');
   await expect(page.getByRole('alert')).toHaveText('اطلاعات بازگشت از درگاه کامل نیست.');
   const context = page.waitForResponse(result => new URL(result.url()).pathname === '/api/v1/home-context/');
   await page.reload();
@@ -202,6 +229,7 @@ test('React signup requires email verification before account access', async ({p
   await page.locator('[name="username"]').fill(`buyer-${suffix}`);
   await page.locator('[name="email"]').fill(`buyer-${suffix}@example.test`);
   await page.locator('[name="password"]').fill('Strong-password-473!');
+  await page.locator('[name="password_confirmation"]').fill('Strong-password-473!');
   await page.locator('form button[type="submit"]').click();
   await expect(page.getByRole('status')).toContainText(fa ? 'پیوند تأیید' : 'confirmation link');
   expect((await page.request.get('/api/v1/me/')).status()).toBe(403);

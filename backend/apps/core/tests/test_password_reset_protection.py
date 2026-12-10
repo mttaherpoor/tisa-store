@@ -12,7 +12,7 @@ from unittest.mock import patch
 from apps.core.models import PasswordResetWindow
 
 API = '/api/v1/auth/browser/v1/'
-HTML_RESET = '/api/v1/site/accounts/password/reset/'
+HTML_RESET = '/accounts/password/reset/'
 RECIPIENT = 'reset-protection@example.test'
 
 

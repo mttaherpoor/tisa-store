@@ -12,7 +12,7 @@ class ProductContentSecurityTests(TestCase):
         self.assertNotIn('script', product.description)
         Product.objects.filter(pk=product.pk).update(description=html)
         api_response = self.client.get('/api/v1/products/product/')
-        page_response = self.client.get('/api/v1/site/products/product/')
+        page_response = self.client.get('/products/product/')
         self.assertEqual(api_response.status_code, 200)
         self.assertEqual(page_response.status_code, 200)
         self.assertContains(page_response, 'data-page="product-detail"')

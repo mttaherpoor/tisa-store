@@ -30,7 +30,7 @@ class BrowserAuthTests(TestCase):
         from allauth.account.utils import user_pk_to_url_str
 
         token = default_token_generator.make_token(self.user)
-        url = f'/api/v1/site/accounts/password/reset/key/{user_pk_to_url_str(self.user)}-{token}/'
+        url = f'/accounts/password/reset/key/{user_pk_to_url_str(self.user)}-{token}/'
         initial = self.client.get(url)
         self.assertEqual(initial.status_code, 302)
         self.assertNotIn(token, initial['Location'])
@@ -50,27 +50,27 @@ class BrowserAuthTests(TestCase):
 
     def test_logout_page_mounts_react_and_legacy_post_still_logs_out(self):
         self.client.force_login(self.user)
-        page = self.client.get('/api/v1/site/accounts/logout/')
+        page = self.client.get('/accounts/logout/')
         self.assertContains(page, 'data-page="logout"')
-        response = self.client.post('/api/v1/site/accounts/logout/', {}, **self.csrf())
+        response = self.client.post('/accounts/logout/', {}, **self.csrf())
         self.assertEqual(response.status_code, 302)
         self.assertEqual(self.client.get('/api/v1/me/').status_code, 403)
 
     def test_password_reset_page_and_request_use_react_and_existing_api(self):
-        page = self.client.get('/api/v1/site/accounts/password/reset/')
+        page = self.client.get('/accounts/password/reset/')
         self.assertContains(page, 'data-page="password-reset"')
-        done = self.client.get('/api/v1/site/accounts/password/reset/done/')
+        done = self.client.get('/accounts/password/reset/done/')
         self.assertContains(done, 'data-page="password-reset-sent"')
         response = self.post_json('auth/password/request', {'email': self.user.email}, **self.csrf())
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(mail.outbox), 1)
 
     def test_verification_sent_page_mounts_react(self):
-        page = self.client.get('/api/v1/site/accounts/confirm-email/')
+        page = self.client.get('/accounts/confirm-email/')
         self.assertContains(page, 'data-page="verification-sent"')
 
     def test_signup_page_mounts_react(self):
-        page = self.client.get('/api/v1/site/accounts/signup/')
+        page = self.client.get('/accounts/signup/')
         self.assertContains(page, 'data-page="signup"')
         self.assertTemplateUsed(page, 'react_page.html')
 
@@ -79,7 +79,7 @@ class BrowserAuthTests(TestCase):
         address.verified = False
         address.save()
         key = EmailConfirmationHMAC(address).key
-        url = f'/api/v1/site/accounts/confirm-email/{key}/'
+        url = f'/accounts/confirm-email/{key}/'
         page = self.client.get(url)
         self.assertContains(page, 'data-page="email-confirm"')
         self.assertContains(page, f'data-confirmation-key="{key}"')
@@ -89,10 +89,10 @@ class BrowserAuthTests(TestCase):
         self.assertTrue(address.verified)
 
     def test_login_page_mounts_react_and_legacy_post_remains_compatible(self):
-        page = self.client.get('/api/v1/site/accounts/login/')
+        page = self.client.get('/accounts/login/')
         self.assertContains(page, 'data-page="login"')
         self.assertTemplateUsed(page, 'react_page.html')
-        response = self.client.post('/api/v1/site/accounts/login/', {
+        response = self.client.post('/accounts/login/', {
             'login': self.user.email, 'password': self.password,
         }, **self.csrf())
         self.assertEqual(response.status_code, 302)

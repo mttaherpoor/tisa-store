@@ -93,6 +93,7 @@ class PaymentSecurityTests(TestCase):
         order.refresh_from_db()
         self.assertEqual(order.zarinpal_authority, "authority-1")
         self.assertEqual(post.call_args.kwargs["timeout"], 10)
+        self.assertEqual(post.call_args.kwargs["json"]["callback_url"], "http://testserver/payment/callback/")
 
     @patch("apps.payment.views.requests.post", side_effect=requests.Timeout)
     def test_payment_process_handles_gateway_timeout(self, post):

@@ -1,7 +1,9 @@
+import { MailCheck, UserRoundPlus } from 'lucide-react';
 import { translate } from '../../shared/i18n';
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { accountApi } from '../../shared/api/account-api';
+import { AuthCard, AuthField, AuthNotice, AuthSubmit } from './AuthCard';
 
 type HeadlessError = { response?: { status?: number; data?: { data?: { flows?: { id?: string; is_pending?: boolean }[] }; errors?: { message?: string }[] } } };
 export function isVerificationPending(error: unknown): boolean {
@@ -16,6 +18,10 @@ export function SignupPage() {
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmation, setConfirmation] = useState('');
+  const [checkConfirmation, setCheckConfirmation] = useState(false);
+  const mismatchId = useId();
+  const mismatch = checkConfirmation && confirmation !== '' && password !== confirmation;
   const signup = useMutation({ retry: false, mutationFn: async () => {
     await accountApi.get('/api/v1/auth/browser/v1/config');
     try {
@@ -26,20 +32,33 @@ export function SignupPage() {
   } });
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setCheckConfirmation(true);
+    if (password !== confirmation) return;
     if (!signup.isPending) signup.mutate();
   }
   if (signup.isSuccess) return <VerificationSentPage />;
-  return <section className="mx-auto max-w-lg px-4 py-12"><h1 className="mb-6 text-3xl font-bold">{translate('Create an account')}</h1>
+  return <AuthCard icon={UserRoundPlus} title={translate('Create an account')}
+    description={translate('Use an email address you can access to verify your account.')}
+    footer={<>{translate('Already have an account?')}{' '}<a className="font-semibold" href="/accounts/login/">{translate('Sign in', undefined, 'heading')}</a></>}>
     <form onSubmit={submit} className="space-y-4">
-      <label className="block">{translate('Username')}<input name="username" className="form-control" autoComplete="username" required maxLength={150} value={username} onChange={event => setUsername(event.target.value)} /></label>
-      <label className="block">{translate('Email')}<input name="email" type="email" className="form-control" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} /></label>
-      <label className="block">{translate('Password')}<input name="password" type="password" className="form-control" autoComplete="new-password" required value={password} onChange={event => setPassword(event.target.value)} /></label>
-      {signup.isError && <p role="alert">{signupError(signup.error, translate('Sign up failed. Check your information.'))}</p>}
-      <button type="submit" disabled={signup.isPending}>{signup.isPending ? (translate('Submitting…', undefined, 'registration')) : (translate('Sign up'))}</button>
-    </form><p className="mt-4"><a href="/accounts/login/">{translate('Sign in', undefined, 'heading')}</a></p>
-  </section>;
+      <AuthField label={translate('Username')} placeholder={translate('Choose a username')} name="username" autoComplete="username" required maxLength={150} value={username} onChange={event => setUsername(event.target.value)} />
+      <AuthField label={translate('Email')} placeholder="name@example.com" name="email" type="email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} />
+      <AuthField label={translate('Password')} placeholder={translate('Enter a password')} name="password" type="password" autoComplete="new-password" required minLength={8}
+        hint={translate('Use at least 8 characters. Use English letters, digits or the symbols (@ # $ & _ - . !). Avoid common passwords, all-digit passwords and passwords similar to your account details.')}
+        value={password} onChange={event => setPassword(event.target.value)} />
+      <AuthField label={translate('Repeat password')} placeholder={translate('Re-enter your password')} name="password_confirmation" type="password" autoComplete="new-password" required
+        value={confirmation} onChange={event => setConfirmation(event.target.value)} onBlur={() => setCheckConfirmation(true)}
+        aria-invalid={mismatch || undefined} aria-describedby={mismatch ? mismatchId : undefined} />
+      {mismatch && <p id={mismatchId} role="alert" className="m-0 text-sm font-medium text-red-800 dark:text-red-200">{translate('Passwords do not match.')}</p>}
+      {signup.isError && <AuthNotice error>{signupError(signup.error, translate('Sign up failed. Check your information.'))}</AuthNotice>}
+      <AuthSubmit pending={signup.isPending}>{signup.isPending ? translate('Submitting…', undefined, 'registration') : translate('Sign up')}</AuthSubmit>
+    </form>
+  </AuthCard>;
 }
 
 export function VerificationSentPage() {
-  return <section className="mx-auto max-w-lg px-4 py-12"><h1 className="text-3xl font-bold">{translate('Verify your email')}</h1><p role="status">{translate('A confirmation link was sent to your email. Check your inbox to activate your account.')}</p><a href="/accounts/login/">{translate('Sign in', undefined, 'heading')}</a></section>;
+  return <AuthCard icon={MailCheck} title={translate('Verify your email')}
+    footer={<a className="font-semibold" href="/accounts/login/">{translate('Sign in', undefined, 'heading')}</a>}>
+    <AuthNotice>{translate('A confirmation link was sent to your email. Check your inbox to activate your account.')}</AuthNotice>
+  </AuthCard>;
 }

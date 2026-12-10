@@ -96,7 +96,7 @@ class ConcurrentOrderTests(TransactionTestCase):
         def callback():
             close_old_connections()
             try:
-                return Client().get('/api/v1/site/payment/callback/', {'Authority': 'callback-race', 'Status': 'OK'}).status_code
+                return Client().get('/payment/callback/', {'Authority': 'callback-race', 'Status': 'OK'}).status_code
             finally:
                 connection.close()
 

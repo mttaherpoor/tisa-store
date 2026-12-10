@@ -40,5 +40,15 @@ it('rejects external and malformed return destinations', () => {
   }
   expect(safeLoginDestination('/cart/?x=1', origin)).toBe('/cart/?x=1');
   expect(safeLoginDestination('https://store.example//evil.example/', origin)).toBe('/');
-  expect(safeLoginDestination('/api/v1/site/cart/', origin)).toBe('/api/v1/site/cart/');
+});
+it('reveals or hides the password without submitting the form or clearing the input', () => {
+  mount();
+  const password = screen.getByLabelText('رمز عبور');
+  fireEvent.change(password, { target: { value: 'sample-password' } });
+  fireEvent.click(screen.getByRole('button', { name: 'نمایش رمز عبور' }));
+  expect(password).toHaveAttribute('type', 'text');
+  expect(password).toHaveValue('sample-password');
+  fireEvent.click(screen.getByRole('button', { name: 'پنهان کردن رمز عبور' }));
+  expect(password).toHaveAttribute('type', 'password');
+  expect(post).not.toHaveBeenCalled();
 });

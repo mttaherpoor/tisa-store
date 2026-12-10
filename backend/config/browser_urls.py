@@ -1,6 +1,5 @@
-"""Browser-facing routes retained during the React migration."""
+"""Public storefront routes and browser integrations."""
 from django.urls import include, path, re_path
-from django.views.generic import RedirectView
 
 from apps.core.auth_views import (
     ReactConfirmEmailView,
@@ -14,7 +13,7 @@ from apps.core.auth_views import (
     ReactVerificationSentView,
 )
 
-browser_urlpatterns = [
+urlpatterns = [
     path('accounts/login/', ReactLoginView.as_view(), name='account_login'),
     path('accounts/logout/', ReactLogoutView.as_view(), name='account_logout'),
     path('accounts/signup/', ReactSignupView.as_view(), name='account_signup'),
@@ -31,12 +30,7 @@ browser_urlpatterns = [
     path('order/', include('apps.orders.urls')),
     path('blog/', include('apps.blog.urls')),
     path('learning/', include('apps.learning.urls')),
-]
-
-urlpatterns = [
-    path('', RedirectView.as_view(pattern_name='home', permanent=True, query_string=True)),
-    *browser_urlpatterns,
-    path('cart/', include('apps.cart.urls', namespace='legacy_cart')),
+    path('cart/', include('apps.cart.urls')),
     path('i18n/', include('django.conf.urls.i18n')),
     path('payment/', include('apps.payment.urls')),
     path('ckeditor5/', include('django_ckeditor_5.urls')),

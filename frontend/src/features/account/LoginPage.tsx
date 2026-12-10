@@ -1,7 +1,9 @@
+import { LogIn } from 'lucide-react';
 import { translate } from '../../shared/i18n';
 import { useState, type FormEvent } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { accountApi } from '../../shared/api/account-api';
+import { AuthCard, AuthField, AuthNotice, AuthSubmit } from './AuthCard';
 
 export function safeLoginDestination(next: string | null, origin: string): string {
   const fallback = '/';
@@ -27,15 +29,15 @@ export function LoginPage({ onAuthenticated = destination => window.location.ass
     event.preventDefault();
     if (!loginRequest.isPending) loginRequest.mutate();
   }
-  return <section className="mx-auto max-w-lg px-4 py-12">
-    <h1 className="mb-6 text-3xl font-bold">{translate('Sign in', undefined, 'heading')}</h1>
+  return <AuthCard icon={LogIn} title={translate('Sign in', undefined, 'heading')}
+    description={translate('Sign in to access your courses and orders.')}
+    footer={<>{translate('Don’t have an account?')}{' '}<a className="font-semibold" href="/accounts/signup/">{translate('Create an account')}</a></>}>
     <form onSubmit={submit} className="space-y-4">
-      <label className="block">{translate('Email or username')}<input className="form-control" name="login" autoComplete="username" required value={login} onChange={event => setLogin(event.target.value)} /></label>
-      <label className="block">{translate('Password')}<input className="form-control" name="password" type="password" autoComplete="current-password" required value={password} onChange={event => setPassword(event.target.value)} /></label>
-      {loginRequest.isError && <p role="alert">{translate('Sign in failed. Check your credentials and email verification.')}</p>}
-      <button type="submit" disabled={loginRequest.isPending}>{loginRequest.isPending ? (translate('Signing in…')) : (translate('Sign in'))}</button>
+      <AuthField label={translate('Email or username')} placeholder={translate('Enter your email or username')} name="login" autoComplete="username" required value={login} onChange={event => setLogin(event.target.value)} />
+      <AuthField label={translate('Password')} placeholder={translate('Enter your password')} name="password" type="password" autoComplete="current-password" required value={password} onChange={event => setPassword(event.target.value)} />
+      <a className="inline-block text-sm font-medium" href="/accounts/password/reset/">{translate('Forgot your password?')}</a>
+      {loginRequest.isError && <AuthNotice error>{translate('Sign in failed. Check your credentials and email verification.')}</AuthNotice>}
+      <AuthSubmit pending={loginRequest.isPending}>{translate(loginRequest.isPending ? 'Signing in…' : 'Sign in')}</AuthSubmit>
     </form>
-    <p className="mt-4"><a href="/accounts/signup/">{translate('Create an account')}</a></p>
-    <p><a href="/accounts/password/reset/">{translate('Forgot your password?')}</a></p>
-  </section>;
+  </AuthCard>;
 }

@@ -112,8 +112,7 @@ class FAQViewSet(PublicViewSet):
 def robots_txt(request):
     rules = [
         'User-agent: *',
-        *(f'Disallow: {prefix}{path}' for prefix in ('', '/api/v1/site')
-          for path in ('/accounts/', '/cart/', '/order/', '/payment/')),
+        *(f'Disallow: {path}' for path in ('/accounts/', '/cart/', '/order/', '/payment/')),
         'Disallow: /admin/',
         'Sitemap: ' + settings.SITE_URL.rstrip('/') + reverse('sitemap'),
     ]
