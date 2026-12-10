@@ -19,6 +19,8 @@ Required deployment values include the existing Django/database/mail/Zarinpal va
 
 `edge` binds only to `127.0.0.1:8088` by default (`TISA_HTTP_PORT` changes it). A trusted host TLS proxy forwards the public hostname and replaces X-Forwarded-Proto with `https`. Do not expose this internal HTTP listener directly to the Internet. The proxy routes all Django/API/auth/callback paths to one backend. Hashed Vite assets are immutable; other static assets have a short cache lifetime. Public image uploads are served as attachments with nosniff; protected course storage is never mounted in Nginx.
 
+The edge request limit is 6 MiB by default. Article create and update routes accept up to 11 MiB of multipart request data so a 10 MiB PDF fits with its form fields. Django enforces the 10 MiB limit on the PDF itself. Configure the outer TLS proxy to allow at least 11 MiB on those routes as well.
+
 The existing external network `shared_net` and volumes `tisa_db`, `tisa_static`, `tisa_media`, `tisa_protected` are retained. Confirm these names refer to the intended environment before release. No production resources are provisioned automatically.
 
 ## Validate and build

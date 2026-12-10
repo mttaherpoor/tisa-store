@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 
 from pypdf import PdfWriter
 
+from apps.blog.content import MAX_PDF_SIZE
 from apps.blog.models import Category, Post
 from apps.blog.serializers import PostSerializer
 
@@ -67,3 +68,32 @@ class ArticleSecurityTests(TestCase):
         with TemporaryDirectory() as directory, override_settings(MEDIA_ROOT=directory):
             response = self.client.post(self.url, self.payload(pdf=pdf), format='multipart')
             self.assertEqual(response.status_code, 201, response.data)
+
+    def test_pdf_accepts_exact_limit_and_rejects_one_byte_over(self):
+        def pdf_with_metadata(size):
+            writer = PdfWriter()
+            writer.add_blank_page(width=100, height=100)
+            writer.add_metadata({'/Subject': 'x' * size})
+            data = BytesIO()
+            writer.write(data)
+            return data.getvalue()
+
+        padding = MAX_PDF_SIZE - len(pdf_with_metadata(0))
+        pdf = pdf_with_metadata(padding)
+        pdf = pdf_with_metadata(padding + MAX_PDF_SIZE - len(pdf))
+        self.assertEqual(len(pdf), MAX_PDF_SIZE)
+
+        with TemporaryDirectory() as directory, override_settings(MEDIA_ROOT=directory):
+            create = self.client.post(self.url, self.payload(
+                pdf=SimpleUploadedFile('limit.pdf', pdf, content_type='application/pdf'),
+            ), format='multipart')
+            self.assertEqual(create.status_code, 201, create.data)
+            post = Post.objects.get(pk=create.data['id'])
+            self.assertEqual(post.pdf.size, MAX_PDF_SIZE)
+            response = self.client.patch(f'{self.url}{post.pk}/', {
+                'pdf': SimpleUploadedFile('over.pdf', pdf + b'\n', content_type='application/pdf'),
+            }, format='multipart')
+            self.assertEqual(response.status_code, 400)
+            self.assertIn('pdf', response.data['error']['details'])
+            post.refresh_from_db()
+            self.assertEqual(post.pdf.size, MAX_PDF_SIZE)

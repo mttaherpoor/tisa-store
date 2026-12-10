@@ -284,8 +284,8 @@ SPECTACULAR_SETTINGS = {
 }
 
 #minio
-# Match the deployed nginx 6 MiB request cap; file uploads above the memory
-# threshold are streamed to disk rather than being held in worker memory.
+# Limit non-file request data. Multipart files have separate validators and
+# are streamed to disk when the upload crosses the in-memory file threshold.
 DATA_UPLOAD_MAX_MEMORY_SIZE = env.int('DJANGO_DATA_UPLOAD_MAX_MEMORY_SIZE', 6 * 1024 * 1024)
 FILE_UPLOAD_MAX_MEMORY_SIZE = env.int('DJANGO_FILE_UPLOAD_MAX_MEMORY_SIZE', 2_621_440)
 
