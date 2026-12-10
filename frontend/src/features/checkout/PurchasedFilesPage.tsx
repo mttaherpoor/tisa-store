@@ -1,5 +1,5 @@
 import { readPageData } from '../../shared/page-data';
-import { DownloadFiles, type PurchasedFile } from './Orders';
+import { DownloadFiles, type PurchasedFile } from './DownloadFiles';
 
 export function PurchasedFilesPage() {
   const data = readPageData<{ title: string; productUrl: string; files: PurchasedFile[] }>();

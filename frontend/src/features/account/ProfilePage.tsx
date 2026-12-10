@@ -3,7 +3,9 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { accountApi, allPages, errorMessage } from '../../shared/api/account-api';
 import type { components } from '../../schema';
 import { Orders } from '../checkout/Orders';
-import { Account } from './Account';
+import { ProfileSettings } from './ProfileSettings';
+import { TicketsPanel } from './TicketsPanel';
+import { WishlistPanel } from './WishlistPanel';
 
 type S = components['schemas'];
 const sections = { dashboard: 'داشبورد', 'profile-info': 'اطلاعات حساب', orders: 'سوابق خرید', wishlist: 'علاقه‌مندی‌ها', security: 'امنیت حساب', support: 'پشتیبانی' } as const;
@@ -47,7 +49,7 @@ export function ProfilePage() {
   useEffect(() => { const update = () => setSection(currentSection()); window.addEventListener('hashchange', update); return () => window.removeEventListener('hashchange', update); }, []);
   return <section className="mx-auto max-w-6xl px-4 py-12"><h1 className="mb-6 text-3xl font-bold">حساب کاربری</h1>
     <div className="grid gap-8 md:grid-cols-[14rem_1fr]"><nav aria-label="بخش‌های حساب" className="flex flex-wrap gap-3 md:flex-col">{Object.entries(sections).map(([key, title]) => <a key={key} href={`#${key}`} aria-current={section === key ? 'page' : undefined}>{title}</a>)}<a href="/api/v1/site/accounts/logout/">خروج از حساب</a></nav>
-      <div>{section === 'dashboard' ? <Dashboard /> : section === 'profile-info' ? <Account section="profile" /> : section === 'orders' ? <Orders /> : section === 'wishlist' ? <Account section="wishlist" /> : section === 'security' ? <Security /> : <Account section="tickets" />}</div>
+      <div>{section === 'dashboard' ? <Dashboard /> : section === 'profile-info' ? <ProfileSettings /> : section === 'orders' ? <Orders /> : section === 'wishlist' ? <WishlistPanel /> : section === 'security' ? <Security /> : <TicketsPanel />}</div>
     </div>
   </section>;
 }

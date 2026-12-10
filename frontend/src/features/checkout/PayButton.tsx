@@ -1,0 +1,21 @@
+import { useMutation } from '@tanstack/react-query';
+import { accountApi, errorMessage } from '../../shared/api/account-api';
+import type { components } from '../../schema';
+
+export function PayButton({ orderId }: { orderId: number }) {
+  const pay = useMutation({
+    retry: false,
+    mutationFn: async () => {
+      await accountApi.get('/api/v1/me/');
+      return (await accountApi.post<components['schemas']['PaymentStart']>(`/api/v1/orders/${orderId}/pay/`)).data;
+    },
+    onSuccess: data => window.location.assign(data.payment_url),
+  });
+
+  return <>
+    <button type="button" disabled={pay.isPending} onClick={() => pay.mutate()}>
+      {pay.isPending ? 'در حال اتصال…' : 'پرداخت با زرین‌پال'}
+    </button>
+    {pay.isError && <p role="alert">{errorMessage(pay.error)}</p>}
+  </>;
+}
