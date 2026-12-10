@@ -20,6 +20,6 @@ export function LogoutPage({ onLoggedOut = destination => window.location.assign
   return <section className="mx-auto max-w-lg px-4 py-12"><h1 className="mb-6 text-3xl font-bold">{fa ? 'خروج از حساب' : 'Sign out'}</h1><p>{fa ? 'آیا می‌خواهید از حساب خارج شوید؟' : 'Do you want to sign out?'}</p>
     {logout.isError && <p role="alert">{fa ? 'خروج انجام نشد. دوباره تلاش کنید.' : 'Sign out failed. Please try again.'}</p>}
     <button type="button" disabled={logout.isPending} onClick={() => logout.mutate()}>{logout.isPending ? (fa ? 'در حال خروج…' : 'Signing out…') : (fa ? 'خروج' : 'Sign out')}</button>
-    <a className="ms-4" href="/api/v1/site/accounts/profile/">{fa ? 'بازگشت به حساب' : 'Back to account'}</a>
+    <a className="ms-4" href="/accounts/profile/">{fa ? 'بازگشت به حساب' : 'Back to account'}</a>
   </section>;
 }

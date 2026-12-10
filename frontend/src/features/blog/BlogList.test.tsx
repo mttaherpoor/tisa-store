@@ -13,7 +13,7 @@ it('filters posts and preserves category in navigation', async () => {
   expect(await screen.findByRole('heading', {name:'Maps'})).toBeInTheDocument();
   expect(get).toHaveBeenCalledWith('/api/v1/posts/?page_size=9&page=2&site_order=true&category_name=GIS');
   expect(screen.getByText('Intro')).toBeInTheDocument();
-  expect(screen.getByRole('link', {name:/ادامه مطلب/})).toHaveAttribute('href', '/api/v1/site/blog/maps/');
+  expect(screen.getByRole('link', {name:/ادامه مطلب/})).toHaveAttribute('href', '/blog/maps/');
   expect(screen.getByRole('link', {name:'بعدی'})).toHaveAttribute('href', '?category=GIS&page=3');
-  expect(screen.getByRole('link', {name:'ایجاد مقاله'})).toHaveAttribute('href', '/api/v1/site/blog/create/');
+  expect(screen.getByRole('link', {name:'ایجاد مقاله'})).toHaveAttribute('href', '/blog/create/');
 });

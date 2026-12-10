@@ -13,7 +13,7 @@ it('loads a page and preserves existing links and page navigation', async () => 
   mount(<LearningPathList />);
   expect(await screen.findByRole('heading', { name: 'GIS Path' })).toBeInTheDocument();
   expect(get).toHaveBeenCalledWith('/api/v1/learning-paths/?page_size=12&page=2');
-  expect(screen.getByRole('link', { name: /مشاهده مسیر/ })).toHaveAttribute('href', '/api/v1/site/learning/gis/');
+  expect(screen.getByRole('link', { name: /مشاهده مسیر/ })).toHaveAttribute('href', '/learning/gis/');
   expect(screen.getByRole('link', { name: 'قبلی' })).toHaveAttribute('href', '?page=1');
   expect(screen.getByRole('link', { name: 'بعدی' })).toHaveAttribute('href', '?page=3');
   expect(screen.getByText(/۳ ساعت/)).toBeInTheDocument();
@@ -25,7 +25,7 @@ it('renders the learning journey, linked course, external resource and overview'
   expect(screen.getByText('اختیاری')).toBeInTheDocument();
   expect(screen.getByText(/پروژه عملی/)).toBeInTheDocument();
   expect(screen.getByText('سطح: متوسط')).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: /مشاهده دوره/ })).toHaveAttribute('href', '/api/v1/site/products/gis-course/');
+  expect(screen.getByRole('link', { name: /مشاهده دوره/ })).toHaveAttribute('href', '/products/gis-course/');
   expect(screen.getByRole('link', { name: 'منبع خارجی' })).toHaveAttribute('rel', 'noopener noreferrer');
 });
 it('supports the existing last-page URL', async () => {

@@ -12,7 +12,7 @@ it('accepts allauth logged-out response and clears checkout metadata', async () 
   const done = vi.fn();
   render(<QueryClientProvider client={new QueryClient()}><LogoutPage onLoggedOut={done} /></QueryClientProvider>);
   fireEvent.click(screen.getByRole('button', { name: 'خروج' }));
-  await waitFor(() => expect(done).toHaveBeenCalledWith('/api/v1/site/'));
+  await waitFor(() => expect(done).toHaveBeenCalledWith('/'));
   expect(remove).toHaveBeenCalledWith('/api/v1/auth/browser/v1/auth/session');
   expect(get.mock.invocationCallOrder[0]).toBeLessThan(remove.mock.invocationCallOrder[0]);
   expect(sessionStorage.getItem('tisa-checkout-order-id')).toBeNull();

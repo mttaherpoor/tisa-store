@@ -25,7 +25,7 @@ export function ProductComments({ slug, authenticated, resource = 'products' }: 
     event.preventDefault();
     if (body.trim() && !submitComment.isPending) submitComment.mutate();
   }
-  const loginUrl = `/api/v1/site/accounts/login/?next=${encodeURIComponent(location.pathname + location.search)}`;
+  const loginUrl = `/accounts/login/?next=${encodeURIComponent(location.pathname + location.search)}`;
   return <section className="mx-auto max-w-5xl px-4 py-12" aria-labelledby="product-comments-title">
     <h2 id="product-comments-title" className="mb-6 text-2xl font-bold">{t.title}</h2>
     {comments.isPending ? <Loading>{t.loading}</Loading> : comments.isError ? <RetryError message={errorMessage(comments.error)} onRetry={() => void comments.refetch()} retryLabel={t.retry} /> : comments.data.length === 0 ? <p>{t.empty}</p> :

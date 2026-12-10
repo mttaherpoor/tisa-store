@@ -3,11 +3,11 @@ import { useMutation } from '@tanstack/react-query';
 import { accountApi } from '../../shared/api/account-api';
 
 export function safeLoginDestination(next: string | null, origin: string): string {
-  const fallback = '/api/v1/site/';
+  const fallback = '/';
   if (!next) return fallback;
   try {
     const url = new URL(next, origin);
-    if (url.origin !== origin || !['http:', 'https:'].includes(url.protocol)) return fallback;
+    if (url.origin !== origin || !['http:', 'https:'].includes(url.protocol) || url.pathname.startsWith('//')) return fallback;
     return `${url.pathname}${url.search}${url.hash}`;
   } catch {
     return fallback;
@@ -35,7 +35,7 @@ export function LoginPage({ onAuthenticated = destination => window.location.ass
       {loginRequest.isError && <p role="alert">{fa ? 'ورود انجام نشد. اطلاعات حساب و تأیید ایمیل را بررسی کنید.' : 'Sign in failed. Check your credentials and email verification.'}</p>}
       <button type="submit" disabled={loginRequest.isPending}>{loginRequest.isPending ? (fa ? 'در حال ورود…' : 'Signing in…') : (fa ? 'ورود' : 'Sign in')}</button>
     </form>
-    <p className="mt-4"><a href="/api/v1/site/accounts/signup/">{fa ? 'ساخت حساب' : 'Create an account'}</a></p>
-    <p><a href="/api/v1/site/accounts/password/reset/">{fa ? 'رمز عبور را فراموش کرده‌اید؟' : 'Forgot your password?'}</a></p>
+    <p className="mt-4"><a href="/accounts/signup/">{fa ? 'ساخت حساب' : 'Create an account'}</a></p>
+    <p><a href="/accounts/password/reset/">{fa ? 'رمز عبور را فراموش کرده‌اید؟' : 'Forgot your password?'}</a></p>
   </section>;
 }

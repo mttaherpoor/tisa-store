@@ -1,11 +1,14 @@
 # Local staging smoke environment
 
-This disposable HTTP environment exercises the production image behind Nginx on `http://localhost:8088`. It uses a fresh PostgreSQL database stored in tmpfs, separate from the preview and production databases. The static volume belongs to the `tisa-local-staging` Compose project. Database contents disappear when the database container stops. Do not use this configuration or its placeholder secrets on a public server.
+This disposable HTTP environment exercises the backend and frontend production images behind Nginx on `http://localhost:8088/`. It uses a fresh PostgreSQL database stored in tmpfs, separate from the preview and production databases. The static volume belongs to the `tisa-local-staging` Compose project. Database contents disappear when the database container stops. Do not use this configuration or its placeholder secrets on a public server.
 
-Build the production image as `tisa-store:phase9` first, or set `TISA_STAGING_IMAGE` to a locally built candidate image. Start with:
+Build the two images, or set `TISA_STAGING_IMAGE` and `TISA_STAGING_FRONTEND_IMAGE` to the corresponding candidate tags. Start with:
 
 ```sh
+docker build --target production -t tisa-store:local ./backend
+docker build -t tisa-frontend:local ./frontend
 docker compose -f deploy/staging/compose.yml up -d
+curl -f http://localhost:8088/
 curl -f http://localhost:8088/api/v1/ready/
 ```
 

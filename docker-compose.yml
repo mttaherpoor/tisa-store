@@ -1,8 +1,7 @@
 services:
   backend:
     build:
-      context: .
-      dockerfile: backend/Dockerfile
+      context: ./backend
       target: production
 
     image: ${TISA_IMAGE:-tisa-store:local}
@@ -20,12 +19,14 @@ services:
 
     volumes:
       # - ./backend:/app
+      - ./frontend/templates:/frontend/templates:ro
       - tisa_static:/app/staticfiles
       - tisa_media:/app/media
       - tisa_protected:/var/www/tisa/protected
 
     environment:
       - DJANGO_SETTINGS_MODULE=config.setting.production
+      - DJANGO_FRONTEND_ASSETS_FROM_PROXY=True
       - DJANGO_SECRET_KEY_FILE=/run/secrets/django_secret_key
       - DJANGO_DEBUG=${DOCKER_COMPOSE_DJANGO_DEBUG}
       - DJANGO_ZARINPAL_MERCHANT_ID_FILE=/run/secrets/zarinpal_merchant_id
@@ -60,6 +61,17 @@ services:
 
     networks:
       tisa_network:
+      tisa_web:
+
+  frontend:
+    build:
+      context: ./frontend
+    image: ${TISA_FRONTEND_IMAGE:-tisa-frontend:local}
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - tisa_web
 
   edge:
     image: nginx:1.28-alpine
@@ -72,8 +84,10 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+      frontend:
+        condition: service_started
     networks:
-      - tisa_network
+      - tisa_web
 
   db:
     image: postgres:17
@@ -138,6 +152,7 @@ volumes:
 
 
 networks:
+  tisa_web:
   tisa_network:
     external: true
     name: shared_net

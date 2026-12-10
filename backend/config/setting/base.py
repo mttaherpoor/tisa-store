@@ -102,6 +102,7 @@ MIDDLEWARE = [
 
 
 ROOT_URLCONF = "config.urls"
+FRONTEND_ASSETS_FROM_PROXY = env.bool("DJANGO_FRONTEND_ASSETS_FROM_PROXY", False)
 
 TEMPLATES = [
     {
@@ -180,6 +181,9 @@ STATIC_URL = "static/"
 STATICFILES_DIRS = [
     BASE_DIR / "static",
 ]
+_frontend_dist = BASE_DIR.parent / "frontend" / "dist"
+if not FRONTEND_ASSETS_FROM_PROXY and _frontend_dist.is_dir():
+    STATICFILES_DIRS.append(("home", _frontend_dist))
 
 STATIC_ROOT = BASE_DIR / "staticfiles"
 

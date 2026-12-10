@@ -12,6 +12,7 @@ media/
 
 # Frontend build artifacts
 frontend/node_modules/
+frontend/dist/
 backend/static/home/
 frontend/coverage/
 

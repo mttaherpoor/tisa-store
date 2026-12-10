@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 test('home renders API sections and fits the viewport', async ({ page }, testInfo) => {
-  await page.goto('/api/v1/site/');
+  await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('dir', testInfo.project.name === 'mobile-rtl' ? 'rtl' : 'ltr');
   await expect(page.getByRole('heading', {name:'E2E GIS Course'})).toBeVisible();
   await expect(page.getByRole('heading', {level:1})).toHaveCount(1);
@@ -22,19 +22,46 @@ test('home renders API sections and fits the viewport', async ({ page }, testInf
   expect(result.violations).toEqual([]);
 });
 
+test('theme changes the storefront and follows the saved choice across pages', async ({ page }, testInfo) => {
+  const fa = testInfo.project.name === 'mobile-rtl';
+  const themeName = fa ? 'پوسته' : 'Theme';
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+  const html = page.locator('html');
+  const bodyBackground = () => page.locator('body').evaluate(body => getComputedStyle(body).backgroundColor);
+  const lightBackground = await bodyBackground();
+  const control = page.getByRole('group', { name: themeName });
+  const dark = control.getByRole('button', { name: fa ? 'تیره' : 'Dark' });
+  await dark.click();
+  await expect(html).toHaveAttribute('data-bs-theme', 'dark');
+  await expect.poll(bodyBackground).not.toBe(lightBackground);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  const darkAccessibility = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+  expect(darkAccessibility.violations).toEqual([]);
+
+  await page.goto('/accounts/login/');
+  await expect(html).toHaveAttribute('data-bs-theme', 'dark');
+  await expect(dark).toHaveAttribute('aria-pressed', 'true');
+  await control.getByRole('button', { name: fa ? 'سیستم' : 'System' }).click();
+  await expect(html).toHaveAttribute('data-bs-theme', 'light');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(html).toHaveAttribute('data-bs-theme', 'dark');
+});
+
 test('login, cart and idempotent checkout reach an explicit mocked payment', async ({page}) => {
-  await page.goto('/api/v1/site/accounts/login/');
+  await page.setExtraHTTPHeaders({ 'Accept-Language': 'fa' });
+  await page.goto('/accounts/login/');
   await page.locator('[name="login"]').fill('e2e@example.test');
   await page.locator('[name="password"]').fill('tisa-e2e-only-123');
   await page.locator('form button[type="submit"]').click();
-  await page.waitForURL('**/api/v1/site/');
-  await page.goto('/api/v1/site/products/e2e-gis/');
+  await page.waitForURL(url => url.pathname === '/');
+  await page.goto('/products/e2e-gis/');
   await expect.poll(() => page.locator('main img').first().evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
   await page.getByRole('button',{name:'افزودن به سبد',exact:true}).click();
   await expect(page.getByRole('status')).toHaveText('ثبت شد.');
-  await page.goto('/api/v1/site/cart/');
+  await page.goto('/cart/');
   await expect(page.getByRole('link',{name:'E2E GIS Course',exact:true})).toBeVisible();
-  await page.goto('/api/v1/site/order/create/');
+  await page.goto('/order/create/');
   await page.getByLabel('نام',{exact:true}).fill('Test');
   await page.getByLabel('نام خانوادگی',{exact:true}).fill('Buyer');
   await page.getByLabel('تلفن',{exact:true}).fill('09120000000');
@@ -62,16 +89,18 @@ test('login, cart and idempotent checkout reach an explicit mocked payment', asy
   await expect(page.getByText(`سفارش ${firstOrderId} ثبت شد.`)).toBeVisible();
   await expect(page.getByRole('button',{name:'پرداخت با زرین‌پال'})).toBeVisible();
   // Never contact a real gateway from a browser smoke test.
-  await page.route('**/api/v1/orders/*/pay/', route => route.fulfill({ json:{payment_url:'http://127.0.0.1:8099/api/v1/site/accounts/profile/#orders'} }));
+  await page.route('**/api/v1/orders/*/pay/', route => route.fulfill({ json:{payment_url:new URL('/accounts/profile/#orders', route.request().url()).href} }));
   await page.getByRole('button',{name:'پرداخت با زرین‌پال'}).click();
   await expect(page.getByRole('heading',{name:'سفارش‌های من'})).toBeVisible();
   await expect(page.getByText(/در انتظار پرداخت/).first()).toBeVisible();
   await expect(page.getByRole('button',{name:/فایل‌های سفارش/})).toHaveCount(0);
+  await page.goto('/cart/');
+  await expect(page.getByRole('link',{name:'E2E GIS Course',exact:true})).toBeVisible();
 });
 
 test('React catalog filters courses and adds one to the cart', async ({page}, testInfo) => {
   const fa = testInfo.project.name === 'mobile-rtl';
-  await page.goto('/api/v1/site/products/?q=E2E');
+  await page.goto('/products/?q=E2E');
   await expect(page.getByRole('heading', {name:fa ? 'دوره‌ها' : 'Courses', exact:true})).toBeVisible();
   await expect(page.getByRole('heading', {name:'E2E GIS Course'})).toBeVisible();
   await expect(page.getByLabel(fa ? 'جستجوی دوره' : 'Search courses')).toHaveValue('E2E');
@@ -81,18 +110,18 @@ test('React catalog filters courses and adds one to the cart', async ({page}, te
   await expect(page.getByLabel(fa ? 'دسته‌بندی' : 'Category')).toHaveValue('E2E GIS');
   await page.getByRole('button', {name:fa ? /افزودن به سبد/ : /Add to cart/}).click();
   await expect(page.getByRole('status')).toHaveText(fa ? 'به سبد اضافه شد.' : 'Added to cart.');
-  await page.goto('/api/v1/site/cart/');
+  await page.goto('/cart/');
   await expect(page.getByRole('link', {name:'E2E GIS Course', exact:true})).toBeVisible();
 });
 
 test('React course comments submit for moderation', async ({page}, testInfo) => {
   const fa = testInfo.project.name === 'mobile-rtl';
-  await page.goto('/api/v1/site/accounts/login/');
+  await page.goto('/accounts/login/');
   await page.locator('[name="login"]').fill('e2e@example.test');
   await page.locator('[name="password"]').fill('tisa-e2e-only-123');
   await page.locator('form button[type="submit"]').click();
-  await page.waitForURL('**/api/v1/site/');
-  await page.goto('/api/v1/site/products/e2e-gis/');
+  await page.waitForURL(url => url.pathname === '/');
+  await page.goto('/products/e2e-gis/');
   await page.getByLabel(fa ? 'متن دیدگاه' : 'Comment', {exact:true}).fill('A helpful course');
   await page.getByRole('button', {name:fa ? 'ارسال دیدگاه' : 'Submit comment'}).click();
   await expect(page.getByRole('status')).toContainText(fa ? 'پس از تأیید' : 'after moderation');
@@ -103,7 +132,7 @@ test('React course comments submit for moderation', async ({page}, testInfo) => 
 test('React signup requires email verification before account access', async ({page}, testInfo) => {
   const fa = testInfo.project.name === 'mobile-rtl';
   const suffix = Date.now();
-  await page.goto('/api/v1/site/accounts/signup/');
+  await page.goto('/accounts/signup/');
   await page.locator('[name="username"]').fill(`buyer-${suffix}`);
   await page.locator('[name="email"]').fill(`buyer-${suffix}@example.test`);
   await page.locator('[name="password"]').fill('Strong-password-473!');
@@ -114,13 +143,13 @@ test('React signup requires email verification before account access', async ({p
 
 test('React verification sent page retains its existing route', async ({page}, testInfo) => {
   const fa = testInfo.project.name === 'mobile-rtl';
-  await page.goto('/api/v1/site/accounts/confirm-email/');
+  await page.goto('/accounts/confirm-email/');
   await expect(page.getByRole('status')).toContainText(fa ? 'پیوند تأیید' : 'confirmation link');
 });
 
 test('React learning paths keep their list and detail routes', async ({page}, testInfo) => {
   const fa = testInfo.project.name === 'mobile-rtl';
-  await page.goto('/api/v1/site/learning/');
+  await page.goto('/learning/');
   await expect(page.getByRole('heading', {name:'E2E Learning Path'})).toBeVisible();
   await page.getByRole('link', {name:fa ? /مشاهده مسیر.*E2E Learning Path/ : /Explore Learning Path.*E2E Learning Path/}).click();
   await expect(page).toHaveURL(/\/learning\/e2e-path\/$/);
@@ -133,16 +162,16 @@ test('React blog list shows categories and article links', async ({page}, testIn
   const fa = testInfo.project.name === 'mobile-rtl';
   await page.route('**/api/v1/posts/?*', route => route.fulfill({json:{count:1, next:null, previous:null, results:[{id:1, slug:'maps', title:'Map article', text:'<p>GIS introduction</p>', datetime_created:'2025-01-01T00:00:00Z'}]}}));
   await page.route('**/api/v1/blog-categories/?*', route => route.fulfill({json:{count:1, next:null, previous:null, results:[{id:1, name:'GIS'}]}}));
-  await page.goto('/api/v1/site/blog/');
+  await page.goto('/blog/');
   await expect(page.getByRole('heading', {name:'Map article'})).toBeVisible();
   await expect(page.getByText('GIS introduction')).toBeVisible();
-  await expect(page.getByRole('link', {name:fa ? /ادامه مطلب.*Map article/ : /Read More.*Map article/})).toHaveAttribute('href', '/api/v1/site/blog/maps/');
+  await expect(page.getByRole('link', {name:fa ? /ادامه مطلب.*Map article/ : /Read More.*Map article/})).toHaveAttribute('href', '/blog/maps/');
   await expect(page.getByRole('link', {name:'GIS', exact:true})).toHaveAttribute('href', '?category=GIS');
 });
 
 test('React blog article shows content and comments', async ({page}, testInfo) => {
   const fa = testInfo.project.name === 'mobile-rtl';
-  await page.goto('/api/v1/site/blog/e2e-article/');
+  await page.goto('/blog/e2e-article/');
   await expect(page.getByRole('heading', {name:'E2E Article'})).toBeVisible();
   await expect(page.getByText('Article content')).toBeVisible();
   await expect(page.getByRole('heading', {name:fa ? 'دیدگاه‌ها' : 'Comments'})).toBeVisible();
@@ -150,11 +179,11 @@ test('React blog article shows content and comments', async ({page}, testInfo) =
 
 test('React post deletion requires confirmation and removes the article', async ({page}, testInfo) => {
   const fa = testInfo.project.name === 'mobile-rtl';
-  await page.goto('/api/v1/site/accounts/login/');
+  await page.goto('/accounts/login/');
   await page.locator('[name="login"]').fill('e2e-editor@example.test');
   await page.locator('[name="password"]').fill('tisa-e2e-only-123');
   await page.locator('form button[type="submit"]').click();
-  await page.waitForURL('**/api/v1/site/');
+  await page.waitForURL(url => url.pathname === '/');
   const id = await page.evaluate(async () => {
     const categories = await fetch('/api/v1/blog-categories/').then(res => res.json());
     const csrf = document.cookie.split('; ').find(cookie => cookie.startsWith('csrftoken='))?.slice(10) ?? '';
@@ -167,7 +196,7 @@ test('React post deletion requires confirmation and removes the article', async 
     return (await response.json()).id;
   });
   const detail = `/api/v1/manage/posts/${id}/`;
-  await page.goto(`/api/v1/site/blog/${id}/delete/`);
+  await page.goto(`/blog/${id}/delete/`);
   const label = fa ? 'حذف مقاله' : 'Delete article';
   await expect(page.getByRole('heading', {name:label})).toBeVisible();
   expect((await page.request.get(detail)).status()).toBe(200);
@@ -177,17 +206,20 @@ test('React post deletion requires confirmation and removes the article', async 
 });
 
 test('React article editor creates and updates an article with formatted content', async ({page}) => {
-  await page.goto('/api/v1/site/accounts/login/');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/accounts/login/');
   await page.locator('[name="login"]').fill('e2e-editor@example.test');
   await page.locator('[name="password"]').fill('tisa-e2e-only-123');
   await page.locator('form button[type="submit"]').click();
-  await page.waitForURL('**/api/v1/site/');
-  await page.goto('/api/v1/site/blog/create/');
+  await page.waitForURL(url => url.pathname === '/');
+  await page.goto('/blog/create/');
   const title = `Editor article ${Date.now()}`;
   await page.getByLabel('عنوان', {exact:true}).fill(title);
   await page.locator('[name="category"]').selectOption({index:1});
   await page.locator('[name="status"]').selectOption('pub');
   const editor = page.locator('.ck-editor__editable');
+  await expect(page.locator('html')).toHaveAttribute('data-bs-theme', 'dark');
+  await expect(editor).not.toHaveCSS('background-color', 'rgb(255, 255, 255)');
   await editor.fill('Original article text');
   await page.getByRole('button', {name:'ذخیره مقاله'}).click();
   await expect(page.getByRole('heading', {name:title})).toBeVisible();
@@ -201,14 +233,14 @@ test('React article editor creates and updates an article with formatted content
 
 test('React public pages retain navigation and the contact form', async ({page}, testInfo) => {
   const fa = testInfo.project.name === 'mobile-rtl';
-  await page.goto('/api/v1/site/');
+  await page.goto('/');
   const nav = page.getByRole('navigation', {name:fa ? 'ناوبری اصلی' : 'Main navigation'});
   await expect(nav).toBeVisible();
   const toggle = nav.locator('button[aria-controls="mainNavbar"]');
   if (await toggle.isVisible()) await toggle.click();
   await nav.getByRole('link', {name:fa ? 'درباره ما' : 'About Us'}).click();
   await expect(page.getByRole('heading', {level:1})).toBeVisible();
-  await page.goto('/api/v1/site/contactus/');
+  await page.goto('/contactus/');
   await page.getByLabel(fa ? 'نام' : 'Name', {exact:true}).fill('Test visitor');
   await page.getByLabel(fa ? 'ایمیل' : 'Email', {exact:true}).fill('contact-test@example.test');
   await page.getByLabel(fa ? 'پیام' : 'Message', {exact:true}).fill('This is an isolated browser test.');
@@ -218,12 +250,12 @@ test('React public pages retain navigation and the contact form', async ({page},
 
 test('React category creation saves and returns to article creation', async ({page}, testInfo) => {
   const fa = testInfo.project.name === 'mobile-rtl';
-  await page.goto('/api/v1/site/accounts/login/');
+  await page.goto('/accounts/login/');
   await page.locator('[name="login"]').fill('e2e-editor@example.test');
   await page.locator('[name="password"]').fill('tisa-e2e-only-123');
   await page.locator('form button[type="submit"]').click();
-  await page.waitForURL('**/api/v1/site/');
-  await page.goto('/api/v1/site/blog/add-category/');
+  await page.waitForURL(url => url.pathname === '/');
+  await page.goto('/blog/add-category/');
   await page.getByLabel(fa ? 'نام دسته‌بندی' : 'Category name').fill(`E2E category ${Date.now()}`);
   await page.getByRole('button', {name:fa ? 'ذخیره دسته‌بندی' : 'Save category'}).click();
   await expect(page).toHaveURL(/\/blog\/create\/$/);
@@ -231,7 +263,7 @@ test('React category creation saves and returns to article creation', async ({pa
 
 test('React password reset request keeps the response private', async ({page}, testInfo) => {
   const fa = testInfo.project.name === 'mobile-rtl';
-  await page.goto('/api/v1/site/accounts/password/reset/');
+  await page.goto('/accounts/password/reset/');
   await page.locator('[name="email"]').fill('e2e@example.test');
   await page.locator('form button[type="submit"]').click();
   await expect(page.getByRole('status')).toContainText(fa ? 'اگر این ایمیل' : 'If this email is registered');
@@ -251,13 +283,13 @@ test('React password reset keeps the token out of the final URL', async ({page},
 
 test('React logout ends the authenticated session', async ({page}, testInfo) => {
   const fa = testInfo.project.name === 'mobile-rtl';
-  await page.goto('/api/v1/site/accounts/login/');
+  await page.goto('/accounts/login/');
   await page.locator('[name="login"]').fill('e2e@example.test');
   await page.locator('[name="password"]').fill('tisa-e2e-only-123');
   await page.locator('form button[type="submit"]').click();
-  await page.waitForURL('**/api/v1/site/');
-  await page.goto('/api/v1/site/accounts/logout/');
+  await page.waitForURL(url => url.pathname === '/');
+  await page.goto('/accounts/logout/');
   await page.getByRole('button', {name:fa ? 'خروج' : 'Sign out', exact:true}).click();
-  await page.waitForURL('**/api/v1/site/');
+  await page.waitForURL(url => url.pathname === '/');
   expect((await page.request.get('/api/v1/me/')).status()).toBe(403);
 });

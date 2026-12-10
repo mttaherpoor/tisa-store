@@ -23,6 +23,6 @@ export function ConfirmEmailPage({ confirmationKey, initiallyConfirmed = false }
       {confirm.isError && <p role="alert">{fa ? 'تأیید ایمیل انجام نشد. دوباره تلاش کنید.' : 'Email confirmation failed. Please try again.'}</p>}
       <button type="button" disabled={confirm.isPending} onClick={() => confirm.mutate()}>{confirm.isPending ? (fa ? 'در حال تأیید…' : 'Confirming…') : (fa ? 'تأیید ایمیل' : 'Confirm email')}</button>
     </>}
-    <p className="mt-4"><a href="/api/v1/site/accounts/login/">{fa ? 'ورود به حساب' : 'Sign in'}</a></p>
+    <p className="mt-4"><a href="/accounts/login/">{fa ? 'ورود به حساب' : 'Sign in'}</a></p>
   </section>;
 }

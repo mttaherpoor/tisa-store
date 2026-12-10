@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { ThemeControl } from './ThemeControl';
 
-const site = '/api/v1/site/';
+const site = '/';
 const links = [
   ['', 'خانه', 'Home'],
   ['products/', 'آکادمی', 'Academy'],
@@ -16,10 +17,11 @@ export function SiteHeader({ host }: { host: HTMLElement }) {
   const [open, setOpen] = useState(false);
   const { accountName, cartCount, freeResources } = host.dataset;
   return <>
-    <div className="bg-dark py-2 text-center text-light small"><div className="container">
-      {fa ? 'منابع رایگان GIS • آکادمی ArcGIS • پایتون برای GIS • PostGIS • پشتیبانی تصمیم‌گیری مکانی' : 'Free GIS Resources • ArcGIS Academy • Python for GIS • PostGIS • Spatial Decision Support'}
+    <div className="bg-slate-900 py-2 text-center text-sm text-slate-100"><div className="container flex flex-wrap items-center justify-center gap-2 lg:justify-between">
+      <span>{fa ? 'منابع رایگان GIS • آکادمی ArcGIS • پایتون برای GIS • PostGIS • پشتیبانی تصمیم‌گیری مکانی' : 'Free GIS Resources • ArcGIS Academy • Python for GIS • PostGIS • Spatial Decision Support'}</span>
+      <ThemeControl persian={fa} />
     </div></div>
-    <header className="bg-white shadow-sm">
+    <header className="bg-white! shadow-sm dark:bg-slate-900!">
       <nav className="container navbar navbar-expand-lg py-3" aria-label={fa ? 'ناوبری اصلی' : 'Main navigation'}>
         <div className="container-fluid p-0">
           <a className="navbar-brand d-flex align-items-center" href={site}>
@@ -61,16 +63,16 @@ export function SiteHeader({ host }: { host: HTMLElement }) {
 export function SiteFooter() {
   const fa = persian();
   return <>
-    <section className="newsletter-section py-5 bg-light text-center">
+    <section className="newsletter-section bg-slate-50! py-5 text-center dark:bg-slate-900!">
       <div className="container">
         <h2 className="h3">{fa ? 'همراه ما در یادگیری GIS و تحلیل مکانی' : 'Stay Ahead with GIS, Spatial Analysis & Smarter Spatial Decisions'}</h2>
         <p>{fa ? 'منابع رایگان GIS، آموزش تحلیل مکانی، پایتون و نمونه‌های واقعی برنامه‌ریزی.' : 'Free GIS resources, spatial analysis tutorials, Python workflows, and real-world planning case studies.'}</p>
-        <a href="https://t.me/tisavista" className="text-dark me-3 fs-4" aria-label="Telegram"><i aria-hidden="true" className="bi bi-telegram" /></a>
-        <a href="https://www.instagram.com/tisavista" className="text-dark me-3 fs-4" aria-label="Instagram"><i aria-hidden="true" className="bi bi-instagram" /></a>
-        <a href="https://www.linkedin.com/company/tisavista" className="text-dark fs-4" aria-label="LinkedIn"><i aria-hidden="true" className="bi bi-linkedin" /></a>
+        <a href="https://t.me/tisavista" className="me-3 fs-4 text-slate-700! dark:text-slate-200!" aria-label="Telegram"><i aria-hidden="true" className="bi bi-telegram" /></a>
+        <a href="https://www.instagram.com/tisavista" className="me-3 fs-4 text-slate-700! dark:text-slate-200!" aria-label="Instagram"><i aria-hidden="true" className="bi bi-instagram" /></a>
+        <a href="https://www.linkedin.com/company/tisavista" className="fs-4 text-slate-700! dark:text-slate-200!" aria-label="LinkedIn"><i aria-hidden="true" className="bi bi-linkedin" /></a>
       </div>
     </section>
-    <footer className="py-5 text-light" style={{ background:'#0F172A' }}>
+    <footer className="bg-slate-900 py-5 text-slate-100">
       <div className="container">
         <p className="fw-bold">TisaVista</p>
         <p>Spatial Intelligence for Planning &amp; Decision Support</p>

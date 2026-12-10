@@ -25,6 +25,8 @@ Password reset requests share a PostgreSQL send budget across workers and both b
 
 The existing external network `shared_net` and volumes `tisa_db`, `tisa_static`, `tisa_media`, `tisa_protected` are retained. Confirm these names refer to the intended environment before release. No production resources are provisioned automatically.
 
+Build the Python backend from `backend/` and the Vite/Nginx frontend from `frontend/`. The edge serves a single public origin. Storefront links use `/`, `/products/`, `/blog/` and other public routes, while JSON APIs retain `/api/v1/`. The frontend serves the compiled React assets, and Django renders the retained compatibility document from the read-only `frontend/templates` mount for session-aware forms and SEO. Keep that mount with the matching deployment checkout. The former homepage `/api/v1/site/` redirects to `/`. Other existing browser URLs, including payment callbacks, remain available.
+
 ## Validate and build
 
 ```sh
@@ -33,14 +35,15 @@ pnpm install --frozen-lockfile
 pnpm build
 pnpm test
 cd ../backend
-python manage.py test core products blog learning pages cart orders payment --settings=config.setting.test --noinput
+python manage.py test apps --settings=config.setting.test --noinput
 python manage.py spectacular --settings=config.setting.test --validate --fail-on-warn --file ../api-schema.yml
 cd ../frontend
 pnpm types
 cd ..
 docker compose config --quiet
 export TISA_IMAGE=tisa-store:release-YYYYMMDD-N
-docker compose build backend
+export TISA_FRONTEND_IMAGE=tisa-frontend:release-YYYYMMDD-N
+docker compose build backend frontend
 ```
 
 Tests use a uniquely named temporary PostgreSQL database. Local defaults use PostgreSQL 17 on port 5434 with peer authentication; CI or another environment can override these defaults with `TISA_TEST_POSTGRES_HOST`, `TISA_TEST_POSTGRES_DB`, `TISA_TEST_POSTGRES_USER`, `TISA_TEST_POSTGRES_PASSWORD` and optionally `TISA_TEST_POSTGRES_PORT`. These are separate from application database settings. Test runners create/delete a test database; the role must have CREATEDB. Browser tests explicitly use an isolated temporary SQLite database.
@@ -51,7 +54,7 @@ PostgreSQL 17 cannot start directly from a PostgreSQL 16 data directory. Before 
 
 ## Release
 
-1. Record the previous immutable image tag, current migration list and current volume names. Keep the previous image locally or in your registry.
+1. Record the previous immutable backend and frontend image tags, deployment revision, current migration list and current volume names. Keep the previous images locally or in your registry.
 2. Back up the database and public/protected media before schema changes; verify that the backup can be restored into a separate database. For a running database service:
 
    ```sh
@@ -69,7 +72,7 @@ PostgreSQL 17 cannot start directly from a PostgreSQL 16 data directory. Before 
    Confirm the commands point to the isolated restore, not production. The preflight reports counts of duplicate slugs, duplicate or unclassified legacy authorities, and inventory values above one. Investigate any blocking results without automatically renaming existing links or altering financial records. Rehearse all migrations and verify financial snapshots on the restore. A preflight pass alone does not establish that production data is safe.
 
    After a verified backup and a coordinated maintenance window, repeat the read-only preflight and migration plan against the intended target. Apply migrations with the approved deployment procedure. Existing title/slug snapshots use the product values at migration time; historical values are not recoverable if they were never stored.
-4. Start the release with `docker compose up -d backend edge`. The backend collects static files before Gunicorn starts. Wait for container readiness (`/api/v1/ready/` checks the database); `/api/v1/health/` only checks process liveness.
+4. Start the release with `docker compose up -d backend frontend edge`. The backend collects its static files before Gunicorn starts, and the frontend serves its own React build. Wait for container readiness (`/api/v1/ready/` checks the database); `/api/v1/health/` only checks process liveness.
 5. Over the final HTTPS origin verify home, product/blog/path detail pages, CSS/JS, `/robots.txt`, `/sitemap.xml`, login/CSRF, cart, profile and ownership denials. Use mocked/sandbox payment and an isolated order for checkout/callback/download; do not use production payment credentials for a smoke test.
 6. Verify logs with `docker compose logs --tail=100 backend edge`. Keep access logs private and rotate them through the Docker logging driver or host policy; do not log tokens, payment payloads or signed download URLs.
 
@@ -77,7 +80,7 @@ Gunicorn uses a bounded 60-second timeout; gateway HTTP calls have their existin
 
 ## Rollback
 
-Stop writes if a schema/data problem is suspected. Set `TISA_IMAGE` to the recorded previous tag and run `docker compose up -d --no-build backend edge`. Startup collects that image's static assets into the shared static volume; keep older hashed assets until old browser sessions expire. The financial and payment migrations require a version-specific rollback plan; do not assume older application code is compatible with the new schema or data. Never reverse migrations or restore a database backup on an active system without assessing newer orders and payments first. Restore backups only in a coordinated maintenance window after preserving any newer transactions.
+Stop writes if a schema/data problem is suspected. Restore the recorded deployment revision and set `TISA_IMAGE` and `TISA_FRONTEND_IMAGE` to the matching tags. Run `docker compose up -d --no-build backend frontend edge`. A release from before the image split uses its original Compose service list. The financial and payment migrations require a version-specific rollback plan; do not assume older application code is compatible with the new schema or data. Never reverse migrations or restore a database backup on an active system without assessing newer orders and payments first. Restore backups only in a coordinated maintenance window after preserving any newer transactions.
 
 ## Verification limits
 

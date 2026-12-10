@@ -30,7 +30,7 @@ export function Checkout({ draft }: { draft?: CheckoutDraft }) {
     setOrder(data);
   } });
   if (cart.isPending || profile.isPending || (savedOrderId && savedOrder.isPending)) return <p role="status">در حال دریافت اطلاعات خرید…</p>;
-  if (cart.isError || profile.isError) return <div role="alert"><p>{errorMessage(cart.error ?? profile.error)}</p><a href="/api/v1/site/accounts/login/?next=/api/v1/site/order/create/">ورود به حساب</a><button onClick={() => { void cart.refetch(); void profile.refetch(); }}>تلاش دوباره</button></div>;
+  if (cart.isError || profile.isError) return <div role="alert"><p>{errorMessage(cart.error ?? profile.error)}</p><a href="/accounts/login/?next=/order/create/">ورود به حساب</a><button onClick={() => { void cart.refetch(); void profile.refetch(); }}>تلاش دوباره</button></div>;
   function startNewOrder() {
     sessionStorage.removeItem('tisa-checkout-key');
     sessionStorage.removeItem('tisa-checkout-order-id');
@@ -38,15 +38,15 @@ export function Checkout({ draft }: { draft?: CheckoutDraft }) {
     setOrder(null);
     checkout.reset();
   }
-  if (savedOrderId && savedOrder.isError) return <div role="alert"><p>بازیابی سفارش ممکن نشد. برای جلوگیری از ثبت تکراری، ابتدا دوباره تلاش کنید یا سفارش‌ها را بررسی کنید.</p><button onClick={() => void savedOrder.refetch()}>تلاش دوباره</button><a href="/api/v1/site/accounts/profile/#orders">مشاهده سفارش‌ها</a><button type="button" onClick={startNewOrder}>شروع سفارش تازه</button></div>;
+  if (savedOrderId && savedOrder.isError) return <div role="alert"><p>بازیابی سفارش ممکن نشد. برای جلوگیری از ثبت تکراری، ابتدا دوباره تلاش کنید یا سفارش‌ها را بررسی کنید.</p><button onClick={() => void savedOrder.refetch()}>تلاش دوباره</button><a href="/accounts/profile/#orders">مشاهده سفارش‌ها</a><button type="button" onClick={startNewOrder}>شروع سفارش تازه</button></div>;
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = Object.fromEntries(new FormData(event.currentTarget).entries()) as Record<string, string>;
     checkout.mutate(data);
   }
   const currentOrder = order ?? savedOrder.data;
-  if (currentOrder) return <div className="space-y-4"><p role="status">سفارش {currentOrder.id} ثبت شد.</p><p>مبلغ: {new Intl.NumberFormat('fa').format(currentOrder.total_price)} تومان</p>{currentOrder.is_paid ? <p>پرداخت تأیید شده است.</p> : <PayButton orderId={currentOrder.id} />}<a href="/api/v1/site/accounts/profile/#orders">مشاهده سفارش‌ها و فایل‌ها</a><button type="button" onClick={startNewOrder}>شروع سفارش تازه</button></div>;
-  if (!cart.data.items.length) return <p>سبد خرید خالی است. <a href="/api/v1/site/products/">انتخاب دوره</a></p>;
+  if (currentOrder) return <div className="space-y-4"><p role="status">سفارش {currentOrder.id} ثبت شد.</p><p>مبلغ: {new Intl.NumberFormat('fa').format(currentOrder.total_price)} تومان</p>{currentOrder.is_paid ? <p>پرداخت تأیید شده است.</p> : <PayButton orderId={currentOrder.id} />}<a href="/accounts/profile/#orders">مشاهده سفارش‌ها و فایل‌ها</a><button type="button" onClick={startNewOrder}>شروع سفارش تازه</button></div>;
+  if (!cart.data.items.length) return <p>سبد خرید خالی است. <a href="/products/">انتخاب دوره</a></p>;
   return <div className="grid gap-6 md:grid-cols-2">
     <form onSubmit={submit} className="space-y-4">
       <h2 className="text-xl font-bold">اطلاعات خریدار</h2>
@@ -59,6 +59,6 @@ export function Checkout({ draft }: { draft?: CheckoutDraft }) {
       <button disabled={checkout.isPending}>{checkout.isPending ? 'در حال ثبت…' : 'ثبت سفارش'}</button>
       <button type="button" disabled={checkout.isPending} onClick={startNewOrder}>شروع سفارش تازه</button>
     </form>
-    <div><h2 className="text-xl font-bold">خلاصه خرید</h2>{cart.data.items.map(item => <p key={item.product.id}>{item.product.title} × {item.quantity}</p>)}<p>مجموع: {new Intl.NumberFormat('fa').format(cart.data.total_price)} تومان</p><a href="/api/v1/site/cart/">ویرایش سبد</a></div>
+    <div><h2 className="text-xl font-bold">خلاصه خرید</h2>{cart.data.items.map(item => <p key={item.product.id}>{item.product.title} × {item.quantity}</p>)}<p>مجموع: {new Intl.NumberFormat('fa').format(cart.data.total_price)} تومان</p><a href="/cart/">ویرایش سبد</a></div>
   </div>;
 }

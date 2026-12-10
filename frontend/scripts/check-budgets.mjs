@@ -1,7 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
-const directory = new URL('../../backend/static/home/assets/', import.meta.url);
-const files = await readdir(directory);
+const directory = new URL('../dist/', import.meta.url);
+const files = await readdir(directory, { recursive: true });
 let js = 0, css = 0;
 for (const name of files) {
   if (!/\.(js|css)$/.test(name)) continue;

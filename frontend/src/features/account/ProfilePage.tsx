@@ -48,7 +48,7 @@ export function ProfilePage() {
   const [section, setSection] = useState<Section>(currentSection);
   useEffect(() => { const update = () => setSection(currentSection()); window.addEventListener('hashchange', update); return () => window.removeEventListener('hashchange', update); }, []);
   return <section className="mx-auto max-w-6xl px-4 py-12"><h1 className="mb-6 text-3xl font-bold">حساب کاربری</h1>
-    <div className="grid gap-8 md:grid-cols-[14rem_1fr]"><nav aria-label="بخش‌های حساب" className="flex flex-wrap gap-3 md:flex-col">{Object.entries(sections).map(([key, title]) => <a key={key} href={`#${key}`} aria-current={section === key ? 'page' : undefined}>{title}</a>)}<a href="/api/v1/site/accounts/logout/">خروج از حساب</a></nav>
+    <div className="grid gap-8 md:grid-cols-[14rem_1fr]"><nav aria-label="بخش‌های حساب" className="flex flex-wrap gap-3 md:flex-col">{Object.entries(sections).map(([key, title]) => <a key={key} href={`#${key}`} aria-current={section === key ? 'page' : undefined}>{title}</a>)}<a href="/accounts/logout/">خروج از حساب</a></nav>
       <div>{section === 'dashboard' ? <Dashboard /> : section === 'profile-info' ? <ProfileSettings /> : section === 'orders' ? <Orders /> : section === 'wishlist' ? <WishlistPanel /> : section === 'security' ? <Security /> : <TicketsPanel />}</div>
     </div>
   </section>;

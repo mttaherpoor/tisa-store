@@ -6,11 +6,11 @@ export function ContactPage() {
   return <><section className="page-header py-5"><div className="container"><h1>{text("Contact Us", "Contact Us")}</h1></div></section>
 
 {/* Hero */}
-<section className="py-5 bg-light">
+<section className="py-5 bg-slate-50 dark:bg-slate-900">
   <div className="container">
     <div className="text-center">
       <h2 className="fw-bold display-5 mb-3">{text("Let's Start a Conversation", "Let's Start a Conversation")}</h2>
-      <p className="lead text-muted mx-auto" style={{"maxWidth": "700px"}}>
+      <p className="lead text-slate-600 dark:text-slate-300 mx-auto" style={{"maxWidth": "700px"}}>
         {text("If you have questions about GIS, Spatial Intelligence, urban projects, or educational and technical collaborations, we would be happy to hear from you.", "If you have questions about GIS, Spatial Intelligence, urban projects, or educational and technical collaborations, we would be happy to hear from you.")}
       </p>
     </div>
@@ -37,9 +37,9 @@ export function ContactPage() {
 
       <div className="col-md-6 col-lg-3">
         <div className="card h-100 shadow-sm text-center p-4">
-          <i className="bi bi-globe2 text-primary fs-1 mb-3"></i>
+          <i className="bi bi-globe2 text-blue-700 dark:text-sky-300 fs-1 mb-3"></i>
           <h5>GIS & Spatial Analysis</h5>
-          <p className="text-muted small mb-0">
+          <p className="text-slate-600 dark:text-slate-300 small mb-0">
             {text("Spatial analysis, modeling, and geographic data management", "Spatial analysis, modeling, and geographic data management")}
           </p>
         </div>
@@ -47,9 +47,9 @@ export function ContactPage() {
 
       <div className="col-md-6 col-lg-3">
         <div className="card h-100 shadow-sm text-center p-4">
-          <i className="bi bi-diagram-3 text-primary fs-1 mb-3"></i>
+          <i className="bi bi-diagram-3 text-blue-700 dark:text-sky-300 fs-1 mb-3"></i>
           <h5>Spatial Decision Support</h5>
-          <p className="text-muted small mb-0">
+          <p className="text-slate-600 dark:text-slate-300 small mb-0">
             {text("Spatial decision support systems and multi-criteria methods", "Spatial decision support systems and multi-criteria methods")}
           </p>
         </div>
@@ -57,9 +57,9 @@ export function ContactPage() {
 
       <div className="col-md-6 col-lg-3">
         <div className="card h-100 shadow-sm text-center p-4">
-          <i className="bi bi-map text-primary fs-1 mb-3"></i>
+          <i className="bi bi-map text-blue-700 dark:text-sky-300 fs-1 mb-3"></i>
           <h5>Urban Planning & Regeneration</h5>
-          <p className="text-muted small mb-0">
+          <p className="text-slate-600 dark:text-slate-300 small mb-0">
             {text("Urban planning and regeneration projects", "Urban planning and regeneration projects")}
           </p>
         </div>
@@ -67,9 +67,9 @@ export function ContactPage() {
 
       <div className="col-md-6 col-lg-3">
         <div className="card h-100 shadow-sm text-center p-4">
-          <i className="bi bi-window-sidebar text-primary fs-1 mb-3"></i>
+          <i className="bi bi-window-sidebar text-blue-700 dark:text-sky-300 fs-1 mb-3"></i>
           <h5>Web GIS & Platform Development</h5>
-          <p className="text-muted small mb-0">
+          <p className="text-slate-600 dark:text-slate-300 small mb-0">
             {text("Development of spatial systems and platforms", "Development of spatial systems and platforms")}
           </p>
         </div>
@@ -80,7 +80,7 @@ export function ContactPage() {
 </section>
 
 {/* Form + Contact Info */}
-<section className="py-5 bg-light">
+<section className="py-5 bg-slate-50 dark:bg-slate-900">
   <div className="container">
     <div className="row g-5">
 
@@ -89,7 +89,7 @@ export function ContactPage() {
         <div className="card shadow-sm p-5">
           <h3 className="fw-bold mb-4">{text("Start a Conversation", "Start a Conversation")}</h3>
 
-          <p className="text-muted mb-4">
+          <p className="text-slate-600 dark:text-slate-300 mb-4">
             {text("We will review your message as soon as possible and usually respond within 1 to 2 business days.", "We will review your message as soon as possible and usually respond within 1 to 2 business days.")}
           </p>
 
@@ -107,9 +107,9 @@ export function ContactPage() {
           <ul className="list-unstyled">
 
             <li className="d-flex align-items-start mb-4">
-              <i className="bi bi-envelope fs-4 me-3 text-primary"></i>
+              <i className="bi bi-envelope fs-4 me-3 text-blue-700 dark:text-sky-300"></i>
               <div>
-                <div className="small text-muted">{text("Email", "Email")}</div>
+                <div className="small text-slate-600 dark:text-slate-300">{text("Email", "Email")}</div>
                 <a href="mailto:tisavista@gmail.com" className="text-decoration-none">
                   tisavista@gmail.com
                 </a>
@@ -117,9 +117,9 @@ export function ContactPage() {
             </li>
 
             <li className="d-flex align-items-start mb-4">
-              <i className="bi bi-geo-alt fs-4 me-3 text-primary"></i>
+              <i className="bi bi-geo-alt fs-4 me-3 text-blue-700 dark:text-sky-300"></i>
               <div>
-                <div className="small text-muted">{text("Location", "Location")}</div>
+                <div className="small text-slate-600 dark:text-slate-300">{text("Location", "Location")}</div>
                 <span>
                   {text("Based in Iran, ready to collaborate with individuals and organizations worldwide", "Based in Iran, ready to collaborate with individuals and organizations worldwide")}
                 </span>
@@ -127,9 +127,9 @@ export function ContactPage() {
             </li>
 
             <li className="d-flex align-items-start">
-              <i className="bi bi-share fs-4 me-3 text-primary"></i>
+              <i className="bi bi-share fs-4 me-3 text-blue-700 dark:text-sky-300"></i>
               <div>
-                <div className="small text-muted">{text("Social Media", "Social Media")}</div>
+                <div className="small text-slate-600 dark:text-slate-300">{text("Social Media", "Social Media")}</div>
 
                 <div className="mt-2">
                   <a href="https://t.me/tisavista" className="me-3 fs-4">
@@ -186,9 +186,9 @@ export function ContactPage() {
 </section>
 
 {/* Quote */}
-<section className="py-5 bg-light text-center">
+<section className="py-5 bg-slate-50 dark:bg-slate-900 text-center">
   <div className="container">
-    <blockquote className="fs-3 fw-bold text-primary">
+    <blockquote className="fs-3 fw-bold text-blue-700 dark:text-sky-300">
       {text("“A map is not the end of the journey; it is the beginning of a better understanding of space.”", "“A map is not the end of the journey; it is the beginning of a better understanding of space.”")}
     </blockquote>
   </div>

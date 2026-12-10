@@ -29,7 +29,7 @@ const pages: Readonly<Record<string, (data: DOMStringMap) => ReactElement | null
   'blog-category-create': () => <CategoryCreate />,
   'blog-delete': data => <PostDelete
     title={data.deleteTitle ?? ''}
-    returnUrl={data.deleteUrl ?? '/api/v1/site/blog/'}
+    returnUrl={data.deleteUrl ?? '/blog/'}
     csrfToken={data.csrfToken ?? ''}
   />,
   'blog-detail': data => data.blogSlug ? <BlogDetail

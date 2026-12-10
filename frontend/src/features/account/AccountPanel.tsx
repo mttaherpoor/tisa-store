@@ -25,7 +25,7 @@ export function AccountPanel({
   if (profile.isError || query.isError) {
     return <div role="alert">
       <p>{errorMessage(profile.error ?? query.error)}</p>
-      <a href="/api/v1/site/accounts/login/?next=/api/v1/site/accounts/profile/">ورود به حساب</a>
+      <a href="/accounts/login/?next=/accounts/profile/">ورود به حساب</a>
       <button onClick={() => {
         void profile.refetch();
         if (query !== profile) void query.refetch();

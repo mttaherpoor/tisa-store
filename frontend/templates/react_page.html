@@ -19,7 +19,17 @@
 
   <meta name="description" content="{{ metadata.description }}">
   <meta name="robots" content="{{ metadata.robots }}">
-  <meta name="theme-color" content="#0F172A">
+  <meta name="theme-color" content="#f1f5f9">
+  <script>
+    (() => {
+      let preference;
+      try { preference = localStorage.getItem('tisa-theme'); } catch {}
+      const dark = preference === 'dark' ||
+        (preference !== 'light' && window.matchMedia?.('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.bsTheme = dark ? 'dark' : 'light';
+      document.querySelector('meta[name="theme-color"]').content = dark ? '#020617' : '#f1f5f9';
+    })();
+  </script>
 
   <!-- Open Graph -->
   <meta property="og:title" content="{{ metadata.title }}">
@@ -49,9 +59,10 @@
 
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
   {% if react_editor_form %}{{ react_editor_form.media.css }}{% endif %}
+  {% home_assets %}
 
 </head>
-<body>
+<body class="bg-slate-100! text-slate-900! dark:bg-slate-950! dark:text-slate-100!">
   <a class="visually-hidden-focusable" href="#main-content">{% trans "Skip to content" %}</a>
 
   <div id="site-header" data-free-resources="{{ free_resources_url }}" data-cart-count="{{ cart|length }}"{% if user.is_authenticated %} data-account-name="{{ user.get_full_name|default:user.username }}"{% endif %}></div>
@@ -95,6 +106,6 @@
 
   <div id="site-footer"></div>
 
-  {% if react_editor_form %}{{ react_editor_form.media.js }}{% endif %}{% home_assets %}
+  {% if react_editor_form %}{{ react_editor_form.media.js }}{% endif %}
 </body>
 </html>

@@ -36,11 +36,11 @@ export function SignupPage() {
       <label className="block">{fa ? 'رمز عبور' : 'Password'}<input name="password" type="password" className="form-control" autoComplete="new-password" required value={password} onChange={event => setPassword(event.target.value)} /></label>
       {signup.isError && <p role="alert">{signupError(signup.error, fa ? 'ثبت‌نام انجام نشد. اطلاعات را بررسی کنید.' : 'Sign up failed. Check your information.')}</p>}
       <button type="submit" disabled={signup.isPending}>{signup.isPending ? (fa ? 'در حال ثبت…' : 'Submitting…') : (fa ? 'ثبت‌نام' : 'Sign up')}</button>
-    </form><p className="mt-4"><a href="/api/v1/site/accounts/login/">{fa ? 'ورود به حساب' : 'Sign in'}</a></p>
+    </form><p className="mt-4"><a href="/accounts/login/">{fa ? 'ورود به حساب' : 'Sign in'}</a></p>
   </section>;
 }
 
 export function VerificationSentPage() {
   const fa = (document.documentElement.lang || 'fa').startsWith('fa');
-  return <section className="mx-auto max-w-lg px-4 py-12"><h1 className="text-3xl font-bold">{fa ? 'تأیید ایمیل' : 'Verify your email'}</h1><p role="status">{fa ? 'پیوند تأیید به ایمیل شما ارسال شد. برای فعال‌سازی حساب، ایمیل را بررسی کنید.' : 'A confirmation link was sent to your email. Check your inbox to activate your account.'}</p><a href="/api/v1/site/accounts/login/">{fa ? 'ورود به حساب' : 'Sign in'}</a></section>;
+  return <section className="mx-auto max-w-lg px-4 py-12"><h1 className="text-3xl font-bold">{fa ? 'تأیید ایمیل' : 'Verify your email'}</h1><p role="status">{fa ? 'پیوند تأیید به ایمیل شما ارسال شد. برای فعال‌سازی حساب، ایمیل را بررسی کنید.' : 'A confirmation link was sent to your email. Check your inbox to activate your account.'}</p><a href="/accounts/login/">{fa ? 'ورود به حساب' : 'Sign in'}</a></section>;
 }

@@ -1,44 +1,51 @@
-FROM node:22-bookworm-slim AS frontend
-WORKDIR /build/frontend
-RUN corepack enable && corepack prepare pnpm@10.11.0 --activate
-COPY frontend/package.json frontend/pnpm-lock.yaml ./
-RUN --mount=type=cache,id=tisa-pnpm,target=/pnpm/store \
-    pnpm install --frozen-lockfile --store-dir /pnpm/store --network-concurrency=4 --fetch-retries=5
-COPY frontend/ ./
-RUN pnpm build
+# syntax=docker/dockerfile:1.7
 
-FROM python:3.12-slim AS base
+ARG PYTHON_IMAGE=python:3.12-slim
+FROM ghcr.io/astral-sh/uv:0.9.11 AS uv-source
+
+FROM ${PYTHON_IMAGE} AS python-base
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PYTHONFAULTHANDLER=1 \
-    UV_PROJECT_ENVIRONMENT=/opt/venv \
     PATH="/opt/venv/bin:$PATH"
 RUN apt-get update && apt-get install -y --no-install-recommends postgresql-client curl \
     && rm -rf /var/lib/apt/lists/*
-COPY --from=ghcr.io/astral-sh/uv:0.9.11 /uv /uvx /bin/
 WORKDIR /app
-RUN groupadd --system app && useradd --system --gid app app
-COPY backend/pyproject.toml backend/uv.lock ./
 
-FROM base AS development
+FROM python-base AS builder
+COPY --from=uv-source /uv /usr/local/bin/uv
+
+ENV UV_PROJECT_ENVIRONMENT=/opt/venv UV_LINK_MODE=copy
+
+COPY pyproject.toml uv.lock ./
+
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --no-install-project
+
+COPY . .
+
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev
+
+FROM builder AS development
 ENV DJANGO_SETTINGS_MODULE=config.setting.development
-RUN uv sync --locked
-COPY backend/ .
-COPY frontend/templates/ /frontend/templates/
-RUN mkdir -p /app/media /app/staticfiles && chown -R app:app /app
-USER app
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked
 EXPOSE 8000
 CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
 
-FROM base AS production
+FROM python-base AS production
+
 ENV DJANGO_SETTINGS_MODULE=config.setting.production
-RUN uv sync --locked --no-dev
-COPY backend/ .
-COPY frontend/templates/ /frontend/templates/
-COPY --from=frontend /build/backend/static/home/ /app/static/home/
-RUN mkdir -p /app/media /app/staticfiles && chown -R app:app /app
+
+RUN groupadd --system app && useradd --system --gid app app
+
+COPY --from=builder --chown=app:app /opt/venv /opt/venv
+COPY --from=builder --chown=app:app /app /app
+
+RUN mkdir -p /app/media /app/staticfiles && chown app:app /app/media /app/staticfiles
+
 USER app
 EXPOSE 8000
+
 HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
     CMD curl --fail --silent -H 'Host: localhost' http://127.0.0.1:8000/api/v1/ready/ || exit 1
+
 CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "4", "--timeout", "60", "--access-logfile", "-", "--error-logfile", "-"]

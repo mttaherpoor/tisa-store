@@ -36,6 +36,6 @@ export function WishlistPanel() {
       <button disabled={mutation.isPending} onClick={() => mutation.mutate({ remove: item.id })}>حذف {item.product.title}</button>
       <button disabled={mutation.isPending} onClick={() => mutation.mutate({ addToCart: item.product.id })}>افزودن به سبد</button>
     </article>)}
-    <a href="/api/v1/site/products/">مشاهده دوره‌ها</a>
+    <a href="/products/">مشاهده دوره‌ها</a>
   </AccountPanel>;
 }

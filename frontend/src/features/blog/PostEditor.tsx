@@ -21,7 +21,7 @@ function ArticleBody() {
     host.current.append(widget);
     return () => widget.remove();
   }, []);
-  return <div><label htmlFor="id_text">متن مقاله</label><div ref={host} /></div>;
+  return <div><label htmlFor="id_text">متن مقاله</label><div className="article-editor-host" ref={host} /></div>;
 }
 
 export function PostEditor() {
@@ -31,8 +31,8 @@ export function PostEditor() {
   return <section className="mx-auto max-w-5xl px-4 py-12">
     <h1 className="mb-6 text-3xl font-bold">{editing ? 'ویرایش مقاله' : 'نوشتن مقاله جدید'}</h1>
     <div className="mb-4 flex flex-wrap gap-4">
-      <a href="/api/v1/site/blog/">فهرست مقاله‌ها</a>
-      {staff && <a href="/api/v1/site/blog/add-category/">ایجاد دسته‌بندی</a>}
+      <a href="/blog/">فهرست مقاله‌ها</a>
+      {staff && <a href="/blog/add-category/">ایجاد دسته‌بندی</a>}
     </div>
     <form method="post" encType="multipart/form-data" noValidate className="space-y-4">
       <input type="hidden" name="csrfmiddlewaretoken" value={csrfToken} />

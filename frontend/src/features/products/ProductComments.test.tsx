@@ -13,7 +13,7 @@ it('renders approved comments as text and offers login to guests', async () => {
   mount();
   expect(await screen.findByText('<img src=x onerror=alert(1)>')).toBeInTheDocument();
   expect(document.querySelector('img')).toBeNull();
-  expect(screen.getByRole('link', { name: 'ورود' })).toHaveAttribute('href', expect.stringContaining('/api/v1/site/accounts/login/?next='));
+  expect(screen.getByRole('link', { name: 'ورود' })).toHaveAttribute('href', expect.stringContaining('/accounts/login/?next='));
   expect(screen.queryByRole('button', { name: 'ارسال دیدگاه' })).not.toBeInTheDocument();
 });
 it('submits a moderated comment with CSRF initialization without showing it as approved', async () => {

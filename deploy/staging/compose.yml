@@ -14,9 +14,10 @@ services:
       timeout: 3s
       retries: 30
   backend:
-    image: ${TISA_STAGING_IMAGE:-tisa-store:phase9}
+    image: ${TISA_STAGING_IMAGE:-tisa-store:local}
     environment:
       DJANGO_SETTINGS_MODULE: config.setting.development
+      DJANGO_FRONTEND_ASSETS_FROM_PROXY: 'True'
       DJANGO_SECRET_KEY: local-staging-only-do-not-use-in-production
       DJANGO_DEBUG: 'True'
       DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend
@@ -32,9 +33,15 @@ services:
     command: >-
       sh -c "python manage.py migrate --noinput && python manage.py collectstatic --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2 --timeout 60 --access-logfile - --error-logfile -"
     volumes:
+      - ../../frontend/templates:/frontend/templates:ro
       - static:/app/staticfiles
     depends_on:
       db:
+        condition: service_healthy
+  frontend:
+    image: ${TISA_STAGING_FRONTEND_IMAGE:-tisa-frontend:local}
+    depends_on:
+      backend:
         condition: service_healthy
   edge:
     image: nginx:latest
@@ -46,5 +53,7 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+      frontend:
+        condition: service_started
 volumes:
   static:

@@ -94,4 +94,11 @@ class FAQViewSet(PublicViewSet):
 
 
 def robots_txt(request):
-    return HttpResponse('User-agent: *\nDisallow: /api/v1/site/accounts/\nDisallow: /api/v1/site/cart/\nDisallow: /api/v1/site/order/\nDisallow: /api/v1/site/payment/\nDisallow: /admin/\nSitemap: ' + settings.SITE_URL.rstrip('/') + reverse('sitemap') + '\n', content_type='text/plain')
+    rules = [
+        'User-agent: *',
+        *(f'Disallow: {prefix}{path}' for prefix in ('', '/api/v1/site')
+          for path in ('/accounts/', '/cart/', '/order/', '/payment/')),
+        'Disallow: /admin/',
+        'Sitemap: ' + settings.SITE_URL.rstrip('/') + reverse('sitemap'),
+    ]
+    return HttpResponse('\n'.join(rules) + '\n', content_type='text/plain')

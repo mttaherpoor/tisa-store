@@ -10,14 +10,14 @@ function mount(onAuthenticated = vi.fn()) {
   return onAuthenticated;
 }
 it('initializes CSRF and signs in by email before returning to an internal path', async () => {
-  history.replaceState(null, '', '/?next=%2Fapi%2Fv1%2Fsite%2Fcart%2F');
+  history.replaceState(null, '', '/accounts/login/?next=%2Fcart%2F');
   get.mockResolvedValue({ data: {} });
   post.mockResolvedValue({ data: {} });
   const done = mount();
   fireEvent.change(screen.getByLabelText('ایمیل یا نام کاربری'), { target: { value: 'buyer@example.test' } });
   fireEvent.change(screen.getByLabelText('رمز عبور'), { target: { value: 'password' } });
   fireEvent.click(screen.getByRole('button', { name: 'ورود' }));
-  await waitFor(() => expect(done).toHaveBeenCalledWith('/api/v1/site/cart/'));
+  await waitFor(() => expect(done).toHaveBeenCalledWith('/cart/'));
   expect(get).toHaveBeenCalledWith('/api/v1/auth/browser/v1/config');
   expect(post).toHaveBeenCalledWith('/api/v1/auth/browser/v1/auth/login', { email: 'buyer@example.test', password: 'password' });
   expect(get.mock.invocationCallOrder[0]).toBeLessThan(post.mock.invocationCallOrder[0]);
@@ -36,7 +36,9 @@ it('shows a failure without navigating when login is rejected', async () => {
 it('rejects external and malformed return destinations', () => {
   const origin = 'https://store.example';
   for (const value of ['https://evil.example/', '//evil.example/', '\\\\evil.example/', 'javascript:alert(1)']) {
-    expect(safeLoginDestination(value, origin)).toBe('/api/v1/site/');
+    expect(safeLoginDestination(value, origin)).toBe('/');
   }
-  expect(safeLoginDestination('/api/v1/site/cart/?x=1', origin)).toBe('/api/v1/site/cart/?x=1');
+  expect(safeLoginDestination('/cart/?x=1', origin)).toBe('/cart/?x=1');
+  expect(safeLoginDestination('https://store.example//evil.example/', origin)).toBe('/');
+  expect(safeLoginDestination('/api/v1/site/cart/', origin)).toBe('/api/v1/site/cart/');
 });

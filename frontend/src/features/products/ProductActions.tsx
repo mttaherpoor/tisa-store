@@ -9,7 +9,7 @@ export function ProductActions({ productId }: { productId: number }) {
     <button disabled={mutation.isPending} onClick={() => mutation.mutate('cart')}>افزودن به سبد</button>
     <button disabled={mutation.isPending} onClick={() => mutation.mutate('wishlist')}>ذخیره در علاقه‌مندی‌ها</button>
     {mutation.isSuccess && <p role="status">ثبت شد.</p>}
-    {mutation.isError && <p role="alert">{errorMessage(mutation.error)} <a href={`/api/v1/site/accounts/login/?next=${encodeURIComponent(location.pathname)}`}>ورود به حساب</a></p>}
-    <a href="/api/v1/site/cart/">مشاهده سبد</a>
+    {mutation.isError && <p role="alert">{errorMessage(mutation.error)} <a href={`/accounts/login/?next=${encodeURIComponent(location.pathname)}`}>ورود به حساب</a></p>}
+    <a href="/cart/">مشاهده سبد</a>
   </div>;
 }

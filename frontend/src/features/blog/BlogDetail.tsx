@@ -12,7 +12,7 @@ export function BlogDetail({ slug, authenticated, staff, author, pdf, pdfName }:
   if (post.isError) return <RetryError message={errorMessage(post.error)} onRetry={() => void post.refetch()} retryLabel={fa ? 'تلاش دوباره' : 'Try again'} />;
   const item = post.data;
   return <><article className="mx-auto max-w-5xl px-4 py-12"><h1 className="text-3xl font-bold">{item.title}</h1><p className="my-4">{fa ? 'نویسنده' : 'By'}: {author} · <time dateTime={item.datetime_created}>{new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en', {dateStyle:'long'}).format(new Date(item.datetime_created))}</time></p>
-    {staff && <p className="flex gap-4"><a href={`/api/v1/site/blog/${item.id}/update/`}>{fa ? 'ویرایش' : 'Edit'}</a><a href={`/api/v1/site/blog/${item.id}/delete/`}>{fa ? 'حذف' : 'Delete'}</a></p>}
+    {staff && <p className="flex gap-4"><a href={`/blog/${item.id}/update/`}>{fa ? 'ویرایش' : 'Edit'}</a><a href={`/blog/${item.id}/delete/`}>{fa ? 'حذف' : 'Delete'}</a></p>}
     {/* Article HTML is sanitized by the API. */}
     <div className="product-description my-8" dangerouslySetInnerHTML={{__html:item.text}} />
     {pdf && <a href={pdf} target="_blank" rel="noopener noreferrer">{pdfName || (fa ? 'دانلود PDF' : 'Download PDF')}</a>}

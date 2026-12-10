@@ -14,7 +14,7 @@ class HybridHomeTests(TestCase):
         category = BlogCategory.objects.create(name='News')
         for status in ('pub', 'drf'):
             Post.objects.create(title=f'post-{status}', slug=status, author=author, category=category, status=status)
-        response = self.client.get('/api/v1/site/')
+        response = self.client.get('/')
         self.assertContains(response, 'product-True')
         self.assertNotContains(response, 'product-False')
         self.assertContains(response, 'post-pub')

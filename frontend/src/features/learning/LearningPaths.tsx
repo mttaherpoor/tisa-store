@@ -6,7 +6,7 @@ import type { components } from '../../schema';
 
 type Path = components['schemas']['Path'];
 type Page = { results: Path[]; next: string | null; previous: string | null; count: number };
-const base = '/api/v1/site/learning/';
+const base = '/learning/';
 const messages = {
   fa: { title: 'مسیرهای یادگیری', intro: 'مسیرهای یادگیری پروژه‌محور را برای توسعه مهارت‌های حرفه‌ای دنبال کنید.', loading: 'در حال دریافت مسیرهای یادگیری…', retry: 'تلاش دوباره', empty: 'هنوز مسیر یادگیری وجود ندارد.', explore: 'مشاهده مسیر', steps: 'مرحله', hours: 'ساعت', journey: 'مراحل یادگیری', optional: 'اختیاری', project: 'پروژه عملی', course: 'مشاهده دوره', resource: 'منبع خارجی', overview: 'نمای کلی مسیر', difficulty: 'سطح', projects: 'پروژه', all: 'همه مسیرهای یادگیری', noSteps: 'هنوز مرحله‌ای وجود ندارد.', previous: 'قبلی', next: 'بعدی', page: 'صفحه', beginner: 'مقدماتی', intermediate: 'متوسط', advanced: 'پیشرفته' },
   en: { title: 'Learning Paths', intro: 'Follow structured, project-based learning journeys to develop your professional GIS skills.', loading: 'Loading learning paths…', retry: 'Try again', empty: 'No learning paths available yet.', explore: 'Explore Learning Path', steps: 'Steps', hours: 'Hours', journey: 'Learning Journey', optional: 'Optional', project: 'Practical Project', course: 'View Course', resource: 'External Resource', overview: 'Path Overview', difficulty: 'Difficulty', projects: 'Projects', all: 'All Learning Paths', noSteps: 'No learning steps available yet.', previous: 'Previous', next: 'Next', page: 'Page', beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' },

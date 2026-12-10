@@ -12,7 +12,7 @@ it('renders article, PDF and moderated comments using public API', async () => {
   expect(await screen.findByRole('heading', {name:'GIS'})).toBeInTheDocument();
   expect(screen.getByText('Article body')).toBeInTheDocument();
   expect(screen.getByRole('link', {name:'file.pdf'})).toHaveAttribute('href', '/media/file.pdf');
-  expect(screen.getByRole('link', {name:'ویرایش'})).toHaveAttribute('href', '/api/v1/site/blog/5/update/');
+  expect(screen.getByRole('link', {name:'ویرایش'})).toHaveAttribute('href', '/blog/5/update/');
   expect(await screen.findByText('Useful')).toBeInTheDocument();
   expect(allPages).toHaveBeenCalledWith('/api/v1/posts/gis/comments/?page_size=100');
 });

@@ -19,7 +19,7 @@ it('uses existing search and category links and preserves filters in pagination'
   expect(screen.getByLabelText('دسته‌بندی')).toHaveValue('GIS');
   expect(screen.getByRole('link', { name: 'قبلی' })).toHaveAttribute('href', '?q=map&category=GIS&page=1');
   expect(screen.getByRole('link', { name: 'بعدی' })).toHaveAttribute('href', '?q=map&category=GIS&page=3');
-  expect(screen.getByRole('link', { name: /مشاهده دوره/ })).toHaveAttribute('href', '/api/v1/site/products/gis/');
+  expect(screen.getByRole('link', { name: /مشاهده دوره/ })).toHaveAttribute('href', '/products/gis/');
 });
 it('adds a course to the cart using the CSRF bootstrap', async () => {
   allPages.mockResolvedValue([]);

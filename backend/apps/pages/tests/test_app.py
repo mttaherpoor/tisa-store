@@ -4,7 +4,7 @@ from django.test import Client, TestCase
 
 class HomePageTest(TestCase):
     def test_home_page_url(self):
-        response = self.client.get('/api/v1/site/')
+        response = self.client.get('/')
         self.assertEqual(response.status_code, 200)
 
     def test_home_page_url_by_name(self):
