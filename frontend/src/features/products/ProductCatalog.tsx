@@ -67,8 +67,8 @@ export function ProductCatalog() {
   const params = new URLSearchParams({ page_size: '9', page: String(page) });
   if (search) params.set('search', search);
   if (category) params.set('category_title', category);
-  const categories = useQuery({ queryKey: ['catalog', 'categories'], queryFn: () => allPages<Category>('/api/v1/product-categories/?page_size=100'), retry: false });
-  const products = useQuery({ queryKey: ['catalog', params.toString()], queryFn: async ({ signal }) => (await accountApi.get<Page>(`/api/v1/products/?${params}`, { signal })).data, retry: false });
+  const categories = useQuery({ queryKey: ['catalog', 'categories'], queryFn: () => allPages<Category>('/api/v1/course-categories/?page_size=100'), retry: false });
+  const products = useQuery({ queryKey: ['catalog', params.toString()], queryFn: async ({ signal }) => (await accountApi.get<Page>(`/api/v1/courses/?${params}`, { signal })).data, retry: false });
   const cart = useMutation({ mutationFn: async (id: number) => {
     await accountApi.get('/api/v1/cart/');
     await accountApi.post('/api/v1/cart/', { product_id: id, quantity: 1 });

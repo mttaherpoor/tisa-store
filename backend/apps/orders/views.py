@@ -1,27 +1,24 @@
 from drf_spectacular.utils import extend_schema
 from rest_framework import mixins, viewsets
 from rest_framework.decorators import action
-from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
-from django.utils.crypto import salted_hmac
 from django.utils.decorators import method_decorator
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect
 
 from typing import ClassVar
-from uuid import NAMESPACE_URL, uuid4, uuid5
 
 from apps.core.serializers import PurchasedFileSerializer
 from apps.payment.services import start_payment
 from apps.products.models import VideoFile
 
-from .forms import OrderForm
 from .models import Order
 from .serializers import CheckoutSerializer, OrderSerializer, PaymentStartSerializer
 from .services import create_checkout
@@ -33,43 +30,12 @@ class CheckoutPageViewSet(viewsets.ViewSet):
     schema = None
     throttle_classes: ClassVar = []
     def checkout(self, request):
-        if request.method == 'GET':
-            if not request.session.get('cart'):
-                messages.warning(request, _('You can not proceed to checkout page because your cart is empty.'))
-                return redirect('product-list')
-            request.session['legacy_checkout_key'] = str(uuid4())
-            return render(request, "react_page.html", {
-                "react_page": "checkout",
-                "react_page_title": _("Checkout"),
-            })
-
-        order_form = OrderForm(request.POST)
-        if order_form.is_valid():
-            # Concurrent first POSTs share the existing authenticated session key,
-            # so they must derive the same checkout key before either session saves.
-            session_key = request.session.session_key
-            fallback = str(uuid5(NAMESPACE_URL, salted_hmac('legacy-checkout', session_key).hexdigest())) if session_key else str(uuid4())
-            key = request.session.setdefault('legacy_checkout_key', fallback)
-            serializer = CheckoutSerializer(data={**order_form.cleaned_data, 'checkout_key': key})
-            if serializer.is_valid():
-                try:
-                    order, _created = create_checkout(request, serializer.validated_data)
-                except ValidationError as exc:
-                    order_form.add_error(None, str(exc.detail))
-                else:
-                    request.user.first_name = order.first_name
-                    request.user.last_name = order.last_name
-                    request.user.save(update_fields=['first_name', 'last_name'])
-                    return redirect('payment:payment_process')
-            else:
-                order_form.add_error(None, str(serializer.errors))
+        if not request.session.get('cart'):
+            messages.warning(request, _('You can not proceed to checkout page because your cart is empty.'))
+            return redirect('product-list')
         return render(request, "react_page.html", {
             "react_page": "checkout",
             "react_page_title": _("Checkout"),
-            "react_data": {
-                "values": {name: order_form[name].value() or '' for name in order_form.fields},
-                "errors": [str(error) for errors in order_form.errors.values() for error in errors],
-            },
         })
 
 

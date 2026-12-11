@@ -35,7 +35,7 @@ class ReleaseTests(TestCase):
             Post.objects.create(title=status, slug=status, category=category, author=user, status=status)
         response = self.client.get('/sitemap.xml')
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'https://example.test/products/course-True/')
+        self.assertContains(response, 'https://example.test/courses/course-True/')
         self.assertNotContains(response, '/api/v1/site/products/')
         self.assertContains(response, '/blog/pub/')
         for secret in ('course-False', 'path-False', '/blog/drf/', '/accounts/', '/cart/'):

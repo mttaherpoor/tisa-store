@@ -1,47 +1,14 @@
-from django.db.models import Prefetch
+from django.shortcuts import get_object_or_404, render
 from django.utils.translation import gettext as _
-from django.views.generic import DetailView, ListView
+from django.views.generic.list import MultipleObjectMixin
+from rest_framework import viewsets
+
+from django.db.models import Prefetch
 
 from config.viewsets import PublicViewSet
 
 from .models import LearningPath, LearningStep
 from .serializers import PathSerializer
-
-
-class ActiveLearningPathMixin:
-    """Limit public views to active learning paths."""
-
-    def get_queryset(self):
-        return (LearningPath.objects.filter(is_active=True).order_by("order", "title"))
-
-
-class LearningPathListView(ActiveLearningPathMixin, ListView):
-    model = LearningPath
-    template_name = "react_page.html"
-    context_object_name = "learning_paths"
-    paginate_by = 12
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context.update(react_page="learning-paths", react_page_title=_("Learning Paths"))
-        return context
-
-
-class LearningPathDetailView(ActiveLearningPathMixin, DetailView):
-    model = LearningPath
-    template_name = "react_page.html"
-    context_object_name = "learning_path"
-    slug_field = "slug"
-    slug_url_kwarg = "slug"
-
-    def get_queryset(self):
-        return (super().get_queryset().prefetch_related("steps__course"))
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context.update(react_page="learning-path-detail", react_page_title=self.object.title,
-                       react_learning_slug=self.object.slug)
-        return context
 
 
 # Public read-only API
@@ -52,3 +19,25 @@ class PathViewSet(PublicViewSet):
     )
     serializer_class = PathSerializer
     lookup_field = "slug"
+
+
+class LearningPageViewSet(MultipleObjectMixin, viewsets.ViewSet):
+    schema = None
+    throttle_classes = []
+    paginate_by = 12
+    context_object_name = "learning_paths"
+
+    def list(self, request):
+        paths = LearningPath.objects.filter(is_active=True).order_by("order", "title")
+        context = self.get_context_data(object_list=paths)
+        context.update(react_page="learning-paths", react_page_title=_("Learning Paths"))
+        return render(request, "react_page.html", context)
+
+    def retrieve(self, request, slug):
+        learning_path = get_object_or_404(LearningPath, slug=slug, is_active=True)
+        return render(request, "react_page.html", {
+            "learning_path": learning_path,
+            "react_page": "learning-path-detail",
+            "react_page_title": learning_path.title,
+            "react_learning_slug": learning_path.slug,
+        })

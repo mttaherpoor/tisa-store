@@ -178,16 +178,7 @@ class OrderApiTests(TestCase):
         self.client.get('/payment/callback/', {'Authority':'verified-already','Status':'OK'})
         self.assertEqual(self.client.session['cart'][str(self.product.pk)]['quantity'], 2)
 
-    @patch('apps.core.services.boto3.client')
-    def test_legacy_download_uses_same_entitlement_and_no_cache(self, s3):
-        order = self.order()
-        order.is_paid = True
-        order.save()
-        s3.return_value.generate_presigned_url.return_value = 'https://storage.example/signed-test'
-        response = self.client.get(f'/accounts/api/video/{self.file.pk}/stream/')
-        self.assertEqual(response.status_code, 200)
-        self.assertIn('no-store', response['Cache-Control'])
-        self.client.force_login(self.other)
+    def test_legacy_download_route_is_unavailable(self):
         self.assertEqual(self.client.get(f'/accounts/api/video/{self.file.pk}/stream/').status_code, 404)
 
     @patch('apps.payment.services.requests.post')

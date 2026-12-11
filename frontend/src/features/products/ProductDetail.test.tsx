@@ -16,7 +16,7 @@ it('renders product details, actions and public comments from APIs', async () =>
   expect(screen.getByText('Safe content')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'افزودن به سبد' })).toBeInTheDocument();
   expect(await screen.findByText('هنوز دیدگاهی ثبت نشده است.')).toBeInTheDocument();
-  expect(get).toHaveBeenCalledWith('/api/v1/products/gis/');
+  expect(get).toHaveBeenCalledWith('/api/v1/courses/gis/');
 });
 it('allows retry if product retrieval fails', async () => {
   get.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({ data: { id: 7, slug: 'gis', title: 'GIS', price: 500, description: '', short_description: '' } });

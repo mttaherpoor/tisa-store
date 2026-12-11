@@ -5,7 +5,7 @@ from . import views
 from .sitemaps import sitemaps
 
 urlpatterns = [
-    path("robots.txt", views.robots_txt, name="robots"),
+    path("robots.txt", views.PublicPageViewSet.as_view({"get": "robots"}), name="robots"),
     path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="sitemap"),
     path("", views.PublicPageViewSet.as_view({'get': 'home'}), name="home"),
     path("aboutus/", views.PublicPageViewSet.as_view({'get': 'about'}), name="aboutus"),

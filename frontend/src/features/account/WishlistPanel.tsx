@@ -37,6 +37,6 @@ export function WishlistPanel() {
       <button disabled={mutation.isPending} onClick={() => mutation.mutate({ remove: item.id })}>{translate('Delete')}{' '}{item.product.title}</button>
       <button disabled={mutation.isPending} onClick={() => mutation.mutate({ addToCart: item.product.id })}>{translate('Add to cart')}</button>
     </article>)}
-    <a href="/products/">{translate('Browse courses')}</a>
+    <a href="/courses/">{translate('Browse courses')}</a>
   </AccountPanel>;
 }

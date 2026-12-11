@@ -25,7 +25,7 @@ it('renders the learning journey, linked course, external resource and overview'
   expect(screen.getByText('اختیاری')).toBeInTheDocument();
   expect(screen.getByText(/پروژه عملی/)).toBeInTheDocument();
   expect(screen.getByText('سطح: متوسط')).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: /مشاهده دوره/ })).toHaveAttribute('href', '/products/gis-course/');
+  expect(screen.getByRole('link', { name: /مشاهده دوره/ })).toHaveAttribute('href', '/courses/gis-course/');
   expect(screen.getByRole('link', { name: 'منبع خارجی' })).toHaveAttribute('rel', 'noopener noreferrer');
 });
 it('supports the existing last-page URL', async () => {

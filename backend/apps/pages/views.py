@@ -9,13 +9,12 @@ from django.contrib import messages
 from django.core.mail import EmailMessage
 from django.http import HttpResponse, JsonResponse
 from django.middleware.csrf import get_token
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.decorators import method_decorator
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect
-from django.views.decorators.http import require_GET
 
 from typing import ClassVar
 
@@ -30,24 +29,33 @@ from .models import FAQ
 from .serializers import ContactMessageResponseSerializer, ContactMessageSerializer, FAQSerializer
 
 
-@require_GET
-@never_cache
-def home_context(request):
-    user = request.user
-    cart = request.session.get('cart', {})
-    return JsonResponse({
-        'accountName': (user.get_full_name() or user.username) if user.is_authenticated else '',
-        'cartCount': sum(item['quantity'] for item in cart.values()),
-        'freeResources': free_resources_url(request)['free_resources_url'],
-        'messages': [{'text': str(message), 'tag': message.level_tag} for message in messages.get_messages(request)],
-    })
-
-
 @method_decorator(csrf_protect, name='dispatch')
 class PublicPageViewSet(viewsets.ViewSet):
     schema = None
     throttle_classes: ClassVar = []
     permission_classes: ClassVar = [AllowAny]
+
+    def robots(self, request):
+        rules = [
+            'User-agent: *',
+            *(f'Disallow: {path}' for path in ('/accounts/', '/cart/', '/order/', '/payment/')),
+            'Disallow: /admin/',
+            'Sitemap: ' + settings.SITE_URL.rstrip('/') + reverse('sitemap'),
+        ]
+        return HttpResponse('\n'.join(rules) + '\n', content_type='text/plain')
+
+    def courses(self, request):
+        return render(request, 'react_page.html', {
+            'react_page': 'products', 'react_page_title': _('Products'),
+        })
+
+    def course(self, request, slug):
+        course = get_object_or_404(Product, slug=slug, active=True)
+        return render(request, 'react_page.html', {
+            'product': course,
+            'react_page': 'product-detail', 'react_page_title': course.title,
+            'react_product_slug': course.slug,
+        })
 
     def home(self, request):
         return render(request, 'react_page.html', {
@@ -109,11 +117,19 @@ class FAQViewSet(PublicViewSet):
     search_fields: ClassVar = ["question", "answer"]
 
 
-def robots_txt(request):
-    rules = [
-        'User-agent: *',
-        *(f'Disallow: {path}' for path in ('/accounts/', '/cart/', '/order/', '/payment/')),
-        'Disallow: /admin/',
-        'Sitemap: ' + settings.SITE_URL.rstrip('/') + reverse('sitemap'),
-    ]
-    return HttpResponse('\n'.join(rules) + '\n', content_type='text/plain')
+class HomeContextViewSet(viewsets.ViewSet):
+    schema = None
+    throttle_classes: ClassVar = []
+    permission_classes: ClassVar = [AllowAny]
+    http_method_names: ClassVar = ["get"]
+
+    @method_decorator(never_cache)
+    def retrieve(self, request):
+        user = request.user
+        cart = request.session.get('cart', {})
+        return JsonResponse({
+            'accountName': (user.get_full_name() or user.username) if user.is_authenticated else '',
+            'cartCount': sum(item['quantity'] for item in cart.values()),
+            'freeResources': free_resources_url(request)['free_resources_url'],
+            'messages': [{'text': str(message), 'tag': message.level_tag} for message in messages.get_messages(request)],
+        })

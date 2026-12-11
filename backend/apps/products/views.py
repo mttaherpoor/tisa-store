@@ -1,93 +1,16 @@
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view, inline_serializer
 from rest_framework import mixins, serializers, viewsets
 from rest_framework.decorators import action
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-
-from django.contrib import messages
-from django.contrib.auth.decorators import login_required
-from django.shortcuts import get_object_or_404, redirect
-from django.utils.decorators import method_decorator
-from django.utils.translation import gettext as _
-from django.views import generic
-from django.views.decorators.csrf import csrf_protect
 
 from typing import ClassVar
 
 from config.comment_api import CommentActionMixin
 from config.viewsets import PublicViewSet
 
-from .forms import CommentForm
-from .models import Category as ProductCategory, Comment, Product, Wishlist
+from .models import Category as ProductCategory, Product, Wishlist
 from .serializers import ProductCategorySerializer, ProductCommentSerializer, ProductSerializer, WishlistSerializer
-
-
-class ProductListView(generic.TemplateView):
-    template_name = "react_page.html"
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context.update(react_page="products", react_page_title=_("Products"))
-        return context
-
-
-class ProductDetailView(generic.DetailView):
-    model = Product
-    template_name = "react_page.html"
-    context_object_name = "product"
-    slug_field = "slug"
-    slug_url_kwarg = "slug"
-
-    def get_queryset(self):
-        return Product.objects.filter(active=True)
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context.update(
-            react_page="product-detail",
-            react_page_title=context["product"].title,
-            react_product_slug=context["product"].slug,
-        )
-        return context
-
-
-@method_decorator(login_required, name="dispatch")
-class CommentCreateView(generic.CreateView):
-    model = Comment
-    form_class = CommentForm
-
-    # def get_success_url(self):
-    #     return reverse('product-list')
-
-    def form_valid(self, form):
-        obj = form.save(commit=False)
-        obj.author = self.request.user
-
-        product_slug = self.kwargs["slug"]
-        product = get_object_or_404(Product, slug=product_slug, active=True)
-        obj.product = product
-
-        messages.success(self.request, _("Comment successfully created"))
-
-        return super().form_valid(form)
-
-
-@method_decorator(login_required, name='dispatch')
-@method_decorator(csrf_protect, name='dispatch')
-class WishlistPageViewSet(viewsets.ViewSet):
-    schema = None
-    throttle_classes: ClassVar = []
-    permission_classes: ClassVar = [AllowAny]
-
-    def add(self, request, product_id):
-        product = get_object_or_404(Product, id=product_id, active=True)
-        Wishlist.objects.get_or_create(user=request.user, product=product)
-        return redirect('/')
-
-    def remove(self, request, product_id):
-        product = get_object_or_404(Product, id=product_id, active=True)
-        Wishlist.objects.filter(user=request.user, product=product).delete()
-        return redirect('/')
 
 
 # Public read-only API

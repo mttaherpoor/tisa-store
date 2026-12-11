@@ -8,14 +8,13 @@ from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.http import Http404, JsonResponse
+from django.http import Http404
 from django.middleware.csrf import get_token
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.utils.decorators import method_decorator
-from django.views import View
 from django.views.decorators.cache import never_cache
-from django.views.generic import TemplateView
+from django.views.decorators.csrf import csrf_protect
 
 from typing import ClassVar
 
@@ -26,121 +25,6 @@ from .forms import ProfileForm, TicketForm
 from .models import Ticket
 from .serializers import DownloadLinkSerializer, ProfileSerializer, PurchasedFileSerializer, TicketSerializer
 from .services import download_link, purchased_file
-
-
-class ProfileDetailView(LoginRequiredMixin, TemplateView):
-    template_name = "react_page.html"
-
-    def get_context_data(self, **kwargs):
-        user = self.request.user
-        context = super().get_context_data(**kwargs)
-        context.update(react_page="profile", react_page_title="حساب کاربری")
-
-        context["form"] = ProfileForm(instance=user)
-        context["ticket_form"] = TicketForm()
-        context["password_form"] = PasswordChangeForm(user=user)
-
-
-        context["orders"] = (
-            Order.objects.filter(user=user, is_paid=True)
-            .prefetch_related("items__product")
-            .order_by("-datetime_created")
-        )
-
-        context["wishlist_items"] = (
-            user.wishlist.select_related("product")
-            .filter(product__active=True)
-            .order_by("-datetime_created")
-        )
-        context["tickets"] = Ticket.objects.filter(user=user).order_by("-datetime_created")
-        context["paid_orders_count"] = context["orders"].count()
-        context["wishlist_count"] = context["wishlist_items"].count()
-        context["open_tickets_count"] = context["tickets"].exclude(
-            status=Ticket.TICKET_STATUS_CLOSED
-        ).count()
-
-        return context
-
-    def post(self, request, *args, **kwargs):
-
-
-        if "new_password1" in request.POST:
-            password_form = PasswordChangeForm(user=request.user, data=request.POST)
-            if password_form.is_valid():
-                user = password_form.save()
-                update_session_auth_hash(request, user)
-                messages.success(request, "رمز عبور شما با موفقیت تغییر یافت.")
-            else:
-                messages.error(request, "خطا در تغییر رمز عبور.")
-            return self.get(request, *args, **kwargs)
-
-
-        if "subject" in request.POST:
-            ticket_form = TicketForm(request.POST)
-            if ticket_form.is_valid():
-                ticket = ticket_form.save(commit=False)
-                ticket.user = request.user
-                ticket.save()
-                messages.success(request, "تیکت شما با موفقیت ثبت شد. پشتیبانی به زودی پاسخ می‌دهد.")
-            else:
-                messages.error(request, "خطایی رخ داد. لطفاً فرم تیکت را بررسی کنید.")
-            return self.get(request, *args, **kwargs)
-
-
-        form = ProfileForm(request.POST, request.FILES, instance=request.user)
-        if form.is_valid():
-            form.save()
-            messages.success(request, "پروفایل شما با موفقیت به‌روزرسانی شد.")
-        else:
-            messages.error(request, "خطا! اطلاعات پروفایل معتبر نیست.")
-
-        return self.get(request, *args, **kwargs)
-
-
-class VideoDownloadURLView(LoginRequiredMixin, View):
-
-    def get(self, request, file_id):
-        file = purchased_file(request.user, file_id)
-        from rest_framework.exceptions import APIException
-        try:
-            response = JsonResponse({'download_url': download_link(file)})
-        except APIException as exc:
-            response = JsonResponse({'error': str(exc.detail)}, status=exc.status_code)
-        response['Cache-Control'] = 'no-store'
-        return response
-
-
-class VideoFilesListView(LoginRequiredMixin, View):
-    template_name = "react_page.html"
-
-    def get(self, request, order_item_id):
-        order_item = get_object_or_404(
-            OrderItem,
-            id=order_item_id,
-            order__user=request.user,
-            order__is_paid=True,
-        )
-
-        product = order_item.product
-        if not product:
-            raise Http404("فایلی برای این ویدیو یافت نشد.")
-        files = list(
-            VideoFile.objects.filter(video__product=product).select_related('video').order_by('pk')
-        )
-        if not files:
-            raise Http404("فایلی برای این ویدیو یافت نشد.")
-
-        return render(request, self.template_name, {
-            "react_page": "purchased-files",
-            "react_page_title": product.title,
-            "react_data": {
-                "title": product.title,
-                "productUrl": product.get_absolute_url() if product.active else '',
-                "files": PurchasedFileSerializer(files, many=True).data,
-            },
-        })
-
-
 
 
 class ApiRootViewSet(viewsets.ViewSet):
@@ -157,13 +41,13 @@ class ApiRootViewSet(viewsets.ViewSet):
                 "me": request.build_absolute_uri(reverse("apis:me")),
                 "cart": request.build_absolute_uri(reverse("apis:cart:cart-list")),
                 "tickets": request.build_absolute_uri(reverse("apis:core:ticket-list")),
-                "wishlist": request.build_absolute_uri(reverse("apis:products:wishlist-list")),
+                "wishlist": request.build_absolute_uri(reverse("apis:courses:wishlist-list")),
                 "health": request.build_absolute_uri(reverse("apis:health")),
                 "schema": request.build_absolute_uri(reverse("apis:schema")),
                 "docs": request.build_absolute_uri(reverse("apis:swagger-ui")),
                 "resources": {
                     name: request.build_absolute_uri(reverse(f"apis:{app}:{name}-list"))
-                    for app, name in (("products", "product"), ("products", "product-category"), ("blog", "post"), ("blog", "blog-category"), ("learning", "learning-path"), ("pages", "faq"))
+                    for app, name in (("courses", "course"), ("courses", "course-category"), ("blog", "post"), ("blog", "blog-category"), ("learning", "learning-path"), ("pages", "faq"))
                 },
             }
         )
@@ -240,3 +124,96 @@ class ReadinessViewSet(viewsets.ViewSet):
         except DatabaseError:
             return Response({'status': 'unavailable'}, status=503)
         return Response({'status': 'ready'})
+
+
+@method_decorator(csrf_protect, name="dispatch")
+class AccountPageViewSet(LoginRequiredMixin, viewsets.ViewSet):
+    schema = None
+    throttle_classes = []
+    template_name = "react_page.html"
+
+    def profile(self, request):
+        user = request.user
+        context = {"react_page": "profile", "react_page_title": "حساب کاربری"}
+
+        context["form"] = ProfileForm(instance=user)
+        context["ticket_form"] = TicketForm()
+        context["password_form"] = PasswordChangeForm(user=user)
+
+        context["orders"] = (
+            Order.objects.filter(user=user, is_paid=True)
+            .prefetch_related("items__product")
+            .order_by("-datetime_created")
+        )
+
+        context["wishlist_items"] = (
+            user.wishlist.select_related("product")
+            .filter(product__active=True)
+            .order_by("-datetime_created")
+        )
+        context["tickets"] = Ticket.objects.filter(user=user).order_by("-datetime_created")
+        context["paid_orders_count"] = context["orders"].count()
+        context["wishlist_count"] = context["wishlist_items"].count()
+        context["open_tickets_count"] = context["tickets"].exclude(
+            status=Ticket.TICKET_STATUS_CLOSED
+        ).count()
+
+        return render(request, self.template_name, context)
+
+    def update_profile(self, request):
+        if "new_password1" in request.POST:
+            password_form = PasswordChangeForm(user=request.user, data=request.POST)
+            if password_form.is_valid():
+                user = password_form.save()
+                update_session_auth_hash(request, user)
+                messages.success(request, "رمز عبور شما با موفقیت تغییر یافت.")
+            else:
+                messages.error(request, "خطا در تغییر رمز عبور.")
+            return self.profile(request)
+
+        if "subject" in request.POST:
+            ticket_form = TicketForm(request.POST)
+            if ticket_form.is_valid():
+                ticket = ticket_form.save(commit=False)
+                ticket.user = request.user
+                ticket.save()
+                messages.success(request, "تیکت شما با موفقیت ثبت شد. پشتیبانی به زودی پاسخ می‌دهد.")
+            else:
+                messages.error(request, "خطایی رخ داد. لطفاً فرم تیکت را بررسی کنید.")
+            return self.profile(request)
+
+        form = ProfileForm(request.POST, request.FILES, instance=request.user)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "پروفایل شما با موفقیت به‌روزرسانی شد.")
+        else:
+            messages.error(request, "خطا! اطلاعات پروفایل معتبر نیست.")
+
+        return self.profile(request)
+
+    def purchased_files(self, request, order_item_id):
+        order_item = get_object_or_404(
+            OrderItem,
+            id=order_item_id,
+            order__user=request.user,
+            order__is_paid=True,
+        )
+
+        product = order_item.product
+        if not product:
+            raise Http404("فایلی برای این ویدیو یافت نشد.")
+        files = list(
+            VideoFile.objects.filter(video__product=product).select_related('video').order_by('pk')
+        )
+        if not files:
+            raise Http404("فایلی برای این ویدیو یافت نشد.")
+
+        return render(request, self.template_name, {
+            "react_page": "purchased-files",
+            "react_page_title": product.title,
+            "react_data": {
+                "title": product.title,
+                "productUrl": product.get_absolute_url() if product.active else '',
+                "files": PurchasedFileSerializer(files, many=True).data,
+            },
+        })

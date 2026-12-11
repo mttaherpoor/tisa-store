@@ -83,7 +83,7 @@ export function AboutPage() {
 
     {/* CTA below team */}
     <div className="text-center mt-4">
-      <a href="/products/" className="btn btn-lg btn-success me-2">
+      <a href="/courses/" className="btn btn-lg btn-success me-2">
         {translate("Would you like to join us? Click here!")}
       </a>
       <a href="https://t.me/tisavista" target="_blank" className="btn btn-outline-primary">

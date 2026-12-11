@@ -3,7 +3,6 @@ from rest_framework.permissions import AllowAny
 
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.http import HttpRequest
 from django.shortcuts import get_object_or_404, redirect
@@ -16,52 +15,16 @@ from typing import ClassVar
 
 import requests
 
-from apps.cart.cart import Cart
 from apps.orders.models import Order
 
 from .models import PaymentAttempt
 
 logger = logging.getLogger(__name__)
 
-METHOD = ["sandbox", "payment"]
-ZARINPAL_TIMEOUT_SECONDS = 10
-
-
-def _zarinpal_method():
-    sandbox = settings.ZARINPAL_SANDBOX
-    return METHOD[0] if (settings.DEBUG if sandbox is None else sandbox) else METHOD[1]
-
-
-def _zarinpal_headers():
-    return {
-        "accept": "application/json",
-        "content-type": "application/json",
-    }
-
-
-def _read_zarinpal_response(response):
-    response.raise_for_status()
-    payload = response.json()
-    if not isinstance(payload, dict):
-        raise ValueError("Zarinpal returned a non-object response")
-    return payload
-
-
-def _finish_paid_order_session(request, order):
-    if request.session.get("order_id") != order.id:
-        return
-
-    cart = Cart(request)
-    for item in order.items.all():
-        key = str(item.product_id)
-        if key in cart.cart:
-            remaining = cart.cart[key]['quantity'] - item.quantity
-            if remaining > 0:
-                cart.cart[key]['quantity'] = remaining
-            else:
-                cart.cart.pop(key)
-    cart.save()
-    request.session.pop('order_id', None)
+from .callback_helpers import (
+    ZARINPAL_TIMEOUT_SECONDS, _finish_paid_order_session, _read_zarinpal_response,
+    _zarinpal_headers,
+)
 
 
 @method_decorator(csrf_protect, name='dispatch')
@@ -69,26 +32,6 @@ class PaymentViewSet(viewsets.ViewSet):
     schema = None
     permission_classes: ClassVar = [AllowAny]
     throttle_classes: ClassVar = []
-
-    @method_decorator(login_required)
-    def process(self, request: HttpRequest):
-        order_id = request.session.get("order_id")
-        order = get_object_or_404(
-            Order,
-            id=order_id,
-            user=request.user,
-            is_paid=False,
-        )
-
-        from apps.orders.services import OrderConflict
-
-        from .services import GatewayUnavailable, start_payment
-        try:
-            return redirect(start_payment(request, order.pk))
-        except (GatewayUnavailable, OrderConflict) as exc:
-            messages.error(request, str(exc.detail))
-            return redirect('order_create')
-
 
     def callback(self, request: HttpRequest):
         payment_authority = request.GET.get("Authority")

@@ -35,7 +35,7 @@ class CommentApiTests(TestCase):
 
     def test_only_approved_comments_for_public_parents_are_visible(self):
         for model, parent_field, parent, path in [
-            (ProductComment, 'product', self.product, '/api/v1/products/public/comments/'),
+            (ProductComment, 'product', self.product, '/api/v1/courses/public/comments/'),
             (PostComment, 'post', self.post, '/api/v1/posts/published/comments/'),
         ]:
             with self.subTest(path=path):
@@ -44,11 +44,11 @@ class CommentApiTests(TestCase):
                 data = self.client.get(path).json()
                 self.assertEqual(data['count'], 1)
                 self.assertEqual(data['results'][0]['body'], 'Visible')
-        self.assertEqual(self.client.get('/api/v1/products/hidden/comments/').status_code, 404)
+        self.assertEqual(self.client.get('/api/v1/courses/hidden/comments/').status_code, 404)
         self.assertEqual(self.client.get('/api/v1/posts/draft/comments/').status_code, 404)
 
     def test_submissions_require_session_csrf_and_moderation(self):
-        paths = ('/api/v1/products/public/comments/', '/api/v1/posts/published/comments/')
+        paths = ('/api/v1/courses/public/comments/', '/api/v1/posts/published/comments/')
         for path in paths:
             self.assertEqual(self.client.post(path, {'body': 'Guest', 'stars': '5'}, format='json').status_code, 403)
         headers = self.login()
@@ -63,13 +63,13 @@ class CommentApiTests(TestCase):
                 self.assertFalse(obj.active)
                 self.assertEqual(self.client.get(path).json()['count'], 0)
                 self.assertEqual(self.client.post(path, {'body': '', 'stars': '9'}, format='json', **headers).status_code, 400)
-        self.assertEqual(self.client.post('/api/v1/products/hidden/comments/', {'body': 'No', 'stars': '5'}, format='json', **headers).status_code, 404)
+        self.assertEqual(self.client.post('/api/v1/courses/hidden/comments/', {'body': 'No', 'stars': '5'}, format='json', **headers).status_code, 404)
         self.assertEqual(self.client.post('/api/v1/posts/draft/comments/', {'body': 'No', 'stars': '5'}, format='json', **headers).status_code, 404)
 
     def test_comment_submission_is_rate_limited(self):
         headers = self.login()
         with patch.dict(ScopedRateThrottle.THROTTLE_RATES, {'comment': '1/hour'}):
-            path = '/api/v1/products/public/comments/'
+            path = '/api/v1/courses/public/comments/'
             payload = {'body': 'First', 'stars': '5'}
             self.assertEqual(self.client.post(path, payload, format='json', **headers).status_code, 201)
             self.assertEqual(self.client.post(path, payload, format='json', **headers).status_code, 429)

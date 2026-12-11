@@ -53,12 +53,17 @@ class ProductTest(TestCase):
         self.assertEqual(self.product1.description, "This is a product1.")
 
     def test_product_list_url(self):
-        response = self.client.get("/products/")
+        response = self.client.get("/courses/?q=gis")
         self.assertEqual(response.status_code, 200)
 
     def test_product_list_url_by_name(self):
         response = self.client.get(reverse("product-list"))
         self.assertEqual(response.status_code, 200)
+
+    def test_retired_product_routes_are_unavailable(self):
+        for path in ('/products/', '/api/v1/products/', '/api/v1/product-categories/'):
+            with self.subTest(path=path):
+                self.assertEqual(self.client.get(path).status_code, 404)
 
     def test_product_list_mounts_react_page(self):
         response = self.client.get(reverse('product-list'))
@@ -72,7 +77,7 @@ class ProductTest(TestCase):
         self.assertContains(response, 'data-authenticated="false"')
 
     def test_product_detail_url(self):
-        response = self.client.get(f"/products/{self.product1.slug}/")
+        response = self.client.get(f"/courses/{self.product1.slug}/")
         self.assertEqual(response.status_code, 200)
 
     def test_product_detail_url_by_name(self):
@@ -80,7 +85,7 @@ class ProductTest(TestCase):
         self.assertEqual(response.status_code, 200)
 
     def test_product_details_on_product_detail_page(self):
-        response = self.client.get(f"/products/{self.product1.slug}/")
+        response = self.client.get(f"/courses/{self.product1.slug}/")
         self.assertContains(response, self.product1.title)
         self.assertContains(response, self.product1.title)
 
@@ -89,7 +94,7 @@ class ProductTest(TestCase):
         self.assertEqual(response.status_code, 404)
 
     def test_draft_product_not_show_in_products_api(self):
-        response = self.client.get('/api/v1/products/')
+        response = self.client.get('/api/v1/courses/')
         self.assertContains(response, self.product1.title)
         self.assertNotContains(response, self.product2.title)
 
@@ -118,42 +123,3 @@ class ProductSecurityTests(TestCase):
     def test_inactive_product_detail_is_not_public(self):
         response = self.client.get(self.inactive_product.get_absolute_url())
         self.assertEqual(response.status_code, 404)
-
-    def test_wishlist_mutations_require_csrf(self):
-        client = Client(enforce_csrf_checks=True)
-        client.force_login(self.user)
-        for name in ('add_to_wishlist', 'remove_from_wishlist'):
-            with self.subTest(name=name):
-                response = client.post(reverse(name, args=[self.active_product.id]))
-                self.assertEqual(response.status_code, 403)
-        self.assertFalse(self.Wishlist.objects.exists())
-
-    def test_wishlist_mutations_reject_get(self):
-        self.client.force_login(self.user)
-        add_response = self.client.get(reverse("add_to_wishlist", args=[self.active_product.id]))
-        remove_response = self.client.get(reverse("remove_from_wishlist", args=[self.active_product.id]))
-        self.assertEqual(add_response.status_code, 405)
-        self.assertEqual(remove_response.status_code, 405)
-        self.assertFalse(self.Wishlist.objects.exists())
-
-    def test_wishlist_add_accepts_post_for_active_product(self):
-        self.client.force_login(self.user)
-        response = self.client.post(reverse("add_to_wishlist", args=[self.active_product.id]))
-        self.assertEqual(response.status_code, 302)
-        self.assertTrue(self.Wishlist.objects.filter(user=self.user, product=self.active_product).exists())
-
-    def test_wishlist_rejects_inactive_product(self):
-        self.client.force_login(self.user)
-        response = self.client.post(reverse("add_to_wishlist", args=[self.inactive_product.id]))
-        self.assertEqual(response.status_code, 404)
-        self.assertFalse(self.Wishlist.objects.exists())
-
-    def test_wishlist_redirect_does_not_trust_external_referer(self):
-        self.client.force_login(self.user)
-        for name in ('add_to_wishlist', 'remove_from_wishlist'):
-            with self.subTest(name=name):
-                response = self.client.post(
-                    reverse(name, args=[self.active_product.id]),
-                    HTTP_REFERER='https://attacker.example/phishing',
-                )
-                self.assertEqual(response['Location'], '/')

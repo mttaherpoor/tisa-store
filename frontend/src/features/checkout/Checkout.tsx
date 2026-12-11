@@ -55,7 +55,7 @@ export function Checkout({ draft }: { draft?: CheckoutDraft }) {
     <a href="/accounts/profile/#orders">{translate('View orders and files')}</a>
     <button type="button" onClick={startNewOrder}>{translate('Start a new order')}</button>
   </div>;
-  if (!cart.data.items.length) return <p>{translate('Your cart is empty.')}{' '}<a href="/products/">{translate('Choose a course')}</a></p>;
+  if (!cart.data.items.length) return <p>{translate('Your cart is empty.')}{' '}<a href="/courses/">{translate('Choose a course')}</a></p>;
   return <div className="grid gap-6 md:grid-cols-2">
     <form onSubmit={submit} className="space-y-4">
       <h2 className="text-xl font-bold">{translate('Buyer information')}</h2>

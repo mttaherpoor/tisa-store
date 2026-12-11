@@ -1,5 +1,6 @@
 """Public storefront routes and browser integrations."""
 from django.urls import include, path, re_path
+from apps.pages.views import PublicPageViewSet
 
 from apps.core.auth_views import (
     ReactConfirmEmailView,
@@ -26,7 +27,8 @@ urlpatterns = [
     path('accounts/', include('allauth.urls')),
     path('', include('apps.pages.urls')),
     path('accounts/', include('apps.core.urls')),
-    path('products/', include('apps.products.urls')),
+    path('courses/', PublicPageViewSet.as_view({'get': 'courses'}), name='product-list'),
+    re_path(r'^courses/(?P<slug>[-\w\u0600-\u06FF]+)/$', PublicPageViewSet.as_view({'get': 'course'}), name='product-detail'),
     path('order/', include('apps.orders.urls')),
     path('blog/', include('apps.blog.urls')),
     path('learning/', include('apps.learning.urls')),

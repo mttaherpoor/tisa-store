@@ -6,6 +6,5 @@ app_name='payment'
 
 
 urlpatterns = [
-    path('process/', views.PaymentViewSet.as_view({'get': 'process', 'post': 'process'}), name='payment_process'),
     path('callback/', views.PaymentViewSet.as_view({'get': 'callback', 'post': 'callback'}), name='payment_callback'),
 ]

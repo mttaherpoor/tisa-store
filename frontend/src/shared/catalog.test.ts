@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { formatLocalizedNumber, productUrl } from './catalog';
 it('builds a safely encoded product URL', () => {
-  expect(productUrl('دوره/۱')).toBe('/products/%D8%AF%D9%88%D8%B1%D9%87%2F%DB%B1/');
+  expect(productUrl('دوره/۱')).toBe('/courses/%D8%AF%D9%88%D8%B1%D9%87%2F%DB%B1/');
 });
 it('formats numbers for the selected language', () => {
   expect(formatLocalizedNumber(1200, 'fa')).toBe('۱٬۲۰۰');

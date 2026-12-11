@@ -63,16 +63,15 @@ class PaymentSecurityTests(TestCase):
         session.save()
 
     def test_payment_process_requires_authentication(self):
-        response = self.client.get(reverse("payment:payment_process"))
-        self.assertEqual(response.status_code, 302)
-        self.assertIn(reverse("account_login"), response.url)
+        response = self.client.post('/api/v1/orders/1/pay/')
+        self.assertEqual(response.status_code, 403)
 
     def test_payment_process_rejects_another_users_order(self):
         order = self.create_order(user=self.other_user)
         self.client.force_login(self.user)
         self.set_order_session(order)
 
-        response = self.client.get(reverse("payment:payment_process"))
+        response = self.client.post(f'/api/v1/orders/{order.pk}/pay/')
 
         self.assertEqual(response.status_code, 404)
 
@@ -86,10 +85,10 @@ class PaymentSecurityTests(TestCase):
             raise_for_status=Mock(),
         )
 
-        response = self.client.get(reverse("payment:payment_process"))
+        response = self.client.post(f'/api/v1/orders/{order.pk}/pay/')
 
-        self.assertEqual(response.status_code, 302)
-        self.assertIn("StartPay/authority-1", response.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("StartPay/authority-1", response.data['payment_url'])
         order.refresh_from_db()
         self.assertEqual(order.zarinpal_authority, "authority-1")
         self.assertEqual(post.call_args.kwargs["timeout"], 10)
@@ -101,9 +100,9 @@ class PaymentSecurityTests(TestCase):
         self.client.force_login(self.user)
         self.set_order_session(order)
 
-        response = self.client.get(reverse("payment:payment_process"))
+        response = self.client.post(f'/api/v1/orders/{order.pk}/pay/')
 
-        self.assertRedirects(response, reverse("order_create"))
+        self.assertGreaterEqual(response.status_code, 400)
         order.refresh_from_db()
         self.assertEqual(order.zarinpal_authority, "")
 
@@ -156,19 +155,19 @@ class PaymentSecurityTests(TestCase):
 class GatewayModeTests(TestCase):
     @override_settings(DEBUG=False, ZARINPAL_SANDBOX=True)
     def test_sandbox_can_be_enabled_without_debug(self):
-        from apps.payment.views import _zarinpal_method
+        from apps.payment.callback_helpers import _zarinpal_method
 
         self.assertEqual(_zarinpal_method(), 'sandbox')
 
     @override_settings(DEBUG=True, ZARINPAL_SANDBOX=False)
     def test_sandbox_can_be_disabled_with_debug(self):
-        from apps.payment.views import _zarinpal_method
+        from apps.payment.callback_helpers import _zarinpal_method
 
         self.assertEqual(_zarinpal_method(), 'payment')
 
     @override_settings(DEBUG=True, ZARINPAL_SANDBOX=None)
     def test_unset_mode_preserves_debug_fallback(self):
-        from apps.payment.views import _zarinpal_method
+        from apps.payment.callback_helpers import _zarinpal_method
 
         self.assertEqual(_zarinpal_method(), 'sandbox')
 
@@ -187,7 +186,7 @@ class PaymentAttemptTests(PaymentSecurityTests):
         order = self.create_order()
         self.client.force_login(self.user)
         self.set_order_session(order)
-        self.client.get(reverse('payment:payment_process'))
+        self.client.post(f'/api/v1/orders/{order.pk}/pay/')
         post.assert_called_once()
 
     @patch('apps.payment.services.requests.post')
@@ -198,7 +197,7 @@ class PaymentAttemptTests(PaymentSecurityTests):
         post.return_value = Mock(raise_for_status=Mock(), json=Mock(return_value={'data': {'code': 100, 'authority': 'new-authority'}}))
         self.client.force_login(self.user)
         self.set_order_session(order)
-        self.client.get(reverse('payment:payment_process'))
+        self.client.post(f'/api/v1/orders/{order.pk}/pay/')
         self.assertEqual(list(PaymentAttempt.objects.filter(order=order).values_list('status', flat=True)), ['cancelled', 'ready'])
         post.assert_called_once()
 
@@ -208,8 +207,8 @@ class PaymentAttemptTests(PaymentSecurityTests):
         order = self.create_order()
         self.client.force_login(self.user)
         self.set_order_session(order)
-        self.client.get(reverse('payment:payment_process'))
-        self.client.get(reverse('payment:payment_process'))
+        self.client.post(f'/api/v1/orders/{order.pk}/pay/')
+        self.client.post(f'/api/v1/orders/{order.pk}/pay/')
         self.assertEqual(PaymentAttempt.objects.get(order=order).status, 'unknown')
         post.assert_called_once()
 
@@ -235,8 +234,8 @@ class PaymentAttemptTests(PaymentSecurityTests):
         self.set_order_session(order)
         post.side_effect = [Mock(raise_for_status=Mock(), json=Mock(return_value={'errors': {'code': -9}})),
                             Mock(raise_for_status=Mock(), json=Mock(return_value={'data': {'code': 100, 'authority': 'second'}}))]
-        self.client.get(reverse('payment:payment_process'))
-        self.client.get(reverse('payment:payment_process'))
+        self.client.post(f'/api/v1/orders/{order.pk}/pay/')
+        self.client.post(f'/api/v1/orders/{order.pk}/pay/')
         self.assertEqual(list(PaymentAttempt.objects.filter(order=order).values_list('status', flat=True)), ['failed', 'ready'])
 
     @patch('apps.payment.views.requests.post')
@@ -249,7 +248,7 @@ class PaymentAttemptTests(PaymentSecurityTests):
         post.return_value.json.return_value = {'data': {'code': 100, 'authority': 'replacement'}}
         self.client.force_login(self.user)
         self.set_order_session(order)
-        self.client.get(reverse('payment:payment_process'))
+        self.client.post(f'/api/v1/orders/{order.pk}/pay/')
         self.assertEqual(PaymentAttempt.objects.get(authority='replacement').status, 'ready')
 
     @patch('apps.payment.views.requests.post')
@@ -286,7 +285,7 @@ class PaymentAttemptTests(PaymentSecurityTests):
         self.assertTrue(order.payment_review_required)
         self.client.force_login(self.user)
         self.set_order_session(order)
-        self.client.get(reverse('payment:payment_process'))
+        self.client.post(f'/api/v1/orders/{order.pk}/pay/')
         self.assertEqual(PaymentAttempt.objects.filter(order=order).count(), 2)
         self.assertEqual(PaymentAttempt.objects.get(authority='old-late').status, 'cancelled')
         post.assert_not_called()

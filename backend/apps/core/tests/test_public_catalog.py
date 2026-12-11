@@ -28,16 +28,16 @@ class PublicCatalogTests(TestCase):
         self.client = APIClient()
 
     def test_private_content_is_hidden_even_by_slug(self):
-        for resource in ("products", "learning-paths"):
+        for resource in ("courses", "learning-paths"):
             self.assertEqual(self.client.get(f"/api/v1/{resource}/hidden/").status_code, 404)
         self.assertEqual(self.client.get("/api/v1/posts/drf/").status_code, 404)
-        self.assertEqual(self.client.get("/api/v1/products/").data["count"], 1)
+        self.assertEqual(self.client.get("/api/v1/courses/").data["count"], 1)
         self.assertEqual(self.client.get("/api/v1/posts/").data["count"], 1)
         data = self.client.get("/api/v1/learning-paths/path/").data
         self.assertIsNone(data["steps"][0]["course"])
 
     def test_public_endpoints_are_paginated_and_read_only(self):
-        for resource in ("products", "product-categories", "posts", "blog-categories", "learning-paths", "faqs"):
+        for resource in ("courses", "course-categories", "posts", "blog-categories", "learning-paths", "faqs"):
             url = f"/api/v1/{resource}/"
             response = self.client.get(url, {"page_size": 1})
             self.assertEqual(response.status_code, 200)
@@ -45,10 +45,10 @@ class PublicCatalogTests(TestCase):
             expected_status = 403 if resource == 'blog-categories' else 405
             self.assertEqual(self.client.post(url, {}).status_code, expected_status)
         for method in (self.client.put, self.client.patch, self.client.delete):
-            self.assertEqual(method("/api/v1/products/public/").status_code, 405)
+            self.assertEqual(method("/api/v1/courses/public/").status_code, 405)
 
     def test_filters_and_validation(self):
-        url = "/api/v1/products/"
+        url = "/api/v1/courses/"
         self.assertEqual(self.client.get(url, {"search": "missing"}).data["count"], 0)
         self.assertEqual(self.client.get(url, {"category": self.category.pk}).data["count"], 1)
         self.assertEqual(self.client.get(url, {"category": "invalid"}).status_code, 400)
@@ -57,13 +57,13 @@ class PublicCatalogTests(TestCase):
     def test_product_filters_accept_legacy_category_title_and_description_search(self):
         self.product.description = 'Distinctive mapping lesson'
         self.product.save()
-        url = '/api/v1/products/'
+        url = '/api/v1/courses/'
         self.assertEqual(self.client.get(url, {'category_title': 'Courses', 'search': 'mapping'}).data['count'], 1)
         self.assertEqual(self.client.get(url, {'category_title': 'Missing'}).data['count'], 0)
 
     def test_query_count_stays_bounded(self):
         with self.assertNumQueries(2):
-            self.assertEqual(self.client.get("/api/v1/products/").status_code, 200)
+            self.assertEqual(self.client.get("/api/v1/courses/").status_code, 200)
         with self.assertNumQueries(3):
             self.assertEqual(self.client.get("/api/v1/learning-paths/").status_code, 200)
 

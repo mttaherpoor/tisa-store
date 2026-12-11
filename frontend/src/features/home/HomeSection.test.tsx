@@ -6,7 +6,7 @@ vi.mock('axios', () => ({ default: { create: () => ({ get }) } }));
 import { HomeSection } from './HomeSection';
 afterEach(() => { cleanup(); get.mockReset(); });
 function renderSection(kind: 'products' | 'faqs' = 'products', locale = 'fa') {
-  return render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><HomeSection kind={kind} endpoint="/api/v1/products/" detailBase="/products/" locale={locale} /></QueryClientProvider>);
+  return render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><HomeSection kind={kind} endpoint="/api/v1/courses/" detailBase="/courses/" locale={locale} /></QueryClientProvider>);
 }
 describe('home API sections', () => {
   it('shows loading while waiting', () => {
@@ -17,7 +17,7 @@ describe('home API sections', () => {
   it('renders a real product link and localized price', async () => {
     get.mockResolvedValue({ data: { results: [{ id: 1, title: 'GIS', slug: 'gis', price: 1200, short_description: 'Learn GIS', image: null }] } });
     renderSection();
-    expect(await screen.findByRole('link')).toHaveAttribute('href', '/products/gis/');
+    expect(await screen.findByRole('link')).toHaveAttribute('href', '/courses/gis/');
     expect(screen.getByText(/۱٬۲۰۰/)).toHaveTextContent('تومان');
   });
   it('shows an empty state', async () => {

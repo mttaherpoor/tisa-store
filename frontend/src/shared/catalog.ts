@@ -1,5 +1,5 @@
 export function productUrl(slug: string): string {
-  return `/products/${encodeURIComponent(slug)}/`;
+  return `/courses/${encodeURIComponent(slug)}/`;
 }
 
 export function formatLocalizedNumber(value: number, language: 'fa' | 'en'): string {

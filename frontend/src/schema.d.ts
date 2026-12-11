@@ -116,6 +116,90 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/course-categories/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["course_categories_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/course-categories/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["course_categories_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/courses/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description List approved comments and accept moderated submissions on a public object. */
+        get: operations["courses_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/courses/{slug}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description List approved comments and accept moderated submissions on a public object. */
+        get: operations["courses_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/courses/{slug}/comments/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description List approved comments and accept moderated submissions on a public object. */
+        get: operations["courses_comments_retrieve"];
+        put?: never;
+        /** @description List approved comments and accept moderated submissions on a public object. */
+        post: operations["courses_comments_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/faqs/": {
         parameters: {
             query?: never;
@@ -398,90 +482,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/product-categories/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["product_categories_list"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/product-categories/{id}/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["product_categories_retrieve"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/products/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @description List approved comments and accept moderated submissions on a public object. */
-        get: operations["products_list"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/products/{slug}/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @description List approved comments and accept moderated submissions on a public object. */
-        get: operations["products_retrieve"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/products/{slug}/comments/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @description List approved comments and accept moderated submissions on a public object. */
-        get: operations["products_comments_retrieve"];
-        put?: never;
-        /** @description List approved comments and accept moderated submissions on a public object. */
-        post: operations["products_comments_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/ready/": {
         parameters: {
             query?: never;
@@ -627,14 +627,16 @@ export interface components {
             question: string;
             /** پاسخ */
             answer: string;
-            /** ترتیب نمایش */
+            /**
+             * ترتیب نمایش
+             * Format: int64
+             */
             order?: number;
         };
         ManagedPost: {
             readonly id: number;
             title: string;
             slug?: string;
-            /** Post description */
             text: string;
             category?: number;
             status: components["schemas"]["ManagedPostStatusEnum"];
@@ -681,6 +683,7 @@ export interface components {
             readonly title: string;
             readonly slug: string;
             readonly quantity: number;
+            /** Format: int64 */
             price: number;
         };
         PaginatedBlogCategoryList: {
@@ -868,7 +871,6 @@ export interface components {
             readonly id?: number;
             title?: string;
             slug?: string;
-            /** Post description */
             text?: string;
             category?: number;
             status?: components["schemas"]["ManagedPostStatusEnum"];
@@ -912,7 +914,6 @@ export interface components {
             readonly id: number;
             slug: string;
             title: string;
-            /** Post description */
             text: string;
             readonly category: components["schemas"]["BlogCategory"];
             is_free_resource?: boolean;
@@ -936,6 +937,7 @@ export interface components {
             short_description?: string;
             /** Product description */
             description: string;
+            /** Format: int64 */
             price?: number;
             /**
              * Product Image
@@ -989,6 +991,7 @@ export interface components {
             readonly id: number;
             title: string;
             description?: string;
+            /** Format: int64 */
             order?: number;
             readonly course: {
                 [key: string]: unknown;
@@ -997,6 +1000,7 @@ export interface components {
             is_project?: boolean;
             /** @description Optional step in the learning path. */
             is_optional?: boolean;
+            /** Format: int64 */
             estimated_hours?: number;
             /** Format: uri */
             resource_url?: string;
@@ -1245,6 +1249,151 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ContactMessageResponse"];
+                };
+            };
+        };
+    };
+    course_categories_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedProductCategoryList"];
+                };
+            };
+        };
+    };
+    course_categories_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this category. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductCategory"];
+                };
+            };
+        };
+    };
+    courses_list: {
+        parameters: {
+            query?: {
+                category?: number;
+                category_title?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedProductList"];
+                };
+            };
+        };
+    };
+    courses_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Product"];
+                };
+            };
+        };
+    };
+    courses_comments_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedProductComments"];
+                };
+            };
+        };
+    };
+    courses_comments_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProductComment"];
+                "application/x-www-form-urlencoded": components["schemas"]["ProductComment"];
+                "multipart/form-data": components["schemas"]["ProductComment"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductComment"];
                 };
             };
         };
@@ -1791,150 +1940,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PostComment"];
-                };
-            };
-        };
-    };
-    product_categories_list: {
-        parameters: {
-            query?: {
-                /** @description A page number within the paginated result set. */
-                page?: number;
-                /** @description Number of results to return per page. */
-                page_size?: number;
-                /** @description A search term. */
-                search?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedProductCategoryList"];
-                };
-            };
-        };
-    };
-    product_categories_retrieve: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description A unique integer value identifying this category. */
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProductCategory"];
-                };
-            };
-        };
-    };
-    products_list: {
-        parameters: {
-            query?: {
-                category?: number;
-                /** @description A page number within the paginated result set. */
-                page?: number;
-                /** @description Number of results to return per page. */
-                page_size?: number;
-                /** @description A search term. */
-                search?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedProductList"];
-                };
-            };
-        };
-    };
-    products_retrieve: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Product"];
-                };
-            };
-        };
-    };
-    products_comments_retrieve: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedProductComments"];
-                };
-            };
-        };
-    };
-    products_comments_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ProductComment"];
-                "application/x-www-form-urlencoded": components["schemas"]["ProductComment"];
-                "multipart/form-data": components["schemas"]["ProductComment"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProductComment"];
                 };
             };
         };

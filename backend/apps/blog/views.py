@@ -4,213 +4,27 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAdminUser, IsAuthenticated
 
-from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.core.exceptions import PermissionDenied
+from django.forms import Form
 from django.middleware.csrf import get_token
-from django.shortcuts import get_object_or_404
-from django.urls import reverse_lazy
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.decorators import method_decorator
 from django.utils.translation import gettext as _
-from django.views import generic
+from django.views.decorators.csrf import csrf_protect
+from django.views.generic.list import MultipleObjectMixin
 
 from typing import ClassVar
 
 from config.comment_api import CommentActionMixin
 from config.viewsets import PublicViewSet
 
-from .forms import CategoryForm, CommentForm, PostForm
-from .models import Category, Category as BlogCategory, Comment, Post
+from .forms import CategoryForm, PostForm
+from .models import Category as BlogCategory, Post
 from .serializers import BlogCategorySerializer, ManagedPostSerializer, PostCommentSerializer, PostSerializer
 
 
-class PostListView(generic.ListView):
-    model = Post
-    template_name = "react_page.html"
-    context_object_name = "post_list"
-    paginate_by = 9
-
-
-    # def get_queryset(self):
-    #     return Post.objects.filter(status="pub").order_by(
-    #         "-datetime_modified"
-    #     )  # - desc
-
-    def get_queryset(self):
-        queryset = Post.objects.filter(status="pub").order_by("-datetime_modified")
-        category_name = self.request.GET.get("category")  # <-- from URL query (?category=)
-
-        if category_name:
-            queryset = queryset.filter(category__name=category_name)
-        if self.request.GET.get("free_resources") == "true":
-            queryset = queryset.filter(is_free_resource=True)
-
-        return queryset
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context["categories"] = Category.objects.all()
-        context["selected_category"] = self.request.GET.get("category", "")
-        context.update(react_page="blog-list", react_page_title=_("Posts"))
-        return context
-
-
-class PostDetailView(generic.DetailView):
-    model = Post
-    template_name = "react_page.html"
-    context_object_name = "post"
-
-    def get_queryset(self):
-        return Post.objects.filter(status="pub")
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context["comment_form"] = CommentForm()
-        context["comments"] = Comment.objects.filter(post=self.object, active=True)
-        context.update(react_page="blog-detail", react_page_title=self.object.title, react_blog_slug=self.object.slug)
-        context.update(react_blog_author=str(self.object.author), react_blog_pdf=self.object.pdf.url if self.object.pdf else '',
-                       react_blog_pdf_name=self.object.pdf_filename)
-        return context
-
-
-
-class PostEditorContext:
-    template_name = "react_page.html"
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        form = context["form"]
-        context.update(
-            react_page="blog-editor",
-            react_page_title=_("Edit post") if self.object else _("Create post"),
-            react_editor_form=form,
-            react_data={
-                "editing": self.object is not None,
-                "staff": self.request.user.is_staff,
-                "csrfToken": get_token(self.request),
-                "values": {name: form[name].value() for name in ("title", "slug", "category", "status", "is_free_resource")},
-                "categories": list(Category.objects.values("id", "name").order_by("name", "pk")),
-                "errors": [str(error) for errors in form.errors.values() for error in errors],
-                "pdfName": self.object.pdf_filename if self.object else "",
-            },
-        )
-        return context
-
-
-class PostCreateView(LoginRequiredMixin, UserPassesTestMixin, PostEditorContext, generic.CreateView):
-    form_class = PostForm
-
-    def form_valid(self, form):
-        form.instance.author = self.request.user
-        return super().form_valid(form)
-
-
-    def test_func(self):
-        return self.request.user.is_staff
-
-
-class PostUpdateView(LoginRequiredMixin, UserPassesTestMixin, PostEditorContext, generic.UpdateView):
-    model = Post
-    form_class = PostForm
-
-    def test_func(self):
-        post = self.get_object()
-
-        return self.request.user == post.author or self.request.user.is_superuser
-
-
-class PostDeleteView(LoginRequiredMixin, UserPassesTestMixin, generic.DeleteView):
-    model = Post
-    template_name = "react_page.html"
-    success_url = reverse_lazy("post-list")
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context.update(react_page="blog-delete", react_page_title=_("Delete post"),
-                       react_delete_title=self.object.title, react_delete_url=self.object.get_absolute_url(),
-                       react_csrf_token=get_token(self.request))
-        return context
-
-    def test_func(self):
-        post = self.get_object()
-
-        return self.request.user == post.author or self.request.user.is_superuser
-
-
-# class CommentCreateView(generic.CreateView):
-#     model = Comment
-#     form_class = CommentForm
-
-#     # def get_success_url(self):
-#     #     return reverse('product-list')
-
-#     def form_valid1(self, form):
-#         obj = form.save(commit=False)
-#         obj.author = self.request.user
-
-#         post_slug = self.kwargs["slug"]
-#         post = get_object_or_404(Post, slug=post_slug)
-#         obj.post = post
-#         # obj.save()
-
-#         # return redirect(post.get_absolute_url())
-#         return super().form_valid(form)
-
-
-#     def form_valid(self, form):
-#         post = get_object_or_404(Post, slug=self.kwargs["slug"])
-#         comment = form.save(commit=False)
-#         comment.author = self.request.user
-#         comment.post = post
-#         comment.save()
-#         messages.success(self.request, _("Comment successfully created"))
-#         return redirect(post.get_absolute_url())
-
-
-
-@method_decorator(login_required, name="dispatch")
-class CommentCreateView(generic.CreateView):
-    model = Comment
-    form_class = CommentForm
-
-    # def get_success_url(self):
-    #     return reverse('product-list')
-
-    def form_valid(self, form):
-        obj = form.save(commit=False)
-        obj.author = self.request.user
-
-        post_slug = self.kwargs["slug"]
-        post = get_object_or_404(Post, slug=post_slug, status="pub")
-        obj.post = post
-
-        messages.success(self.request, _("Comment successfully created"))
-
-        return super().form_valid(form)
-
-class CategoryCreateView(LoginRequiredMixin, UserPassesTestMixin, generic.CreateView):
-    form_class = CategoryForm
-    template_name = "react_page.html"
-    success_url = reverse_lazy("post-create")
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context.update(react_page="blog-category-create", react_page_title=_("Create category"))
-        if context['form'].errors:
-            context['react_category_error'] = ' '.join(context['form'].errors.get_json_data()[key][0]['message'] for key in context['form'].errors)
-        return context
-
-    # def form_valid(self, form):
-
-    #     return redirect(self.request.META.get('HTTP_REFERER', '/'))
-
-
-    def test_func(self):
-        return self.request.user.is_staff
-
-
 # Public read-only API
-
 @extend_schema_view(
     list=extend_schema(parameters=[OpenApiParameter("category", int), OpenApiParameter("free_resources", bool)]),
 )
@@ -285,3 +99,120 @@ class ManagedPostViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(author=self.request.user)
+
+
+class BlogPageViewSet(MultipleObjectMixin, viewsets.ViewSet):
+    schema = None
+    throttle_classes = []
+    paginate_by = 9
+    context_object_name = "post_list"
+
+    def list(self, request, category_name=None):
+        posts = Post.objects.filter(status="pub").order_by("-datetime_modified")
+        category = request.GET.get("category", "")
+        if category:
+            posts = posts.filter(category__name=category)
+        if request.GET.get("free_resources") == "true":
+            posts = posts.filter(is_free_resource=True)
+        context = self.get_context_data(object_list=posts)
+        context.update(
+            categories=BlogCategory.objects.all(),
+            selected_category=category,
+            react_page="blog-list",
+            react_page_title=_("Posts"),
+        )
+        return render(request, "react_page.html", context)
+
+    def retrieve(self, request, slug):
+        post = get_object_or_404(Post.objects.select_related("author"), slug=slug, status="pub")
+        return render(request, "react_page.html", {
+            "post": post,
+            "react_page": "blog-detail",
+            "react_page_title": post.title,
+            "react_blog_slug": post.slug,
+            "react_blog_author": str(post.author),
+            "react_blog_pdf": post.pdf.url if post.pdf else "",
+            "react_blog_pdf_name": post.pdf_filename,
+        })
+
+
+@method_decorator(csrf_protect, name="dispatch")
+@method_decorator(login_required, name="dispatch")
+class BlogEditorPageViewSet(viewsets.ViewSet):
+    schema = None
+    throttle_classes = []
+
+    def create_post(self, request):
+        if not request.user.is_staff:
+            raise PermissionDenied
+        return self.edit_form(request)
+
+    def update_post(self, request, pk):
+        return self.edit_form(request, self.editable_post(request, pk))
+
+    def delete_post(self, request, pk):
+        post = self.editable_post(request, pk)
+        form = Form(request.POST if request.method == "POST" else None)
+        if form.is_bound and form.is_valid():
+            post.delete()
+            return redirect("post-list")
+        return render(request, "react_page.html", {
+            "post": post,
+            "form": form,
+            "react_page": "blog-delete",
+            "react_page_title": _("Delete post"),
+            "react_delete_title": post.title,
+            "react_delete_url": post.get_absolute_url(),
+            "react_csrf_token": get_token(request),
+        })
+
+    def create_category(self, request):
+        if not request.user.is_staff:
+            raise PermissionDenied
+        form = CategoryForm(request.POST if request.method == "POST" else None)
+        if form.is_bound and form.is_valid():
+            form.save()
+            return redirect("post-create")
+        return render(request, "react_page.html", {
+            "form": form,
+            "react_page": "blog-category-create",
+            "react_page_title": _("Create category"),
+            "react_category_error": " ".join(
+                error["message"] for errors in form.errors.get_json_data().values() for error in errors
+            ),
+        })
+
+    def editable_post(self, request, pk):
+        post = get_object_or_404(Post, pk=pk)
+        if request.user.pk != post.author_id and not request.user.is_superuser:
+            raise PermissionDenied
+        return post
+
+    def edit_form(self, request, post=None):
+        form_kwargs = {"instance": post}
+        if request.method == "POST":
+            form_kwargs.update(data=request.POST, files=request.FILES)
+        form = PostForm(**form_kwargs)
+        if form.is_bound and form.is_valid():
+            if post is None:
+                form.instance.author = request.user
+            return redirect(form.save())
+        return render(request, "react_page.html", {
+            "post": post,
+            "form": form,
+            "react_page": "blog-editor",
+            "react_page_title": _("Edit post") if post else _("Create post"),
+            "react_editor_form": form,
+            "react_data": {
+                "editing": post is not None,
+                "staff": request.user.is_staff,
+                "csrfToken": get_token(request),
+                "values": {
+                    name: form[name].value()
+                    for name in ("title", "slug", "category", "status", "is_free_resource")
+                },
+                "categories": list(BlogCategory.objects.values("id", "name").order_by("name", "pk")),
+                "errors": [str(error) for errors in form.errors.values() for error in errors],
+                "pdfName": post.pdf_filename if post else "",
+            },
+        })

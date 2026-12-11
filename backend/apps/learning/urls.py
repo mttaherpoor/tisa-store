@@ -1,8 +1,8 @@
 from django.urls import path
 
-from .views import LearningPathDetailView, LearningPathListView
+from .views import LearningPageViewSet
 
 urlpatterns = [
-    path("", LearningPathListView.as_view(), name="learning_path_list"),
-    path("<slug:slug>/", LearningPathDetailView.as_view(), name="learning_path_detail"),
+    path("", LearningPageViewSet.as_view({"get": "list"}), name="learning_path_list"),
+    path("<slug:slug>/", LearningPageViewSet.as_view({"get": "retrieve"}), name="learning_path_detail"),
 ]

@@ -4,7 +4,7 @@ import { formatLocalizedNumber } from '../../shared/catalog';
 import './home.css';
 
 export function HomePage({ locale = storefrontLocale() }: { locale?: string }) {
-  const courses = useHomeSectionQuery('products', '/api/v1/products/?page_size=3', locale);
+  const courses = useHomeSectionQuery('products', '/api/v1/courses/?page_size=3', locale);
   const resources = useHomeSectionQuery('posts', '/api/v1/posts/?page_size=3&free_resources=true', locale);
   const language = locale.startsWith('fa') ? 'fa' : 'en';
   const count = (value: number | undefined) => value === undefined ? '—' : formatLocalizedNumber(value, language);
@@ -21,7 +21,7 @@ export function HomePage({ locale = storefrontLocale() }: { locale?: string }) {
         {translate("Master GIS, Spatial Analysis, Python for GIS and Spatial Decision Support through real-world urban projects, professional workflows and practical datasets.", locale)}
       </p>
       <div className="d-flex gap-3 flex-wrap">
-        <a href="/products/" className="btn rounded-xl! border-blue-800! bg-blue-800! px-4 py-3 font-semibold! text-white! hover:bg-blue-900! dark:border-sky-300! dark:bg-sky-300! dark:text-slate-950! dark:hover:bg-sky-200!">
+        <a href="/courses/" className="btn rounded-xl! border-blue-800! bg-blue-800! px-4 py-3 font-semibold! text-white! hover:bg-blue-900! dark:border-sky-300! dark:bg-sky-300! dark:text-slate-950! dark:hover:bg-sky-200!">
           {translate("Explore Academy", locale)}
         </a>
         <a href="/blog/?free_resources=true" className="btn rounded-xl! border-slate-500! bg-white/70! px-4 py-3 font-semibold! text-slate-900! hover:bg-white! dark:border-slate-400! dark:bg-slate-900/70! dark:text-slate-100! dark:hover:bg-slate-800!">
@@ -225,7 +225,7 @@ export function HomePage({ locale = storefrontLocale() }: { locale?: string }) {
 
 <section className="py-5"><div className="container">
   <h2 className="text-center display-5 fw-bold mb-5">{translate("Professional Courses", locale)}</h2>
-  <HomeSection kind="products" endpoint="/api/v1/products/?page_size=3" detailBase="/products/" locale={locale} />
+  <HomeSection kind="products" endpoint="/api/v1/courses/?page_size=3" detailBase="/courses/" locale={locale} />
 </div></section>
 <section className="py-5 bg-slate-50 dark:bg-slate-900"><div className="container">
   <h2 className="text-center display-5 fw-bold mb-5">{translate("Frequently Asked Questions", locale)}</h2>
@@ -242,7 +242,7 @@ export function HomePage({ locale = storefrontLocale() }: { locale?: string }) {
       {translate("Learn GIS, Spatial Analysis, Python for GIS and Spatial Decision Support through practical projects.", locale)}
     </p>
 
-    <a href="/products/" className="btn btn-success btn-lg px-5 py-3"> {translate("Explore the Academy", locale)} </a>
+    <a href="/courses/" className="btn btn-success btn-lg px-5 py-3"> {translate("Explore the Academy", locale)} </a>
   </div>
 </section></>;
 }

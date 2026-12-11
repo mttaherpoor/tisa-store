@@ -28,6 +28,6 @@ export function Cart() {
     </article>)}
     <p className="text-lg font-bold" aria-live="polite">{t.total} {format(query.data.total_price)} {t.currency}</p>
     {!!query.data.items.length && <div className="flex flex-wrap items-center gap-4"><button disabled={mutation.isPending} onClick={() => mutation.mutate({ method: 'delete', url: '/api/v1/cart/clear/' })}>{t.clear}</button><a className="btn btn-success" href="/order/create/">{t.checkout}</a></div>}
-    <a href="/products/">{t.browse}</a>
+    <a href="/courses/">{t.browse}</a>
   </div>;
 }

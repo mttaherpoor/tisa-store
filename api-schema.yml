@@ -214,6 +214,185 @@ paths:
               schema:
                 $ref: '#/components/schemas/ContactMessageResponse'
           description: ''
+  /api/v1/course-categories/:
+    get:
+      operationId: course_categories_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - course-categories
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedProductCategoryList'
+          description: ''
+  /api/v1/course-categories/{id}/:
+    get:
+      operationId: course_categories_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this category.
+        required: true
+      tags:
+      - course-categories
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductCategory'
+          description: ''
+  /api/v1/courses/:
+    get:
+      operationId: courses_list
+      description: List approved comments and accept moderated submissions on a public
+        object.
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: integer
+      - in: query
+        name: category_title
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - courses
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedProductList'
+          description: ''
+  /api/v1/courses/{slug}/:
+    get:
+      operationId: courses_retrieve
+      description: List approved comments and accept moderated submissions on a public
+        object.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - courses
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+  /api/v1/courses/{slug}/comments/:
+    get:
+      operationId: courses_comments_retrieve
+      description: List approved comments and accept moderated submissions on a public
+        object.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - courses
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedProductComments'
+          description: ''
+    post:
+      operationId: courses_comments_create
+      description: List approved comments and accept moderated submissions on a public
+        object.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - courses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductComment'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProductComment'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProductComment'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductComment'
+          description: ''
   /api/v1/faqs/:
     get:
       operationId: faqs_list
@@ -804,181 +983,6 @@ paths:
               schema:
                 $ref: '#/components/schemas/PostComment'
           description: ''
-  /api/v1/product-categories/:
-    get:
-      operationId: product_categories_list
-      parameters:
-      - name: page
-        required: false
-        in: query
-        description: A page number within the paginated result set.
-        schema:
-          type: integer
-      - name: page_size
-        required: false
-        in: query
-        description: Number of results to return per page.
-        schema:
-          type: integer
-      - name: search
-        required: false
-        in: query
-        description: A search term.
-        schema:
-          type: string
-      tags:
-      - product-categories
-      security:
-      - cookieAuth: []
-      - {}
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PaginatedProductCategoryList'
-          description: ''
-  /api/v1/product-categories/{id}/:
-    get:
-      operationId: product_categories_retrieve
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: integer
-        description: A unique integer value identifying this category.
-        required: true
-      tags:
-      - product-categories
-      security:
-      - cookieAuth: []
-      - {}
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ProductCategory'
-          description: ''
-  /api/v1/products/:
-    get:
-      operationId: products_list
-      description: List approved comments and accept moderated submissions on a public
-        object.
-      parameters:
-      - in: query
-        name: category
-        schema:
-          type: integer
-      - name: page
-        required: false
-        in: query
-        description: A page number within the paginated result set.
-        schema:
-          type: integer
-      - name: page_size
-        required: false
-        in: query
-        description: Number of results to return per page.
-        schema:
-          type: integer
-      - name: search
-        required: false
-        in: query
-        description: A search term.
-        schema:
-          type: string
-      tags:
-      - products
-      security:
-      - cookieAuth: []
-      - {}
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PaginatedProductList'
-          description: ''
-  /api/v1/products/{slug}/:
-    get:
-      operationId: products_retrieve
-      description: List approved comments and accept moderated submissions on a public
-        object.
-      parameters:
-      - in: path
-        name: slug
-        schema:
-          type: string
-        required: true
-      tags:
-      - products
-      security:
-      - cookieAuth: []
-      - {}
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Product'
-          description: ''
-  /api/v1/products/{slug}/comments/:
-    get:
-      operationId: products_comments_retrieve
-      description: List approved comments and accept moderated submissions on a public
-        object.
-      parameters:
-      - in: path
-        name: slug
-        schema:
-          type: string
-        required: true
-      tags:
-      - products
-      security:
-      - cookieAuth: []
-      - {}
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PaginatedProductComments'
-          description: ''
-    post:
-      operationId: products_comments_create
-      description: List approved comments and accept moderated submissions on a public
-        object.
-      parameters:
-      - in: path
-        name: slug
-        schema:
-          type: string
-        required: true
-      tags:
-      - products
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ProductComment'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/ProductComment'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/ProductComment'
-        required: true
-      security:
-      - cookieAuth: []
-      responses:
-        '201':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ProductComment'
-          description: ''
   /api/v1/ready/:
     get:
       operationId: api_readiness
@@ -1290,8 +1294,9 @@ components:
           title: پاسخ
         order:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
           title: ترتیب نمایش
       required:
       - answer
@@ -1312,7 +1317,6 @@ components:
           pattern: ^[-\w]+$
         text:
           type: string
-          title: Post description
         category:
           type: integer
         status:
@@ -1420,8 +1424,9 @@ components:
           readOnly: true
         price:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
       required:
       - id
       - price
@@ -1741,7 +1746,6 @@ components:
           pattern: ^[-\w]+$
         text:
           type: string
-          title: Post description
         category:
           type: integer
         status:
@@ -1845,7 +1849,6 @@ components:
           maxLength: 100
         text:
           type: string
-          title: Post description
         category:
           allOf:
           - $ref: '#/components/schemas/BlogCategory'
@@ -1913,8 +1916,9 @@ components:
           title: Product description
         price:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         image:
           type: string
           format: uri
@@ -2045,8 +2049,9 @@ components:
           type: string
         order:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         course:
           type: object
           additionalProperties: {}
@@ -2060,8 +2065,9 @@ components:
           description: Optional step in the learning path.
         estimated_hours:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         resource_url:
           type: string
           format: uri

@@ -7,7 +7,7 @@ import { CourseSearch } from '../features/products/CourseSearch';
 const site = '/';
 const links = [
   ['', 'Home', House],
-  ['products/', 'Academy', GraduationCap],
+  ['courses/', 'Academy', GraduationCap],
   ['learning/', 'Learning Paths', Map],
   ['blog/', 'Blog', Newspaper],
   ['aboutus/', 'About Us', Info],
@@ -38,7 +38,7 @@ export function SiteHeader({ host, context = host.dataset }: { host: HTMLElement
   const { accountName, cartCount, freeResources } = context;
   const MenuIcon = open ? X : Menu;
   const path = location.pathname;
-  const showSearch = path !== '/products/' && !/^\/accounts\/(login|signup|password\/reset|confirm-email)\//.test(path);
+  const showSearch = path !== '/courses/' && !/^\/accounts\/(login|signup|password\/reset|confirm-email)\//.test(path);
   return <>
     <div className="bg-slate-900 py-2 text-center text-sm text-slate-100"><div className="container">
       {translate('Free GIS Resources • ArcGIS Academy • Python for GIS • PostGIS • Spatial Decision Support')}

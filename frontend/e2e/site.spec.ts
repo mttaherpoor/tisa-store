@@ -52,7 +52,7 @@ test('frontend serves the prerendered homepage and restores payment notices from
 
 test('language stays Persian across pages with English browser preferences', async ({ page, baseURL }) => {
   await page.context().addCookies([{ name: 'django_language', value: 'en', url: baseURL! }]);
-  for (const path of ['/', '/products/', '/learning/', '/blog/']) {
+  for (const path of ['/', '/courses/', '/learning/', '/blog/']) {
     await page.goto(path);
     await expect(page.locator('html')).toHaveAttribute('lang', 'fa');
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
@@ -142,7 +142,7 @@ test('login, cart and idempotent checkout reach an explicit mocked payment', asy
   await page.locator('[name="password"]').fill('tisa-e2e-only-123');
   await page.locator('form button[type="submit"]').click();
   await page.waitForURL(url => url.pathname === '/');
-  await page.goto('/products/e2e-gis/');
+  await page.goto('/courses/e2e-gis/');
   await expect.poll(() => page.locator('main img').first().evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
   await page.getByRole('button',{name:fa ? 'افزودن به سبد' : 'Add to cart',exact:true}).click();
   await expect(page.getByRole('status')).toHaveText(fa ? 'ثبت شد.' : 'Saved.');
@@ -194,15 +194,15 @@ test('header search shows matching courses and supports submitting the full sear
   expect((await search.boundingBox())?.width).toBeGreaterThan(200);
   await search.fill('E2E GIS');
   const result = page.getByRole('search', { name: label }).getByRole('link', { name: 'E2E GIS Course' });
-  await expect(result).toHaveAttribute('href', '/products/e2e-gis/');
+  await expect(result).toHaveAttribute('href', '/courses/e2e-gis/');
   await search.press('Enter');
-  await expect(page).toHaveURL(url => url.pathname === '/products/' && url.searchParams.get('q') === 'E2E GIS');
+  await expect(page).toHaveURL(url => url.pathname === '/courses/' && url.searchParams.get('q') === 'E2E GIS');
   await expect(page.getByRole('searchbox', { name: label })).toHaveValue('E2E GIS');
 });
 
 test('React catalog filters courses and adds one to the cart', async ({page}, testInfo) => {
   const fa = true;
-  await page.goto('/products/?q=E2E');
+  await page.goto('/courses/?q=E2E');
   await expect(page.getByRole('heading', {name:fa ? 'دوره‌ها' : 'Courses', exact:true})).toBeVisible();
   await expect(page.getByRole('heading', {name:'E2E GIS Course'})).toBeVisible();
   await expect(page.getByRole('searchbox', { name: fa ? 'جستجوی دوره' : 'Search courses' })).toHaveValue('E2E');
@@ -223,7 +223,7 @@ test('React course comments submit for moderation', async ({page}, testInfo) => 
   await page.locator('[name="password"]').fill('tisa-e2e-only-123');
   await page.locator('form button[type="submit"]').click();
   await page.waitForURL(url => url.pathname === '/');
-  await page.goto('/products/e2e-gis/');
+  await page.goto('/courses/e2e-gis/');
   await page.getByLabel(fa ? 'متن دیدگاه' : 'Comment', {exact:true}).fill('A helpful course');
   await page.getByRole('button', {name:fa ? 'ارسال دیدگاه' : 'Submit comment'}).click();
   await expect(page.getByRole('status')).toContainText(fa ? 'پس از تأیید' : 'after moderation');

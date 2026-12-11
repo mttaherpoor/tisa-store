@@ -20,7 +20,7 @@ export function CourseSearch() {
     queryKey: ['course-search', term],
     queryFn: async ({ signal }) => {
       const params = new URLSearchParams({ search: term, page_size: '5' });
-      return (await accountApi.get<SearchResults>(`/api/v1/products/?${params}`, { signal })).data.results;
+      return (await accountApi.get<SearchResults>(`/api/v1/courses/?${params}`, { signal })).data.results;
     },
     enabled: open && term !== '' && term === debounced,
     staleTime: 30_000,
@@ -29,7 +29,7 @@ export function CourseSearch() {
   const showResults = open && term !== '';
 
   return <form
-    action="/products/"
+    action="/courses/"
     role="search"
     aria-label={label}
     className="relative mx-auto flex w-full max-w-3xl items-center gap-2"

@@ -15,15 +15,15 @@ it('uses existing search and category links and preserves filters in pagination'
   get.mockResolvedValue({ data: { results: [product], next: 'next', previous: 'previous' } });
   mount();
   expect(await screen.findByRole('heading', { name: 'GIS' })).toBeInTheDocument();
-  expect(get).toHaveBeenCalledWith('/api/v1/products/?page_size=9&page=2&search=map&category_title=GIS', { signal: expect.any(AbortSignal) });
+  expect(get).toHaveBeenCalledWith('/api/v1/courses/?page_size=9&page=2&search=map&category_title=GIS', { signal: expect.any(AbortSignal) });
   expect(screen.getByLabelText('دسته‌بندی')).toHaveValue('GIS');
   expect(screen.getByRole('link', { name: 'قبلی' })).toHaveAttribute('href', '?q=map&category=GIS&page=1');
   expect(screen.getByRole('link', { name: 'بعدی' })).toHaveAttribute('href', '?q=map&category=GIS&page=3');
-  expect(screen.getByRole('link', { name: /مشاهده دوره/ })).toHaveAttribute('href', '/products/gis/');
+  expect(screen.getByRole('link', { name: /مشاهده دوره/ })).toHaveAttribute('href', '/courses/gis/');
 });
 it('waits for typing to settle and retains the active category while resetting pagination', async () => {
   vi.useFakeTimers();
-  history.replaceState(null, '', '/products/?category=GIS&page=2');
+  history.replaceState(null, '', '/courses/?category=GIS&page=2');
   allPages.mockResolvedValue([{ id: 1, title: 'GIS' }]);
   get.mockResolvedValue({ data: { results: [product], next: null, previous: null } });
   mount();
@@ -38,7 +38,7 @@ it('waits for typing to settle and retains the active category while resetting p
 
   await act(async () => { await vi.advanceTimersByTimeAsync(1); });
   expect(get).toHaveBeenCalledTimes(2);
-  expect(get).toHaveBeenLastCalledWith('/api/v1/products/?page_size=9&page=1&search=geo&category_title=GIS', { signal: expect.any(AbortSignal) });
+  expect(get).toHaveBeenLastCalledWith('/api/v1/courses/?page_size=9&page=1&search=geo&category_title=GIS', { signal: expect.any(AbortSignal) });
   expect(location.search).toBe('?q=geo&category=GIS');
 });
 it('adds a course to the cart using the CSRF bootstrap', async () => {

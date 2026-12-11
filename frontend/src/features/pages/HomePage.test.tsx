@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 
 vi.mock('axios', () => ({ default: { create: () => ({
   get: (url: string) => Promise.resolve({ data: {
-    count: url.includes('/products/') ? 7 : url.includes('/posts/') ? 19 : 0,
+    count: url.includes('/courses/') ? 7 : url.includes('/posts/') ? 19 : 0,
     results: [],
   } }),
 }) } }));

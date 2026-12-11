@@ -30,7 +30,7 @@ pnpm test
 
 Vite writes the build and manifest to `frontend/dist/`. For a local Python server, build the frontend before starting Django and open the server root (`/`). For Docker development, use `docker compose -f docker-compose-dev.yml up --build` with the development environment configured. Open `http://localhost:3000/` for the storefront. Nginx serves the frontend build and forwards API requests on that origin to Django.
 
-The backend and frontend images are built separately. In Docker, Django renders the compatibility document from the read-only template mount and uses the frontend service's stable asset entries. JSON APIs remain under `/api/v1/`, while the storefront uses routes such as `/products/` and `/blog/`.
+The backend and frontend images are built separately. In Docker, Django renders the compatibility document from the read-only template mount and uses the frontend service's stable asset entries. JSON APIs remain under `/api/v1/`, while the storefront uses routes such as `/courses/` and `/blog/`.
 
 Types are generated from the real backend OpenAPI contract:
 
@@ -43,7 +43,7 @@ pnpm types
 
 Commit both `api-schema.yml` and `src/schema.d.ts` when the API changes. Authenticated requests share session cookies. Mutations send the current Django CSRF token.
 
-Phase 6 also mounts React panels inside the existing account tabs. The cart and checkout pages render their main content in React through the shared Django page shell; JavaScript and a built frontend are required for these pages. The legacy checkout POST remains available for compatibility. Password changes retain their existing Django flow. Product actions use `/api/v1/cart/` and `/api/v1/wishlist/`. All mutations read the current CSRF cookie immediately before sending the request. The cart GET initializes the guest session/CSRF cookie. Profile email and username are read-only in this API; email changes continue through the existing account flow. Profile images retain the 5 MB backend validation. Ticket responses and statuses are read-only; only subject/message can be submitted. Account lists follow pagination until all pages are loaded.
+Phase 6 also mounts React panels inside the existing account tabs. The cart and checkout pages render their main content in React through the shared Django page shell; JavaScript and a built frontend are required for these pages. Checkout and payment actions use the orders API. Password changes retain their existing Django flow. Product actions use `/api/v1/cart/` and `/api/v1/wishlist/`. All mutations read the current CSRF cookie immediately before sending the request. The cart GET initializes the guest session/CSRF cookie. Profile email and username are read-only in this API; email changes continue through the existing account flow. Profile images retain the 5 MB backend validation. Ticket responses and statuses are read-only; only subject/message can be submitted. Account lists follow pagination until all pages are loaded.
 
 Checkout persists a UUID key in session storage so retrying after a lost response returns the original order. A changed payload with the same key returns 409. “شروع سفارش تازه” creates a new draft key. The payment button sends an explicit request. The backend reuses a usable authority or opens a new payment attempt for the same order when the previous attempt can no longer be used.
 

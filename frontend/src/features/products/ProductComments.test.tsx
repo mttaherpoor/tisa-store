@@ -24,7 +24,7 @@ it('submits a moderated comment with CSRF initialization without showing it as a
   fireEvent.change(await screen.findByLabelText('متن دیدگاه'), { target: { value: '  مفید بود  ' } });
   fireEvent.change(screen.getByLabelText('امتیاز'), { target: { value: '4' } });
   fireEvent.click(screen.getByRole('button', { name: 'ارسال دیدگاه' }));
-  await waitFor(() => expect(post).toHaveBeenCalledWith('/api/v1/products/gis/comments/', { body: 'مفید بود', stars: '4' }));
+  await waitFor(() => expect(post).toHaveBeenCalledWith('/api/v1/courses/gis/comments/', { body: 'مفید بود', stars: '4' }));
   expect(get).toHaveBeenCalledWith('/api/v1/cart/');
   expect(await screen.findByText('دیدگاه شما ثبت شد و پس از تأیید نمایش داده می‌شود.')).toBeInTheDocument();
   expect(screen.queryByText('مفید بود')).not.toBeInTheDocument();

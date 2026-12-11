@@ -114,36 +114,6 @@ class ConcurrentOrderTests(TransactionTestCase):
         self.assertTrue(order.is_paid)
         post.assert_called_once()
 
-    def test_simultaneous_legacy_first_posts_share_checkout(self):
-        from django.test import Client
-        from django.urls import reverse
-
-        client = Client()
-        client.force_login(self.user)
-        session = client.session
-        session['cart'] = {str(self.product.pk): {'quantity': 1}}
-        session.save()
-        cookies = client.cookies.copy()
-        barrier = Barrier(2)
-
-        def checkout():
-            close_old_connections()
-            try:
-                browser = Client()
-                browser.cookies = cookies.copy()
-                barrier.wait(timeout=10)
-                return browser.post(reverse('order_create'), {
-                    'first_name': 'Test', 'last_name': 'Buyer', 'phone_number': '09120000000',
-                }).status_code
-            finally:
-                connection.close()
-
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            futures = [pool.submit(checkout) for _ in range(2)]
-            self.assertEqual([future.result(timeout=30) for future in futures], [302, 302])
-        self.assertEqual(Order.objects.count(), 1)
-        self.assertEqual(OrderItem.objects.count(), 1)
-
     def test_parallel_orders_do_not_consume_digital_availability(self):
         def checkout(request):
             data = {'checkout_key': uuid4(), 'first_name': 'Test', 'last_name': 'Buyer', 'phone_number': '09120000000'}

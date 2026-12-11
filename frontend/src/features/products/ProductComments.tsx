@@ -8,7 +8,7 @@ import type { components } from '../../schema';
 type Comment = components['schemas']['ProductComment'];
 const messages = { title: 'Comments', loading: 'Loading comments…', empty: 'There are no comments yet.', retry: 'Try again', login: 'Sign in to leave a comment.', loginLink: 'Sign in', form: 'Leave a comment', body: 'Comment', rating: 'Rating', submit: 'Submit comment', sending: 'Submitting…', submitted: 'Your comment was submitted and will appear after moderation.', stars: 'out of 5' };
 
-export function ProductComments({ slug, authenticated, resource = 'products' }: { slug: string; authenticated: boolean; resource?: 'products' | 'posts' }) {
+export function ProductComments({ slug, authenticated, resource = 'courses' }: { slug: string; authenticated: boolean; resource?: 'courses' | 'posts' }) {
   const language = (document.documentElement.lang || 'fa').startsWith('fa') ? 'fa' : 'en';
   const t = translateMessages(messages, language);
   const endpoint = `/api/v1/${resource}/${encodeURIComponent(slug)}/comments/`;
