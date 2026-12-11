@@ -8,7 +8,7 @@ await mkdir(homepageDirectory, { recursive: true });
 
 const server = await createServer({
   appType: 'custom',
-  server: { middlewareMode: true, hmr: false, watch: null },
+  server: { middlewareMode: true, hmr: false, ws: false, watch: null },
   optimizeDeps: { noDiscovery: true, include: [] },
 });
 try {

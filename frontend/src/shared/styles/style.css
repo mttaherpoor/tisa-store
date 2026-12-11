@@ -4,6 +4,96 @@
 @source "../../../templates";
 @custom-variant dark (&:where(html[data-bs-theme="dark"], html[data-bs-theme="dark"] *));
 
+@font-face {
+    font-family: 'IRANSansX';
+    src: url('../fonts/iransansx/IRANSansX-Thin.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 100;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'IRANSansX';
+    src: url('../fonts/iransansx/IRANSansX-UltraLight.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 200;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'IRANSansX';
+    src: url('../fonts/iransansx/IRANSansX-Light.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 300;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'IRANSansX';
+    src: url('../fonts/iransansx/IRANSansX-Regular.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'IRANSansX';
+    src: url('../fonts/iransansx/IRANSansX-Medium.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'IRANSansX';
+    src: url('../fonts/iransansx/IRANSansX-DemiBold.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'IRANSansX';
+    src: url('../fonts/iransansx/IRANSansX-Bold.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'IRANSansX';
+    src: url('../fonts/iransansx/IRANSansX-ExtraBold.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 800;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'IRANSansX';
+    src: url('../fonts/iransansx/IRANSansX-Black.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 900;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'IRANSansX';
+    src: url('../fonts/iransansx/IRANSansX-Heavy.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 950;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'IRANSansX';
+    src: url('../fonts/iransansx/IRANSansX-ExtraBlack.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 1000;
+    font-display: swap;
+}
+
+body { font-family: 'IRANSansX', sans-serif; }
+
 .tisa-home { @apply text-base; }
 .tisa-home a:focus-visible, .tisa-home button:focus-visible, .tisa-home summary:focus-visible {
   @apply outline-3 outline-offset-4 outline-blue-700 dark:outline-sky-300;

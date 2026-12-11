@@ -9,5 +9,8 @@ for (const name of files) {
   if (name.endsWith('.js')) js += size;
   else css += size;
 }
-console.log(`Budget: JavaScript ${js}/143360 bytes gzip; CSS ${css}/6144 bytes gzip`);
-if (!js || js > 140 * 1024 || css > 6 * 1024) throw new Error('Frontend performance budget exceeded');
+const jsBudget = 140 * 1024;
+// Account for the locally hosted IRANSansX font-face declarations.
+const cssBudget = 7 * 1024;
+console.log(`Budget: JavaScript ${js}/${jsBudget} bytes gzip; CSS ${css}/${cssBudget} bytes gzip`);
+if (!js || js > jsBudget || css > cssBudget) throw new Error('Frontend performance budget exceeded');
