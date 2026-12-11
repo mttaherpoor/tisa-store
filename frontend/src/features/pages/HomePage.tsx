@@ -1,8 +1,13 @@
 import { storefrontLocale, translate } from '../../shared/i18n';
-import { HomeSection } from '../home/HomeSection';
+import { HomeSection, useHomeSectionQuery } from '../home/HomeSection';
+import { formatLocalizedNumber } from '../../shared/catalog';
 import './home.css';
 
 export function HomePage({ locale = storefrontLocale() }: { locale?: string }) {
+  const courses = useHomeSectionQuery('products', '/api/v1/products/?page_size=3', locale);
+  const resources = useHomeSectionQuery('posts', '/api/v1/posts/?page_size=3&free_resources=true', locale);
+  const language = locale.startsWith('fa') ? 'fa' : 'en';
+  const count = (value: number | undefined) => value === undefined ? '—' : formatLocalizedNumber(value, language);
   return <>{/* HERO */}
 <section className="hero relative flex min-h-[78vh] items-center bg-slate-50 bg-cover bg-center py-12 text-slate-950 dark:bg-slate-950 dark:text-slate-50">
   <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-r from-slate-50 via-slate-50/95 to-slate-50/75 rtl:bg-linear-to-l dark:from-slate-950 dark:via-slate-950/95 dark:to-slate-950/75" />
@@ -50,11 +55,11 @@ export function HomePage({ locale = storefrontLocale() }: { locale?: string }) {
         <p className="mb-0">{translate("Urban Planning & GIS", locale)}</p>
       </div>
       <div className="col-6 col-md-3 mb-3 mb-md-0">
-        <p className="h4 fw-bold text-blue-700 dark:text-sky-300">19+</p>
+        <p className="h4 fw-bold text-blue-700 dark:text-sky-300">{count(resources.data?.count)}</p>
         <p className="mb-0">{translate("Free Resources", locale)}</p>
       </div>
       <div className="col-6 col-md-3 mb-3 mb-md-0">
-        <p className="h4 fw-bold text-blue-700 dark:text-sky-300">7</p><p className="mb-0">{translate("Professional Courses", locale)}</p>
+        <p className="h4 fw-bold text-blue-700 dark:text-sky-300">{count(courses.data?.count)}</p><p className="mb-0">{translate("Professional Courses", locale)}</p>
       </div>
       <div className="col-6 col-md-3"><p className="h4 fw-bold text-blue-700 dark:text-sky-300">{translate("Project-Based", locale)}</p>
         <p className="mb-0">{translate("Learning Approach", locale)}</p>
@@ -205,7 +210,7 @@ export function HomePage({ locale = storefrontLocale() }: { locale?: string }) {
   <section className="py-5 bg-slate-50 dark:bg-slate-900">
     <div className="container">
       <div className="text-center">
-        <h2 className="display-5 fw-bold mb-4">{translate("Explore 19+ Free GIS Resources", locale)} </h2>
+        <h2 className="display-5 fw-bold mb-4">{translate("Explore Free GIS Resources", locale)} </h2>
         <p className="lead mb-5">{translate("Start learning today — no payment required", locale)}</p>
       </div>
 

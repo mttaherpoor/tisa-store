@@ -9,7 +9,7 @@ export function SearchInput(props: ComponentProps<'input'>) {
       name="q"
       type="search"
       autoComplete="off"
-      className="min-h-12 w-full rounded-xl! border border-slate-300 bg-white py-2 ps-12 pe-4 text-slate-950 placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus-visible:outline-sky-300"
+      className="min-h-12 w-full rounded-xl! border border-slate-300 bg-white py-2 ps-12! pe-4 text-slate-950 placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus-visible:outline-sky-300"
     />
   </div>;
 }

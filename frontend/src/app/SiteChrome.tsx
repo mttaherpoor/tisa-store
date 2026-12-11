@@ -106,9 +106,11 @@ export function SiteFooter() {
       <div className="container">
         <h2 className="h3">{translate('Stay Ahead with GIS, Spatial Analysis & Smarter Spatial Decisions')}</h2>
         <p>{translate('Free GIS resources, spatial analysis tutorials, Python workflows, and real-world planning case studies.')}</p>
-        <a href="https://t.me/tisavista" className="me-3 fs-4 text-slate-700! dark:text-slate-200!" aria-label="Telegram"><i aria-hidden="true" className="bi bi-telegram" /></a>
-        <a href="https://www.instagram.com/tisavista" className="me-3 fs-4 text-slate-700! dark:text-slate-200!" aria-label="Instagram"><i aria-hidden="true" className="bi bi-instagram" /></a>
-        <a href="https://www.linkedin.com/company/tisavista" className="fs-4 text-slate-700! dark:text-slate-200!" aria-label="LinkedIn"><i aria-hidden="true" className="bi bi-linkedin" /></a>
+        <div className="flex justify-center gap-4">
+          <a href="https://t.me/tisavista" className="inline-flex h-11 w-11 items-center justify-center fs-4 text-slate-700! dark:text-slate-200!" aria-label="Telegram"><i aria-hidden="true" className="bi bi-telegram" /></a>
+          <a href="https://www.instagram.com/tisavista" className="inline-flex h-11 w-11 items-center justify-center fs-4 text-slate-700! dark:text-slate-200!" aria-label="Instagram"><i aria-hidden="true" className="bi bi-instagram" /></a>
+          <a href="https://www.linkedin.com/company/tisavista" className="inline-flex h-11 w-11 items-center justify-center fs-4 text-slate-700! dark:text-slate-200!" aria-label="LinkedIn"><i aria-hidden="true" className="bi bi-linkedin" /></a>
+        </div>
       </div>
     </section>
     <footer className="bg-slate-900 py-5 text-slate-100">

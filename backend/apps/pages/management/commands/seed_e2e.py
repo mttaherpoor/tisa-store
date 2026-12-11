@@ -33,5 +33,5 @@ class Command(BaseCommand):
         })
         category, _ = Category.objects.get_or_create(title='E2E GIS')
         Product.objects.update_or_create(slug='e2e-gis', defaults={'title':'E2E GIS Course','category':category,'price':500,'inventory':10,'active':True,'description':'Learn GIS through projects.'})
-        FAQ.objects.get_or_create(question='How do I start?', defaults={'answer':'Choose a course.'})
+        FAQ.objects.get_or_create(question='چطور شروع کنم؟', defaults={'answer':'یک دوره را انتخاب کنید.'})
         LearningPath.objects.get_or_create(slug='e2e-path', defaults={'title':'E2E Learning Path','description':'A practical path.'})
