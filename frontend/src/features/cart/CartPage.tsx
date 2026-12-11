@@ -1,14 +1,20 @@
+import { ShoppingCart } from 'lucide-react';
 import { translate } from '../../shared/i18n';
 import { Cart } from './Cart';
 
 export function CartPage() {
-  return <>
-    <section className="bg-gradient-to-br from-[#2c4a9a] to-emerald-800 px-4 py-16 text-center text-white">
-      <h1 className="mb-3 text-4xl font-bold">{translate('Shopping Cart')}</h1>
-      <p className="mx-auto max-w-2xl text-lg">{translate('Review your selected courses and continue to complete your registration.')}</p>
-    </section>
-    <section className="mx-auto max-w-5xl px-4 py-12" aria-label={translate('Shopping cart contents')}>
+  return <section className="bg-linear-to-b from-slate-100 to-blue-50 px-4 py-8 sm:py-12 dark:from-slate-950 dark:to-slate-900">
+    <div className="mx-auto max-w-6xl">
+      <header className="mb-6 flex items-start gap-3">
+        <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-blue-50 text-blue-800 dark:bg-slate-800 dark:text-sky-300">
+          <ShoppingCart size={23} aria-hidden="true" />
+        </div>
+        <div>
+          <h1 className="mb-2 text-3xl! leading-tight font-bold! text-slate-950 dark:text-slate-50">{translate('Shopping Cart')}</h1>
+          <p className="mb-0 text-sm leading-6 text-slate-600 dark:text-slate-300">{translate('Review your selected courses and continue to complete your registration.')}</p>
+        </div>
+      </header>
       <Cart />
-    </section>
-  </>;
+    </div>
+  </section>;
 }

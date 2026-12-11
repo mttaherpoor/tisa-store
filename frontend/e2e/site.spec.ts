@@ -148,7 +148,11 @@ test('login, cart and idempotent checkout reach an explicit mocked payment', asy
   await expect(page.getByRole('status')).toHaveText(fa ? 'ثبت شد.' : 'Saved.');
   await page.goto('/cart/');
   await expect(page.getByRole('link',{name:'E2E GIS Course',exact:true})).toBeVisible();
-  await page.goto('/order/create/');
+  const summary = page.getByRole('complementary', { name: fa ? 'خلاصه خرید' : 'Order summary' });
+  await expect(summary).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await summary.getByRole('link', { name: fa ? 'ادامه خرید' : 'Continue to checkout' }).click();
+  await expect(page).toHaveURL(url => url.pathname === '/order/create/');
   await page.getByLabel(fa ? 'نام' : 'Name',{exact:true}).fill('Test');
   await page.getByLabel(fa ? 'نام خانوادگی' : 'Last name',{exact:true}).fill('Buyer');
   await page.getByLabel(fa ? 'تلفن' : 'Phone',{exact:true}).fill('09120000000');
