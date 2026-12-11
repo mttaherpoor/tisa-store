@@ -1,3 +1,4 @@
+import { ArrowRight, Clock3, Layers, Map } from 'lucide-react';
 import { translate, translateMessages } from '../../shared/i18n';
 import { useQuery } from '@tanstack/react-query';
 import { accountApi, errorMessage } from '../../shared/api/account-api';
@@ -18,15 +19,46 @@ export function LearningPathList() {
   const requested = new URLSearchParams(location.search).get('page') || '1';
   const page = requested === 'last' ? 'last' : /^[1-9]\d{0,6}$/.test(requested) ? Number(requested) : 1;
   const query = useQuery({ queryKey: ['learning-paths', page], queryFn: async () => (await accountApi.get<Page>(`/api/v1/learning-paths/?page_size=12&page=${page}`)).data, retry: false });
-  return <section className="mx-auto max-w-6xl px-4 py-12">
-    <h1 className="mb-4 text-3xl font-bold">{t.title}</h1><p className="mb-8">{t.intro}</p>
+  const totalPages = query.data ? Math.ceil(query.data.count / 12) : 0;
+  const currentPage = page === 'last' ? totalPages : page;
+  return <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
+    <header className="mb-7">
+      <h1 className="mb-3 text-3xl! font-extrabold! sm:text-4xl!">{t.title}</h1>
+      <p className="mb-0 max-w-3xl leading-7 text-slate-600 dark:text-slate-300">{t.intro}</p>
+    </header>
     {query.isPending ? <Loading>{t.loading}</Loading> : query.isError ? <RetryError message={errorMessage(query.error)} onRetry={() => void query.refetch()} retryLabel={t.retry} /> : <>
-      {!query.data.results.length && <p>{t.empty}</p>}
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">{query.data.results.map(path => { const stats = totals(path); return <article key={path.id} className="flex flex-col overflow-hidden rounded-lg border">
-        {path.image && <img src={path.image} alt="" loading="lazy" className="h-48 w-full object-cover" />}
-        <div className="flex grow flex-col gap-3 p-5"><h2 className="text-xl font-bold">{path.title}</h2><p>{path.short_description}</p><p>{formatLocalizedNumber(stats.steps, lang)} {t.steps} · {formatLocalizedNumber(stats.hours, lang)} {t.hours}</p><a href={pathUrl(path.slug)}>{t.explore}<span className="sr-only">: {path.title}</span></a></div>
-      </article>; })}</div>
-      {(query.data.previous || query.data.next) && <nav className="mt-8 flex gap-4" aria-label={translate('Pagination', lang === 'fa')}>{query.data.previous && <a href={`?page=${(page === 'last' ? Math.ceil(query.data.count / 12) : page) - 1}`}>{t.previous}</a>}<span aria-current="page">{t.page} {formatLocalizedNumber(page === 'last' ? Math.ceil(query.data.count / 12) : page, lang)} / {formatLocalizedNumber(Math.ceil(query.data.count / 12), lang)}</span>{query.data.next && typeof page === 'number' && <a href={`?page=${page + 1}`}>{t.next}</a>}</nav>}
+      {!query.data.results.length && <p className="rounded-2xl border border-slate-200 bg-white px-4 py-10 text-center dark:border-slate-700 dark:bg-slate-900">{t.empty}</p>}
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {query.data.results.map(path => {
+          const stats = totals(path);
+          const difficulty = path.difficulty === 'inter' ? t.intermediate : path.difficulty === 'advnc' ? t.advanced : t.beginner;
+          return <article key={path.id} className="card-learning flex min-w-0 flex-col overflow-hidden rounded-3xl! border-slate-200! bg-white shadow-sm transition-shadow hover:shadow-md dark:border-slate-700! dark:bg-slate-900">
+            {path.image ? <img src={path.image} alt="" loading="lazy" className="h-28 w-full object-cover sm:h-40" /> :
+              <div aria-hidden="true" className="card-cover grid h-28 place-items-center sm:h-40">
+                <span className="grid size-12 place-items-center rounded-2xl border border-white/30 bg-white/10 sm:size-16"><Map className="card-icon size-7 sm:size-9" /></span>
+              </div>}
+            <div className="flex grow flex-col items-start p-4 sm:p-6">
+              {path.difficulty && <span className="mb-3 card-badge rounded-full px-3 py-1 text-xs font-medium">{difficulty}</span>}
+              <h2 className="mb-2 w-full break-words text-xl! font-bold!"><bdi>{path.title}</bdi></h2>
+              {path.short_description && <p className="mb-3 line-clamp-2 w-full break-words leading-7 text-slate-600 sm:mb-5 sm:line-clamp-3 dark:text-slate-300"><bdi>{path.short_description}</bdi></p>}
+              <div className="mt-auto w-full border-t border-slate-200 pt-4 dark:border-slate-700">
+                <div className="mb-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-slate-600 dark:text-slate-300">
+                  <span className="inline-flex items-center gap-2"><Layers size={16} className="card-icon" aria-hidden="true" />{formatLocalizedNumber(stats.steps, lang)} {t.steps}</span>
+                  {stats.hours > 0 && <span className="inline-flex items-center gap-2"><Clock3 size={16} className="card-icon" aria-hidden="true" />{formatLocalizedNumber(stats.hours, lang)} {t.hours}</span>}
+                </div>
+                <a className="btn inline-flex min-h-11 items-center gap-2 rounded-xl! border-0! bg-blue-800! px-4 text-sm font-semibold text-white! no-underline! hover:bg-blue-900! dark:bg-sky-300! dark:text-slate-950! dark:hover:bg-sky-200!" href={pathUrl(path.slug)}>
+                  {t.explore}<ArrowRight size={17} className="shrink-0 rtl:rotate-180" aria-hidden="true" /><span className="sr-only">: {path.title}</span>
+                </a>
+              </div>
+            </div>
+          </article>;
+        })}
+      </div>
+      {(query.data.previous || query.data.next) && <nav className="mt-8 flex flex-wrap items-center justify-center gap-3" aria-label={translate('Pagination', lang === 'fa')}>
+        {query.data.previous && <a className="btn btn-outline-primary min-h-11 rounded-xl!" href={`?page=${currentPage - 1}`}>{t.previous}</a>}
+        <span className="rounded-xl bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-900 dark:bg-slate-800 dark:text-sky-200" aria-current="page">{t.page} {formatLocalizedNumber(currentPage, lang)} / {formatLocalizedNumber(totalPages, lang)}</span>
+        {query.data.next && typeof page === 'number' && <a className="btn btn-outline-primary min-h-11 rounded-xl!" href={`?page=${page + 1}`}>{t.next}</a>}
+      </nav>}
     </>}
   </section>;
 }

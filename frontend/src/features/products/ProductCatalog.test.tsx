@@ -16,7 +16,7 @@ it('uses existing search and category links and preserves filters in pagination'
   mount();
   expect(await screen.findByRole('heading', { name: 'GIS' })).toBeInTheDocument();
   expect(get).toHaveBeenCalledWith('/api/v1/courses/?page_size=9&page=2&search=map&category_title=GIS', { signal: expect.any(AbortSignal) });
-  expect(screen.getByLabelText('دسته‌بندی')).toHaveValue('GIS');
+  expect(screen.getByLabelText('دسته‌بندی', { selector: 'summary' })).toHaveTextContent('GIS');
   expect(screen.getByRole('link', { name: 'قبلی' })).toHaveAttribute('href', '?q=map&category=GIS&page=1');
   expect(screen.getByRole('link', { name: 'بعدی' })).toHaveAttribute('href', '?q=map&category=GIS&page=3');
   expect(screen.getByRole('link', { name: /مشاهده دوره/ })).toHaveAttribute('href', '/courses/gis/');

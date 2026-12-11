@@ -139,6 +139,38 @@ body { font-family: 'IRANSansX', sans-serif; }
 }
 .site-navigation-menu[data-open="false"] { display: none; }
 
+.card-course {
+  --card-cover: #92400e;
+  --card-icon: #fde68a;
+  --card-accent: #92400e;
+}
+.card-learning {
+  --card-cover: #115e59;
+  --card-icon: #99f6e4;
+  --card-accent: #0f766e;
+}
+.card-blog {
+  --card-cover: #5b21a2;
+  --card-icon: #ddd6fe;
+  --card-accent: #6d28d9;
+}
+.card-cover {
+  background: linear-gradient(135deg, #0f172a, var(--card-cover));
+}
+.card-icon {
+  color: var(--card-accent);
+}
+.card-badge, .nav-accent[aria-current="page"] {
+  color: var(--card-accent);
+  background-color: color-mix(in srgb, var(--card-accent) 9%, white);
+}
+.card-cover .card-icon, html[data-bs-theme="dark"] :is(.card-icon, .card-badge) {
+  color: var(--card-icon);
+}
+html[data-bs-theme="dark"] :is(.card-badge, .nav-accent[aria-current="page"]) {
+  background-color: color-mix(in srgb, var(--card-cover) 40%, #0f172a);
+}
+
 @media (min-width: 992px) {
   .site-navigation-menu[data-open="false"] { display: flex; }
 }

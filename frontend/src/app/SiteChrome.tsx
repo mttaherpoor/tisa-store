@@ -7,25 +7,25 @@ import { CourseSearch } from '../features/products/CourseSearch';
 const site = '/';
 const links = [
   ['', 'Home', House],
-  ['courses/', 'Academy', GraduationCap],
-  ['learning/', 'Learning Paths', Map],
-  ['blog/', 'Blog', Newspaper],
+  ['courses/', 'Academy', GraduationCap, 'card-course'],
+  ['learning/', 'Learning Paths', Map, 'card-learning'],
+  ['blog/', 'Blog', Newspaper, 'card-blog'],
   ['aboutus/', 'About Us', Info],
   ['contactus/', 'Contact Us', Mail],
 ] as const;
 type HeaderContext = { accountName?: string; cartCount?: string | number; freeResources?: string };
 
-function NavLink({ href, label, icon: Icon, current, count }: {
-  href: string; label: string; icon: LucideIcon; current?: boolean; count?: number;
+function NavLink({ href, label, icon: Icon, current, count, palette }: {
+  href: string; label: string; icon: LucideIcon; current?: boolean; count?: number; palette?: string;
 }) {
   return <a
     href={href}
     aria-label={label}
     aria-current={current ? 'page' : undefined}
-    className="group/nav-link relative inline-flex min-h-11 items-center gap-2 rounded-xl px-2.5 text-sm font-medium text-slate-700! no-underline! hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 aria-[current=page]:bg-blue-50 aria-[current=page]:text-blue-800! dark:text-slate-200! dark:hover:bg-slate-800 dark:focus-visible:outline-sky-300 dark:aria-[current=page]:bg-slate-800 dark:aria-[current=page]:text-sky-300!"
+    className={`group/nav-link relative inline-flex min-h-11 items-center gap-2 rounded-xl px-2.5 text-sm font-medium text-slate-700! no-underline! hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 aria-[current=page]:bg-blue-50 aria-[current=page]:text-blue-800! dark:text-slate-200! dark:hover:bg-slate-800 dark:focus-visible:outline-sky-300 dark:aria-[current=page]:bg-slate-800 dark:aria-[current=page]:text-sky-300! ${palette ? `nav-accent ${palette}` : ''}`}
   >
-    <Icon size={20} aria-hidden="true" />
-    <span className="pointer-fine:min-[992px]:sr-only">{label}</span>
+    <Icon size={20} className={palette ? 'card-icon' : undefined} aria-hidden="true" />
+    <span className={`pointer-fine:min-[992px]:sr-only ${palette && current ? 'card-icon' : ''}`}>{label}</span>
     {!!count && <span className="rounded-full bg-blue-700 px-1.5 text-xs leading-5 text-white dark:bg-sky-300 dark:text-slate-950">{count}</span>}
     <span role="tooltip" aria-hidden="true" className="pointer-events-none absolute start-1/2 top-full z-30 mt-1 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-slate-900! px-2 py-1 text-xs text-white! shadow-sm [visibility:hidden] group-hover/nav-link:[visibility:visible] group-focus-visible/nav-link:[visibility:visible] rtl:translate-x-1/2 pointer-fine:min-[992px]:block dark:bg-slate-100! dark:text-slate-900!">
       {label}
@@ -69,10 +69,10 @@ export function SiteHeader({ host, context = host.dataset }: { host: HTMLElement
           </div>
           <div className="navbar-collapse site-navigation-menu" data-open={open} id="mainNavbar">
             <ul className="navbar-nav me-auto mb-2 mb-lg-0 gap-1">
-              {links.map(([path, label, icon]) => <li key={path}>
-                <NavLink href={site + path} label={translate(label)} icon={icon} current={location.pathname === site + path} />
+              {links.map(([path, label, icon, palette]) => <li key={path}>
+                <NavLink href={site + path} label={translate(label)} icon={icon} current={location.pathname === site + path} palette={palette} />
               </li>)}
-              <li><NavLink href={freeResources || site + 'blog/'} label={translate('Free Resources')} icon={BookOpen} /></li>
+              <li><NavLink href={freeResources || site + 'blog/'} label={translate('Free Resources')} icon={BookOpen} palette="card-blog" /></li>
             </ul>
             <div className="d-flex flex-wrap align-items-center gap-1">
               <NavLink href={site + 'cart/'} label={translate('Shopping cart')} icon={ShoppingCart} count={Number(cartCount)} />

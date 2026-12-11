@@ -206,14 +206,26 @@ test('header search shows matching courses and supports submitting the full sear
 
 test('React catalog filters courses and adds one to the cart', async ({page}, testInfo) => {
   const fa = true;
+  if (testInfo.project.name === 'mobile-rtl') await page.setViewportSize({ width: 360, height: 800 });
   await page.goto('/courses/?q=E2E');
   await expect(page.getByRole('heading', {name:fa ? 'دوره‌ها' : 'Courses', exact:true})).toBeVisible();
   await expect(page.getByRole('heading', {name:'E2E GIS Course'})).toBeVisible();
   await expect(page.getByRole('searchbox', { name: fa ? 'جستجوی دوره' : 'Search courses' })).toHaveValue('E2E');
-  await page.getByLabel(fa ? 'دسته‌بندی' : 'Category').selectOption({label:'E2E GIS'});
+  const categoryPicker = page.locator('form[role="search"] summary');
+  await categoryPicker.click();
+  const categoryOptions = page.getByRole('group', { name: fa ? 'دسته‌بندی' : 'Category' });
+  await expect(categoryOptions).toBeVisible();
+  const bounds = await categoryOptions.boundingBox();
+  expect(bounds).not.toBeNull();
+  expect(bounds!.x).toBeGreaterThanOrEqual(0);
+  expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
+  await categoryOptions.getByRole('button', { name: 'E2E GIS', exact: true }).click();
+  await expect(categoryOptions).toBeHidden();
   await page.getByRole('button', {name:fa ? 'جستجو' : 'Search', exact:true}).click();
+  await expect(page).toHaveURL(url => url.pathname === '/courses/' && url.searchParams.get('category') === 'E2E GIS');
   await expect(page.getByRole('heading', {name:'E2E GIS Course'})).toBeVisible();
-  await expect(page.getByLabel(fa ? 'دسته‌بندی' : 'Category')).toHaveValue('E2E GIS');
+  await expect(categoryPicker).toHaveText('E2E GIS');
   await page.getByRole('button', {name:fa ? /افزودن به سبد/ : /Add to cart/}).click();
   await expect(page.getByRole('status')).toHaveText(fa ? 'به سبد اضافه شد.' : 'Added to cart.');
   await page.goto('/cart/');
