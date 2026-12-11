@@ -162,7 +162,6 @@ AUTHENTICATION_BACKENDS = [
 LANGUAGE_CODE = "fa"
 
 LANGUAGES = (
-    ("en", "English"),
     ("fa", "Persian"),
 )
 

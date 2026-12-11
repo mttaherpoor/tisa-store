@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 test('account pages share a responsive layout and link to each other', async ({ page, baseURL }, testInfo) => {
-  const fa = testInfo.project.name === 'mobile-rtl';
+  const fa = true;
   await page.context().addCookies([{ name: 'django_language', value: fa ? 'fa' : 'en', url: baseURL! }]);
   await page.goto('/accounts/login/');
   const main = page.getByRole('main');
@@ -30,8 +30,8 @@ test('account pages share a responsive layout and link to each other', async ({ 
 
 test('frontend serves the prerendered homepage and restores payment notices from the API', async ({ page, request }, testInfo) => {
   test.skip(!process.env.TISA_E2E_BASE_URL, 'Requires the frontend service');
-  const fa = testInfo.project.name === 'mobile-rtl';
-  const response = await request.get('/', { headers: { 'Accept-Language': fa ? 'fa-IR,fa;q=0.9' : 'en-US,en;q=0.9' } });
+  const fa = true;
+  const response = await request.get('/', { headers: { 'Accept-Language': 'en-US,en;q=0.9', Cookie: 'django_language=en' } });
   expect(response.ok()).toBe(true);
   const html = await response.text();
   expect(html).toMatch(/^<!DOCTYPE html>/i);
@@ -50,9 +50,18 @@ test('frontend serves the prerendered homepage and restores payment notices from
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
 
+test('language stays Persian across pages with English browser preferences', async ({ page, baseURL }) => {
+  await page.context().addCookies([{ name: 'django_language', value: 'en', url: baseURL! }]);
+  for (const path of ['/', '/products/', '/learning/', '/blog/']) {
+    await page.goto(path);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fa');
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  }
+});
+
 test('home renders API sections and fits the viewport', async ({ page }, testInfo) => {
   await page.goto('/');
-  await expect(page.locator('html')).toHaveAttribute('dir', testInfo.project.name === 'mobile-rtl' ? 'rtl' : 'ltr');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.getByRole('heading', {name:'E2E GIS Course'})).toBeVisible();
   await expect(page.getByRole('heading', {level:1})).toHaveCount(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -72,7 +81,7 @@ test('home renders API sections and fits the viewport', async ({ page }, testInf
 });
 
 test('theme changes the storefront and follows the saved choice across pages', async ({ page }, testInfo) => {
-  const fa = testInfo.project.name === 'mobile-rtl';
+  const fa = true;
   const darkLabel = fa ? 'تغییر به حالت تیره' : 'Switch to dark mode';
   const lightLabel = fa ? 'تغییر به حالت روشن' : 'Switch to light mode';
   await page.emulateMedia({ colorScheme: 'dark' });
@@ -110,9 +119,9 @@ test('desktop navigation icons display tooltips on hover and keyboard focus', as
   test.skip(testInfo.project.name !== 'desktop', 'The touch layout keeps the labels visible');
   await page.setViewportSize({ width: 1030, height: 637 });
   await page.goto('/');
-  const nav = page.getByRole('navigation', { name: 'Main navigation' });
-  const academy = nav.getByRole('link', { name: 'Academy', exact: true });
-  const cart = nav.getByRole('link', { name: 'Shopping cart', exact: true });
+  const nav = page.getByRole('navigation', { name: 'ناوبری اصلی' });
+  const academy = nav.getByRole('link', { name: 'آکادمی', exact: true });
+  const cart = nav.getByRole('link', { name: 'سبد خرید', exact: true });
   await expect(academy.locator('svg.lucide')).toBeVisible();
   await expect(cart.locator('svg.lucide')).toBeVisible();
   await expect(academy.locator('[role="tooltip"]')).toBeHidden();
@@ -126,7 +135,7 @@ test('desktop navigation icons display tooltips on hover and keyboard focus', as
 });
 
 test('login, cart and idempotent checkout reach an explicit mocked payment', async ({ page, baseURL }, testInfo) => {
-  const fa = testInfo.project.name === 'mobile-rtl';
+  const fa = true;
   await page.context().addCookies([{ name: 'django_language', value: fa ? 'fa' : 'en', url: baseURL! }]);
   await page.goto('/accounts/login/');
   await page.locator('[name="login"]').fill('e2e@example.test');
@@ -177,7 +186,7 @@ test('login, cart and idempotent checkout reach an explicit mocked payment', asy
 });
 
 test('header search shows matching courses and supports submitting the full search', async ({ page }, testInfo) => {
-  const fa = testInfo.project.name === 'mobile-rtl';
+  const fa = true;
   const label = fa ? 'جستجوی دوره' : 'Search courses';
   await page.goto('/');
   const search = page.getByRole('searchbox', { name: label });
@@ -192,7 +201,7 @@ test('header search shows matching courses and supports submitting the full sear
 });
 
 test('React catalog filters courses and adds one to the cart', async ({page}, testInfo) => {
-  const fa = testInfo.project.name === 'mobile-rtl';
+  const fa = true;
   await page.goto('/products/?q=E2E');
   await expect(page.getByRole('heading', {name:fa ? 'دوره‌ها' : 'Courses', exact:true})).toBeVisible();
   await expect(page.getByRole('heading', {name:'E2E GIS Course'})).toBeVisible();
@@ -208,7 +217,7 @@ test('React catalog filters courses and adds one to the cart', async ({page}, te
 });
 
 test('React course comments submit for moderation', async ({page}, testInfo) => {
-  const fa = testInfo.project.name === 'mobile-rtl';
+  const fa = true;
   await page.goto('/accounts/login/');
   await page.locator('[name="login"]').fill('e2e@example.test');
   await page.locator('[name="password"]').fill('tisa-e2e-only-123');
@@ -223,7 +232,7 @@ test('React course comments submit for moderation', async ({page}, testInfo) => 
 });
 
 test('React signup requires email verification before account access', async ({page}, testInfo) => {
-  const fa = testInfo.project.name === 'mobile-rtl';
+  const fa = true;
   const suffix = Date.now();
   await page.goto('/accounts/signup/');
   await page.locator('[name="username"]').fill(`buyer-${suffix}`);
@@ -236,13 +245,13 @@ test('React signup requires email verification before account access', async ({p
 });
 
 test('React verification sent page retains its existing route', async ({page}, testInfo) => {
-  const fa = testInfo.project.name === 'mobile-rtl';
+  const fa = true;
   await page.goto('/accounts/confirm-email/');
   await expect(page.getByRole('status')).toContainText(fa ? 'پیوند تأیید' : 'confirmation link');
 });
 
 test('React learning paths keep their list and detail routes', async ({page}, testInfo) => {
-  const fa = testInfo.project.name === 'mobile-rtl';
+  const fa = true;
   await page.goto('/learning/');
   await expect(page.getByRole('heading', {name:'E2E Learning Path'})).toBeVisible();
   await page.getByRole('link', {name:fa ? /مشاهده مسیر.*E2E Learning Path/ : /Explore Learning Path.*E2E Learning Path/}).click();
@@ -253,7 +262,7 @@ test('React learning paths keep their list and detail routes', async ({page}, te
 });
 
 test('React blog list shows categories and article links', async ({page}, testInfo) => {
-  const fa = testInfo.project.name === 'mobile-rtl';
+  const fa = true;
   await page.route('**/api/v1/posts/?*', route => route.fulfill({json:{count:1, next:null, previous:null, results:[{id:1, slug:'maps', title:'Map article', text:'<p>GIS introduction</p>', datetime_created:'2025-01-01T00:00:00Z'}]}}));
   await page.route('**/api/v1/blog-categories/?*', route => route.fulfill({json:{count:1, next:null, previous:null, results:[{id:1, name:'GIS'}]}}));
   await page.goto('/blog/');
@@ -264,7 +273,7 @@ test('React blog list shows categories and article links', async ({page}, testIn
 });
 
 test('React blog article shows content and comments', async ({page}, testInfo) => {
-  const fa = testInfo.project.name === 'mobile-rtl';
+  const fa = true;
   await page.goto('/blog/e2e-article/');
   await expect(page.getByRole('heading', {name:'E2E Article'})).toBeVisible();
   await expect(page.getByText('Article content')).toBeVisible();
@@ -272,7 +281,7 @@ test('React blog article shows content and comments', async ({page}, testInfo) =
 });
 
 test('React post deletion requires confirmation and removes the article', async ({page}, testInfo) => {
-  const fa = testInfo.project.name === 'mobile-rtl';
+  const fa = true;
   await page.goto('/accounts/login/');
   await page.locator('[name="login"]').fill('e2e-editor@example.test');
   await page.locator('[name="password"]').fill('tisa-e2e-only-123');
@@ -300,7 +309,7 @@ test('React post deletion requires confirmation and removes the article', async 
 });
 
 test('React article editor creates and updates an article with formatted content', async ({page}, testInfo) => {
-  const fa = testInfo.project.name === 'mobile-rtl';
+  const fa = true;
   await page.addInitScript(() => localStorage.setItem('tisa-theme', 'dark'));
   await page.goto('/accounts/login/');
   await page.locator('[name="login"]').fill('e2e-editor@example.test');
@@ -327,7 +336,7 @@ test('React article editor creates and updates an article with formatted content
 });
 
 test('React public pages retain navigation and the contact form', async ({page}, testInfo) => {
-  const fa = testInfo.project.name === 'mobile-rtl';
+  const fa = true;
   await page.goto('/');
   const nav = page.getByRole('navigation', {name:fa ? 'ناوبری اصلی' : 'Main navigation'});
   await expect(nav).toBeVisible();
@@ -346,7 +355,7 @@ test('React public pages retain navigation and the contact form', async ({page},
 });
 
 test('React category creation saves and returns to article creation', async ({page}, testInfo) => {
-  const fa = testInfo.project.name === 'mobile-rtl';
+  const fa = true;
   await page.goto('/accounts/login/');
   await page.locator('[name="login"]').fill('e2e-editor@example.test');
   await page.locator('[name="password"]').fill('tisa-e2e-only-123');
@@ -359,7 +368,7 @@ test('React category creation saves and returns to article creation', async ({pa
 });
 
 test('React password reset request keeps the response private', async ({page}, testInfo) => {
-  const fa = testInfo.project.name === 'mobile-rtl';
+  const fa = true;
   await page.goto('/accounts/password/reset/');
   await page.locator('[name="email"]').fill('e2e@example.test');
   await page.locator('form button[type="submit"]').click();
@@ -369,7 +378,7 @@ test('React password reset request keeps the response private', async ({page}, t
 test('React password reset keeps the token out of the final URL', async ({page}, testInfo) => {
   const resetPath = process.env.TISA_E2E_RESET_PATH;
   test.skip(!resetPath, 'Requires an isolated reset-token fixture');
-  const fa = testInfo.project.name === 'mobile-rtl';
+  const fa = true;
   await page.goto(resetPath!);
   await expect(page).toHaveURL(/set-password\//);
   await page.locator('[name="password1"]').fill('New-strong-password-862!');
@@ -379,7 +388,7 @@ test('React password reset keeps the token out of the final URL', async ({page},
 });
 
 test('React logout ends the authenticated session', async ({page}, testInfo) => {
-  const fa = testInfo.project.name === 'mobile-rtl';
+  const fa = true;
   await page.goto('/accounts/login/');
   await page.locator('[name="login"]').fill('e2e@example.test');
   await page.locator('[name="password"]').fill('tisa-e2e-only-123');
