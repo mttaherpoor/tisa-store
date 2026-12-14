@@ -416,9 +416,9 @@ msgstr ""
 msgid "Spatial Decision Support Systems"
 msgstr ""
 
-#: .\backend\pages\templates\pages\home.html:237
-msgid "Featured Learning Paths"
-msgstr ""
+#: frontend/templates/react_page.html:84
+msgid "Learning Path"
+msgstr "مسیر یادگیری"
 
 #: .\backend\pages\templates\pages\home.html:257
 msgid "No products available yet."

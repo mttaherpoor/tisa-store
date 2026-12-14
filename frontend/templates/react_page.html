@@ -81,7 +81,7 @@
       <section data-kind="posts"><h2>{% trans "Free Resources" %}</h2>
         <ul>{% for post in home_posts %}<li><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></li>{% endfor %}</ul>
       </section>
-      <section data-kind="learning-paths"><h2>{% trans "Featured Learning Paths" %}</h2>
+      <section data-kind="learning-paths"><h2>{% trans "Learning Path" %}</h2>
         <ul>{% for path in home_paths %}<li><a href="{{ path.get_absolute_url }}">{{ path.title }}</a></li>{% endfor %}</ul>
       </section>
       <section data-kind="faqs"><h2>{% trans "Frequently Asked Questions" %}</h2>

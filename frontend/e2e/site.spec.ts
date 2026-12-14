@@ -63,7 +63,7 @@ test('home renders API sections and fits the viewport', async ({ page }, testInf
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.getByRole('heading', {name:'E2E GIS Course'})).toBeVisible();
-  const learning = page.getByRole('region', { name: 'مسیرهای یادگیری منتخب' });
+  const learning = page.getByRole('region', { name: 'مسیر یادگیری', exact: true });
   await expect(learning).toHaveCount(1);
   await expect(learning.getByRole('link', { name: /E2E Learning Path/ })).toHaveAttribute('href', '/learning/e2e-path/');
   await expect(learning.getByRole('link', { name: 'مشاهده همهٔ مسیرهای یادگیری' })).toHaveAttribute('href', '/learning/');
