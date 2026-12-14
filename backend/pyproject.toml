@@ -10,8 +10,6 @@ dependencies = [
     # Authentication
     "django-allauth==65.4.1",
     # Forms
-    "django-crispy-forms==2.3",
-    "crispy-bootstrap5==2024.10",
     # Database
     "psycopg2-binary==2.9.10",
     "dj-database-url==2.3.0",

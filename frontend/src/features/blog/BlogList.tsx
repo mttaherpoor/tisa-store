@@ -9,11 +9,11 @@ type Post = components['schemas']['Post'];
 type Category = components['schemas']['BlogCategory'];
 type Page = { results: Post[]; count: number; previous: string | null; next: string | null };
 
-const filterStyle = 'btn inline-flex min-h-11 max-w-full items-center gap-2 rounded-full! border border-slate-300! bg-white! px-4 text-sm font-semibold text-slate-700! no-underline! hover:border-blue-300! hover:bg-blue-50! aria-[current=page]:border-blue-800! aria-[current=page]:bg-blue-800! aria-[current=page]:text-white! dark:border-slate-700! dark:bg-slate-900! dark:text-slate-200! dark:hover:bg-slate-800! dark:aria-[current=page]:border-sky-300! dark:aria-[current=page]:bg-sky-300! dark:aria-[current=page]:text-slate-950!';
+const filterStyle = 'site-button card-choice inline-flex min-h-11 max-w-full items-center gap-2 rounded-full! border px-4 text-sm font-semibold no-underline!';
 
 function ArticleCard({ post, dateFormat, readLabel }: { post: Post; dateFormat: Intl.DateTimeFormat; readLabel: string }) {
   const excerpt = (new DOMParser().parseFromString(post.text, 'text/html').body.textContent ?? '').trim();
-  return <article className="card-blog flex min-w-0 flex-col overflow-hidden rounded-3xl! border-slate-200! bg-white shadow-sm transition-shadow hover:shadow-md dark:border-slate-700! dark:bg-slate-900">
+  return <article className="card-surface card-blog flex min-w-0 flex-col overflow-hidden rounded-3xl! border-slate-200! bg-white shadow-sm transition-shadow hover:shadow-md dark:border-slate-700! dark:bg-slate-900">
     <div aria-hidden="true" className="card-cover flex h-24 items-center justify-between px-6">
       <span className="grid size-12 place-items-center rounded-xl border border-white/30 bg-white/10"><FileText size={23} className="card-icon" /></span>
       <span className="h-px w-1/3 bg-white/30" />
@@ -30,7 +30,7 @@ function ArticleCard({ post, dateFormat, readLabel }: { post: Post; dateFormat: 
         {excerpt.length > 160 ? `${excerpt.slice(0, 160).trimEnd()}…` : excerpt}
       </p>}
       <div className="mt-auto w-full border-t border-slate-200 pt-4 dark:border-slate-700">
-        <a className="btn inline-flex min-h-11 items-center gap-2 rounded-xl! border-0! bg-blue-800! px-4 text-sm font-semibold text-white! no-underline! hover:bg-blue-900! dark:bg-sky-300! dark:text-slate-950! dark:hover:bg-sky-200!" href={`/blog/${encodeURIComponent(post.slug)}/`}>
+        <a className="site-button card-action inline-flex min-h-11 items-center gap-2 rounded-xl! border-0! px-4 text-sm font-semibold no-underline!" href={`/blog/${encodeURIComponent(post.slug)}/`}>
           {readLabel}<ArrowRight size={17} className="rtl:rotate-180" aria-hidden="true" /><span className="sr-only">: {post.title}</span>
         </a>
       </div>
@@ -59,12 +59,12 @@ export function BlogList({ staff }: { staff: boolean }) {
     return query.size ? `?${query}` : '/blog/';
   }
   const dateFormat = new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en', { dateStyle: 'long' });
-  return <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
+  return <section className="card-blog mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
     <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
       <h1 className="m-0 text-3xl! font-extrabold! sm:text-4xl!">{t.title}</h1>
-      {staff && <a className="btn btn-outline-primary min-h-11 rounded-xl!" href="/blog/create/">{t.create}</a>}
+      {staff && <a className="site-button site-button-outline min-h-11 rounded-xl!" href="/blog/create/">{t.create}</a>}
     </div>
-    <div className="mb-7 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
+    <div className="card-surface mb-7 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
       <h2 className="mb-3 text-base! font-bold!">{t.categories}</h2>
       {categories.isPending ? <Loading>{t.loading}</Loading> : categories.isError ? <RetryError message={errorMessage(categories.error)} onRetry={() => void categories.refetch()} retryLabel={t.retry} /> :
         <nav className="flex flex-wrap gap-2" aria-label={t.categories}>

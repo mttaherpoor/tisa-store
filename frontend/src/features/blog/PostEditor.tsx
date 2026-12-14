@@ -38,23 +38,23 @@ export function PostEditor() {
     <form method="post" encType="multipart/form-data" noValidate className="space-y-4">
       <input type="hidden" name="csrfmiddlewaretoken" value={csrfToken} />
       {errors.length > 0 && <ul role="alert">{errors.map((error, index) => <li key={index}>{error}</li>)}</ul>}
-      <label className="block">{translate('Title')}<input name="title" className="form-control" defaultValue={values.title ?? ''} maxLength={100} required /></label>
-      <label className="block">{translate('URL slug')}<input name="slug" className="form-control" readOnly value={values.slug ?? ''} /></label>
-      <label className="block">{translate('Category')}<select name="category" className="form-select" required defaultValue={values.category ?? ''}>
+      <label className="block">{translate('Title')}<input name="title" className="site-field" defaultValue={values.title ?? ''} maxLength={100} required /></label>
+      <label className="block">{translate('URL slug')}<input name="slug" className="site-field" readOnly value={values.slug ?? ''} /></label>
+      <label className="block">{translate('Category')}<select name="category" className="site-field" required defaultValue={values.category ?? ''}>
         <option value="">{translate('Select a category')}</option>
         {categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
       </select></label>
       <ArticleBody />
-      <label className="block">{translate('Status')}<select name="status" className="form-select" defaultValue={values.status ?? ''} required>
+      <label className="block">{translate('Status')}<select name="status" className="site-field" defaultValue={values.status ?? ''} required>
         <option value="">{translate('Select a status')}</option>
         <option value="pub">{translate('Published')}</option>
         <option value="drf">{translate('Draft')}</option>
       </select></label>
       {pdfName && <p>{translate('Current file')}{' '}{pdfName}</p>}
-      <label className="block">{translate('PDF file')}<input name="pdf" className="form-control" type="file" accept="application/pdf,.pdf" /></label>
+      <label className="block">{translate('PDF file')}<input name="pdf" className="site-field" type="file" accept="application/pdf,.pdf" /></label>
       {pdfName && <label className="block"><input type="checkbox" name="pdf-clear" />{' '}{translate('Remove current file')}</label>}
       <label className="block"><input type="checkbox" name="is_free_resource" defaultChecked={values.is_free_resource === true || String(values.is_free_resource).toLowerCase() === 'on'} />{' '}{translate('Free resource')}</label>
-      <button type="submit" className="btn btn-success">{editing ? translate('Save changes') : translate('Save article')}</button>
+      <button type="submit" className="site-button site-button-success">{editing ? translate('Save changes') : translate('Save article')}</button>
     </form>
   </section>;
 }

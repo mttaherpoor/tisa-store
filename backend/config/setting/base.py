@@ -57,8 +57,6 @@ INSTALLED_APPS = [
     "django.contrib.humanize",
 
     # 3rd party apps
-    "crispy_forms",
-    "crispy_bootstrap5",
     "allauth",
     "allauth.account",
     "allauth.headless",
@@ -221,9 +219,6 @@ ACCOUNT_PREVENT_ENUMERATION = True
 ACCOUNT_EMAIL_UNKNOWN_ACCOUNTS = False
 HEADLESS_CLIENTS = ("browser",)
 
-# crispy from setting
-CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
-CRISPY_TEMPLATE_PACK = "bootstrap5"
 
 # config email
 #EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"

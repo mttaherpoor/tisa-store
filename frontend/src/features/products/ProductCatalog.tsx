@@ -13,7 +13,7 @@ type Product = components['schemas']['Product'];
 type Category = components['schemas']['ProductCategory'];
 type Page = { results: Product[]; next: string | null; previous: string | null };
 const messages = { title: 'Courses', search: 'Search courses', category: 'Category', all: 'All', apply: 'Search', loading: 'Loading courses…', retry: 'Try again', empty: 'No courses found.', details: 'View course', add: 'Add to cart', added: 'Added to cart.', previous: 'Previous', next: 'Next', toman: 'Toman' };
-const primary = 'btn inline-flex min-h-11 items-center justify-center gap-2 rounded-xl! border-0! bg-blue-800! px-4 font-semibold text-white! no-underline! hover:bg-blue-900! dark:bg-sky-300! dark:text-slate-950! dark:hover:bg-sky-200!';
+const primary = 'site-button card-action inline-flex min-h-11 items-center justify-center gap-2 rounded-xl! border-0! px-4 font-semibold no-underline!';
 
 function catalogFilters() {
   const query = new URLSearchParams(location.search);
@@ -85,9 +85,9 @@ export function ProductCatalog() {
     await accountApi.get('/api/v1/cart/');
     await accountApi.post('/api/v1/cart/', { product_id: id, quantity: 1 });
   } });
-  return <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
+  return <section className="card-course mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
     <h1 className="mb-6 text-3xl! font-extrabold! sm:text-4xl!">{t.title}</h1>
-    <form method="get" role="search" aria-label={t.search} onSubmit={submitFilters} className="mb-7 grid grid-cols-1 items-end gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,12rem)_auto] dark:border-slate-700 dark:bg-slate-900">
+    <form method="get" role="search" aria-label={t.search} onSubmit={submitFilters} className="card-surface mb-7 grid grid-cols-1 items-end gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,12rem)_auto] dark:border-slate-700 dark:bg-slate-900">
       <div className="min-w-0">
         <label htmlFor={searchId} className="mb-2 block text-sm font-bold">{t.search}</label>
         <SearchInput id={searchId} placeholder={t.search} value={input} onChange={event => setInput(event.target.value)} />
@@ -101,10 +101,10 @@ export function ProductCatalog() {
             <span id={`${categoryId}-value`} className="min-w-0 truncate" dir="auto">{selectedCategory || t.all}</span>
             <ChevronDown size={17} className="shrink-0 group-open:rotate-180" aria-hidden="true" />
           </summary>
-          <div role="group" aria-labelledby={categoryId} className="mt-2 grid max-h-56 gap-1 overflow-y-auto rounded-xl border border-slate-200 bg-white p-2 sm:absolute sm:inset-x-0 sm:z-20 sm:shadow-md dark:border-slate-700 dark:bg-slate-900">
+          <div role="group" aria-labelledby={categoryId} className="card-surface mt-2 grid max-h-56 gap-1 overflow-y-auto rounded-xl border border-slate-200 bg-white p-2 sm:absolute sm:inset-x-0 sm:z-20 sm:shadow-md dark:border-slate-700 dark:bg-slate-900">
             {[{ id: 0, title: '' }, ...(categories.data ?? [])].map(({ id, title }) =>
               <button key={id} type="button" aria-pressed={selectedCategory === title}
-                className="btn min-h-11 min-w-0 rounded-lg! px-3 text-start! break-words text-slate-700! hover:bg-slate-100! aria-pressed:bg-blue-50! aria-pressed:text-blue-900! dark:text-slate-200! dark:hover:bg-slate-800! dark:aria-pressed:bg-slate-800! dark:aria-pressed:text-sky-200!"
+                className="site-button card-choice min-h-11 min-w-0 rounded-lg! px-3 text-start! break-words"
                 onClick={() => { setSelectedCategory(title); closeCategoryPicker(); }}>
                 <bdi>{title || t.all}</bdi>
               </button>)}
@@ -117,9 +117,9 @@ export function ProductCatalog() {
     {cart.isError && <ActionError>{errorMessage(cart.error)}</ActionError>}
     {cart.isSuccess && <p role="status" className="rounded-xl bg-emerald-50 px-4 py-3 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">{t.added}</p>}
     {products.isPending ? <Loading>{t.loading}</Loading> : products.isError ? <RetryError message={errorMessage(products.error)} onRetry={() => void products.refetch()} retryLabel={t.retry} /> : <>
-      {!products.data.results.length && <p className="rounded-2xl border border-slate-200 bg-white px-4 py-10 text-center dark:border-slate-700 dark:bg-slate-900">{t.empty}</p>}
+      {!products.data.results.length && <p className="card-surface rounded-2xl border border-slate-200 bg-white px-4 py-10 text-center dark:border-slate-700 dark:bg-slate-900">{t.empty}</p>}
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {products.data.results.map(product => <article key={product.id} className="card-course flex min-w-0 flex-col overflow-hidden rounded-3xl! border-slate-200! bg-white shadow-sm transition-shadow hover:shadow-md dark:border-slate-700! dark:bg-slate-900">
+        {products.data.results.map(product => <article key={product.id} className="card-surface card-course flex min-w-0 flex-col overflow-hidden rounded-3xl! border-slate-200! bg-white shadow-sm transition-shadow hover:shadow-md dark:border-slate-700! dark:bg-slate-900">
           {product.image
             ? <img src={product.image} alt="" loading="lazy" className="h-28 w-full object-cover sm:h-40" />
             : <div aria-hidden="true" className="card-cover grid h-28 place-items-center sm:h-40">
@@ -132,7 +132,7 @@ export function ProductCatalog() {
             <div className="mt-auto w-full border-t border-slate-200 pt-4 dark:border-slate-700">
               <p className="mb-3 text-lg font-bold">{formatLocalizedNumber(product.price ?? 0, language)} <span className="text-sm font-medium">{t.toman}</span></p>
               <div className="flex flex-wrap gap-2">
-                <a className="btn inline-flex min-h-11 flex-auto items-center justify-center gap-2 rounded-xl! border border-slate-300! px-3 text-sm font-semibold whitespace-nowrap text-blue-900! no-underline! hover:bg-blue-50! dark:border-slate-700! dark:text-sky-200! dark:hover:bg-slate-800!" href={productUrl(product.slug)}>
+                <a className="site-button card-link inline-flex min-h-11 flex-auto items-center justify-center gap-2 rounded-xl! border border-slate-300! px-3 text-sm font-semibold whitespace-nowrap no-underline! dark:border-slate-700! dark:hover:bg-slate-800!" href={productUrl(product.slug)}>
                   <span>{t.details}</span><ArrowRight size={16} className="shrink-0 rtl:rotate-180" aria-hidden="true" /><span className="sr-only">: {product.title}</span>
                 </a>
                 <button className={`${primary} flex-auto text-sm whitespace-nowrap`} type="button" disabled={cart.isPending} onClick={() => cart.mutate(product.id)}>
@@ -144,9 +144,9 @@ export function ProductCatalog() {
         </article>)}
       </div>
       {(products.data.previous || products.data.next) && <nav className="mt-8 flex items-center justify-center gap-3" aria-label={translate('Pagination', language === 'fa')}>
-        {products.data.previous && <a className="btn btn-outline-primary min-h-11 rounded-xl!" href={filterQuery({ ...filters, page: page - 1 }, true)}>{t.previous}</a>}
-        <span className="grid size-11 place-items-center rounded-xl bg-blue-50 font-semibold text-blue-900 dark:bg-slate-800 dark:text-sky-200" aria-current="page">{formatLocalizedNumber(page, language)}</span>
-        {products.data.next && <a className="btn btn-outline-primary min-h-11 rounded-xl!" href={filterQuery({ ...filters, page: page + 1 }, true)}>{t.next}</a>}
+        {products.data.previous && <a className="site-button site-button-outline min-h-11 rounded-xl!" href={filterQuery({ ...filters, page: page - 1 }, true)}>{t.previous}</a>}
+        <span className="card-badge grid size-11 place-items-center rounded-xl font-semibold" aria-current="page">{formatLocalizedNumber(page, language)}</span>
+        {products.data.next && <a className="site-button site-button-outline min-h-11 rounded-xl!" href={filterQuery({ ...filters, page: page + 1 }, true)}>{t.next}</a>}
       </nav>}
     </>}
   </section>;

@@ -8,7 +8,7 @@ const themeBootstrap = `(() => {
   let preference;
   try { preference = localStorage.getItem('tisa-theme'); } catch {}
   const dark = preference === 'dark';
-  document.documentElement.dataset.bsTheme = dark ? 'dark' : 'light';
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   document.querySelector('meta[name="theme-color"]').content = dark ? '#020617' : '#f1f5f9';
 })();`;
 
@@ -38,25 +38,18 @@ export function renderHomeDocument(locale: 'en' | 'fa', assets: Assets) {
       <meta name="twitter:description" content={description} />
       <link rel="canonical" href={`${origin}/`} />
       <link rel="icon" href="/static/images/favicon.png" />
-      <link rel="preconnect" href="https://fonts.googleapis.com" />
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" />
-      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/vazirmatn@5.0.18/index.css" />
-      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
-      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
-      <link rel="stylesheet" href="/static/css/style.css" />
       {assets.css?.map(file => <link key={file} rel="stylesheet" href={`/static/home/${file}`} />)}
       <script type="module" src={`/static/home/${assets.file}`} />
     </head>
     <body className="bg-slate-100! text-slate-900! dark:bg-slate-950! dark:text-slate-100!">
-      <a className="visually-hidden-focusable" href="#main-content">{translate('Skip to content', locale)}</a>
+      <a className="skip-link" href="#main-content">{translate('Skip to content', locale)}</a>
       <div id="site-header" data-free-resources="/blog/?free_resources=true" />
       <div id="home-notices" />
       <main id="main-content">
         <div id="react-page" data-page="home" data-prerendered="" className="tisa-home">
           <QueryClientProvider client={new QueryClient()}><HomePage locale={locale} /></QueryClientProvider>
         </div>
-        <noscript><p className="container py-3">{translate('Enable JavaScript to see the latest catalogue content.', locale)}</p></noscript>
+        <noscript><p className="site-container py-3">{translate('Enable JavaScript to see the latest catalogue content.', locale)}</p></noscript>
       </main>
       <div id="site-footer" />
     </body>

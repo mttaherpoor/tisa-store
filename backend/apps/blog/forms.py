@@ -12,19 +12,19 @@ class PostForm(forms.ModelForm):
     slug = forms.CharField(
         required=False,
         label="Slug",
-        widget=forms.TextInput(attrs={"class": "form-control", "readonly": "readonly"})
+        widget=forms.TextInput(attrs={"class": "site-field", "readonly": "readonly"})
     )
 
     class Meta:
         model = Post
         fields: ClassVar = ["title", "slug", "category", "text", "status","pdf",'is_free_resource']
         widgets: ClassVar = {
-            "title": forms.TextInput(attrs={"class": "form-control", "placeholder": "Enter post title"}),
-            "category": forms.Select(attrs={"class": "form-select"}),
+            "title": forms.TextInput(attrs={"class": "site-field", "placeholder": "Enter post title"}),
+            "category": forms.Select(attrs={"class": "site-field"}),
             # "text": CKEditor5UploadingWidget(config_name="extends"),
             "text": CKEditor5Widget(config_name="extends"),
-            #   forms.Textarea(attrs={"class": "form-control", "rows": 6, "placeholder": "Write your post content"}),
-            "status": forms.Select(attrs={"class": "form-select"}),
+            #   forms.Textarea(attrs={"class": "site-field", "rows": 6, "placeholder": "Write your post content"}),
+            "status": forms.Select(attrs={"class": "site-field"}),
         }
 
     def __init__(self, *args, **kwargs):

@@ -22,8 +22,8 @@ export function HomeChrome({ host, notices }: { host: HTMLElement; notices: HTML
 
   return <>
     <SiteHeader host={host} context={context} />
-    {!!context?.messages.length && createPortal(<div className="container mt-3">
-      {context.messages.map(({ text, tag }, index) => <div key={index} className={`alert alert-${tag}`} role="alert">{text}</div>)}
+    {!!context?.messages.length && createPortal(<div className="site-container mt-3">
+      {context.messages.map(({ text, tag }, index) => <div key={index} className={`notice notice-${tag}`} role="alert">{text}</div>)}
     </div>, notices)}
   </>;
 }

@@ -24,9 +24,9 @@ export function ProfileSettings() {
     <AccountChangeStatus saved={mutation.isSuccess} failed={mutation.isError} error={mutation.error} />
     <form onSubmit={submit} className="space-y-4" key={profile.data?.id}>
       <p>{profile.data?.username} · {profile.data?.email}</p>
-      <label className="block">{translate('Name')}<input className="form-control" name="first_name" maxLength={150} defaultValue={profile.data?.first_name} /></label>
-      <label className="block">{translate('Last name')}<input className="form-control" name="last_name" maxLength={150} defaultValue={profile.data?.last_name} /></label>
-      <label className="block">{translate('Profile picture')}<input className="form-control" name="profile_image" type="file" accept="image/*" /></label>
+      <label className="block">{translate('Name')}<input className="site-field" name="first_name" maxLength={150} defaultValue={profile.data?.first_name} /></label>
+      <label className="block">{translate('Last name')}<input className="site-field" name="last_name" maxLength={150} defaultValue={profile.data?.last_name} /></label>
+      <label className="block">{translate('Profile picture')}<input className="site-field" name="profile_image" type="file" accept="image/*" /></label>
       <button disabled={mutation.isPending}>{translate('Save changes')}</button>
     </form>
   </AccountPanel>;

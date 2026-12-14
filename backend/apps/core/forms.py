@@ -34,6 +34,6 @@ class TicketForm(forms.ModelForm):
         model = Ticket
         fields: ClassVar = ["subject", "message"]
         widgets: ClassVar = {
-            "subject": forms.Select(attrs={"class": "form-control"}),
-            "message": forms.Textarea(attrs={"class": "form-control", "rows": 5}),
+            "subject": forms.Select(attrs={"class": "site-field"}),
+            "message": forms.Textarea(attrs={"class": "site-field", "rows": 5}),
         }

@@ -59,11 +59,11 @@ export function Checkout({ draft }: { draft?: CheckoutDraft }) {
   return <div className="grid gap-6 md:grid-cols-2">
     <form onSubmit={submit} className="space-y-4">
       <h2 className="text-xl font-bold">{translate('Buyer information')}</h2>
-      <label className="block">{translate('Name')}<input name="first_name" className="form-control" required maxLength={100} defaultValue={draft?.values.first_name ?? profile.data?.first_name} autoComplete="given-name" /></label>
-      <label className="block">{translate('Last name')}<input name="last_name" className="form-control" required maxLength={100} defaultValue={draft?.values.last_name ?? profile.data?.last_name} autoComplete="family-name" /></label>
-      <label className="block">{translate('Phone')}<input name="phone_number" defaultValue={draft?.values.phone_number} className="form-control" type="tel" required maxLength={15} autoComplete="tel" /></label>
-      <label className="block">{translate('Address')}<textarea name="address" defaultValue={draft?.values.address} className="form-control" maxLength={700} autoComplete="street-address" /></label>
-      <label className="block">{translate('Notes')}<textarea name="order_notes" defaultValue={draft?.values.order_notes} className="form-control" maxLength={700} /></label>
+      <label className="block">{translate('Name')}<input name="first_name" className="site-field" required maxLength={100} defaultValue={draft?.values.first_name ?? profile.data?.first_name} autoComplete="given-name" /></label>
+      <label className="block">{translate('Last name')}<input name="last_name" className="site-field" required maxLength={100} defaultValue={draft?.values.last_name ?? profile.data?.last_name} autoComplete="family-name" /></label>
+      <label className="block">{translate('Phone')}<input name="phone_number" defaultValue={draft?.values.phone_number} className="site-field" type="tel" required maxLength={15} autoComplete="tel" /></label>
+      <label className="block">{translate('Address')}<textarea name="address" defaultValue={draft?.values.address} className="site-field" maxLength={700} autoComplete="street-address" /></label>
+      <label className="block">{translate('Notes')}<textarea name="order_notes" defaultValue={draft?.values.order_notes} className="site-field" maxLength={700} /></label>
       {checkout.isError && <p role="alert">{errorMessage(checkout.error)}</p>}
       <button disabled={checkout.isPending}>{checkout.isPending ? translate('Submitting…', undefined, 'registration') : translate('Place order')}</button>
       <button type="button" disabled={checkout.isPending} onClick={startNewOrder}>{translate('Start a new order')}</button>

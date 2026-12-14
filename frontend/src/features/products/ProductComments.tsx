@@ -33,8 +33,8 @@ export function ProductComments({ slug, authenticated, resource = 'courses' }: {
       </li>)}</ul>}
     {authenticated ? <form onSubmit={submit} className="mt-8 space-y-4">
       <h3 className="text-xl font-bold">{t.form}</h3>
-      <label className="block">{t.body}<textarea className="form-control" required maxLength={10000} value={body} onChange={event => setBody(event.target.value)} /></label>
-      <label className="block">{t.rating}<select className="form-select" value={rating} onChange={event => setRating(event.target.value)}>{[5, 4, 3, 2, 1].map(value => <option value={value} key={value}>{value} / 5</option>)}</select></label>
+      <label className="block">{t.body}<textarea className="site-field" required maxLength={10000} value={body} onChange={event => setBody(event.target.value)} /></label>
+      <label className="block">{t.rating}<select className="site-field" value={rating} onChange={event => setRating(event.target.value)}>{[5, 4, 3, 2, 1].map(value => <option value={value} key={value}>{value} / 5</option>)}</select></label>
       {submitComment.isError && <ActionError>{errorMessage(submitComment.error)}</ActionError>}
       {submitComment.isSuccess && <p role="status">{t.submitted}</p>}
       <button type="submit" disabled={submitComment.isPending || !body.trim()}>{submitComment.isPending ? t.sending : t.submit}</button>

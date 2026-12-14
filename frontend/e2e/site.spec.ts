@@ -90,7 +90,7 @@ test('theme changes the storefront and follows the saved choice across pages', a
   const bodyBackground = () => page.locator('body').evaluate(body => getComputedStyle(body).backgroundColor);
   const hero = page.locator('.hero');
   const heroOverlay = hero.locator('[aria-hidden="true"]');
-  await expect(html).toHaveAttribute('data-bs-theme', 'light');
+  await expect(html).toHaveAttribute('data-theme', 'light');
   const lightBackground = await bodyBackground();
   const lightHero = await hero.evaluate(element => getComputedStyle(element).backgroundColor);
   const lightOverlay = await heroOverlay.evaluate(element => getComputedStyle(element).backgroundImage);
@@ -98,7 +98,7 @@ test('theme changes the storefront and follows the saved choice across pages', a
   await expect(nav.getByRole('button', { name: darkLabel })).toBeVisible();
   await expect(page.getByRole('button', { name: fa ? 'سیستم' : 'System', exact: true })).toHaveCount(0);
   await nav.getByRole('button', { name: darkLabel }).click();
-  await expect(html).toHaveAttribute('data-bs-theme', 'dark');
+  await expect(html).toHaveAttribute('data-theme', 'dark');
   await expect.poll(bodyBackground).not.toBe(lightBackground);
   await expect.poll(() => hero.evaluate(element => getComputedStyle(element).backgroundColor)).not.toBe(lightHero);
   await expect.poll(() => heroOverlay.evaluate(element => getComputedStyle(element).backgroundImage)).not.toBe(lightOverlay);
@@ -108,11 +108,11 @@ test('theme changes the storefront and follows the saved choice across pages', a
   expect(darkAccessibility.violations).toEqual([]);
 
   await page.goto('/accounts/login/');
-  await expect(html).toHaveAttribute('data-bs-theme', 'dark');
+  await expect(html).toHaveAttribute('data-theme', 'dark');
   await nav.getByRole('button', { name: lightLabel }).click();
-  await expect(html).toHaveAttribute('data-bs-theme', 'light');
+  await expect(html).toHaveAttribute('data-theme', 'light');
   await page.reload();
-  await expect(html).toHaveAttribute('data-bs-theme', 'light');
+  await expect(html).toHaveAttribute('data-theme', 'light');
 });
 
 test('desktop navigation icons display tooltips on hover and keyboard focus', async ({ page }, testInfo) => {
@@ -338,7 +338,7 @@ test('React article editor creates and updates an article with formatted content
   await page.locator('[name="category"]').selectOption({index:1});
   await page.locator('[name="status"]').selectOption('pub');
   const editor = page.locator('.ck-editor__editable');
-  await expect(page.locator('html')).toHaveAttribute('data-bs-theme', 'dark');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(editor).not.toHaveCSS('background-color', 'rgb(255, 255, 255)');
   await editor.fill('Original article text');
   await page.getByRole('button', {name:fa ? 'ذخیره مقاله' : 'Save article'}).click();
@@ -353,6 +353,7 @@ test('React article editor creates and updates an article with formatted content
 
 test('React public pages retain navigation and the contact form', async ({page}, testInfo) => {
   const fa = true;
+  if (testInfo.project.name === 'mobile-rtl') await page.setViewportSize({ width: 360, height: 800 });
   await page.goto('/');
   const nav = page.getByRole('navigation', {name:fa ? 'ناوبری اصلی' : 'Main navigation'});
   await expect(nav).toBeVisible();
@@ -363,6 +364,7 @@ test('React public pages retain navigation and the contact form', async ({page},
   await expect(page.getByRole('heading', { level: 1, name: fa ? 'درباره ما' : 'About Us' })).toBeVisible({ timeout: 15_000 });
   await page.goto('/contactus/');
   await expect(page.getByRole('heading', { level: 1, name: fa ? 'تماس با ما' : 'Contact Us' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
   await page.getByLabel(fa ? 'نام' : 'Name', {exact:true}).fill('Test visitor');
   await page.getByLabel(fa ? 'ایمیل' : 'Email', {exact:true}).fill('contact-test@example.test');
   await page.getByLabel(fa ? 'پیام' : 'Message', {exact:true}).fill('This is an isolated browser test.');

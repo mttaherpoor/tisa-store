@@ -1,15 +1,16 @@
+import { Globe, Network, Map, PanelTop, Mail, MapPin, Share2, Send, Camera, MessageCircle } from 'lucide-react';
 import { translate } from '../../shared/i18n';
 import { ContactForm } from './ContactForm';
 
 export function ContactPage() {
-  return <><section className="page-header py-5"><div className="container"><h1>{translate("Contact Us")}</h1></div></section>
+  return <><section className="page-header py-5"><div className="site-container"><h1>{translate("Contact Us")}</h1></div></section>
 
 {/* Hero */}
 <section className="py-5 bg-slate-50 dark:bg-slate-900">
-  <div className="container">
+  <div className="site-container">
     <div className="text-center">
-      <h2 className="fw-bold display-5 mb-3">{translate("Let's Start a Conversation")}</h2>
-      <p className="lead text-slate-600 dark:text-slate-300 mx-auto" style={{"maxWidth": "700px"}}>
+      <h2 className="font-bold text-3xl sm:text-4xl mb-3">{translate("Let's Start a Conversation")}</h2>
+      <p className="text-lg leading-relaxed text-slate-600 dark:text-slate-300 mx-auto" style={{"maxWidth": "700px"}}>
         {translate("If you have questions about GIS, Spatial Intelligence, urban projects, or educational and technical collaborations, we would be happy to hear from you.")}
       </p>
     </div>
@@ -18,8 +19,8 @@ export function ContactPage() {
 
 {/* Alert */}
 <section className="py-3">
-  <div className="container">
-    <div className="alert alert-primary text-center border-0 py-4">
+  <div className="site-container">
+    <div className="notice notice-info text-center border-0 py-4">
       <strong>
         {translate("Have a question or need guidance? The TisaVista team is ready to answer your questions about training, spatial analysis, and GIS-based decision-making.")}
       </strong>
@@ -29,46 +30,46 @@ export function ContactPage() {
 
 {/* What can we help with? */}
 <section className="py-5">
-  <div className="container">
-    <h2 className="text-center fw-bold mb-5">{translate("How Can We Help?")}</h2>
+  <div className="site-container">
+    <h2 className="text-center font-bold mb-5">{translate("How Can We Help?")}</h2>
 
-    <div className="row g-4">
+    <div className="grid grid-cols-12 gap-4">
 
-      <div className="col-md-6 col-lg-3">
-        <div className="card h-100 shadow-sm text-center p-4">
-          <i className="bi bi-globe2 text-blue-700 dark:text-sky-300 fs-1 mb-3"></i>
+      <div className="col-span-12 md:col-span-6 lg:col-span-3">
+        <div className="site-panel h-full shadow-sm text-center p-4">
+          <Globe aria-hidden="true" className="inline-block text-blue-700 dark:text-sky-300 text-4xl mb-3" />
           <h5>GIS & Spatial Analysis</h5>
-          <p className="text-slate-600 dark:text-slate-300 small mb-0">
+          <p className="text-slate-600 dark:text-slate-300 text-sm mb-0">
             {translate("Spatial analysis, modeling, and geographic data management")}
           </p>
         </div>
       </div>
 
-      <div className="col-md-6 col-lg-3">
-        <div className="card h-100 shadow-sm text-center p-4">
-          <i className="bi bi-diagram-3 text-blue-700 dark:text-sky-300 fs-1 mb-3"></i>
+      <div className="col-span-12 md:col-span-6 lg:col-span-3">
+        <div className="site-panel h-full shadow-sm text-center p-4">
+          <Network aria-hidden="true" className="inline-block text-blue-700 dark:text-sky-300 text-4xl mb-3" />
           <h5>Spatial Decision Support</h5>
-          <p className="text-slate-600 dark:text-slate-300 small mb-0">
+          <p className="text-slate-600 dark:text-slate-300 text-sm mb-0">
             {translate("Spatial decision support systems and multi-criteria methods")}
           </p>
         </div>
       </div>
 
-      <div className="col-md-6 col-lg-3">
-        <div className="card h-100 shadow-sm text-center p-4">
-          <i className="bi bi-map text-blue-700 dark:text-sky-300 fs-1 mb-3"></i>
+      <div className="col-span-12 md:col-span-6 lg:col-span-3">
+        <div className="site-panel h-full shadow-sm text-center p-4">
+          <Map aria-hidden="true" className="inline-block text-blue-700 dark:text-sky-300 text-4xl mb-3" />
           <h5>Urban Planning & Regeneration</h5>
-          <p className="text-slate-600 dark:text-slate-300 small mb-0">
+          <p className="text-slate-600 dark:text-slate-300 text-sm mb-0">
             {translate("Urban planning and regeneration projects")}
           </p>
         </div>
       </div>
 
-      <div className="col-md-6 col-lg-3">
-        <div className="card h-100 shadow-sm text-center p-4">
-          <i className="bi bi-window-sidebar text-blue-700 dark:text-sky-300 fs-1 mb-3"></i>
+      <div className="col-span-12 md:col-span-6 lg:col-span-3">
+        <div className="site-panel h-full shadow-sm text-center p-4">
+          <PanelTop aria-hidden="true" className="inline-block text-blue-700 dark:text-sky-300 text-4xl mb-3" />
           <h5>Web GIS & Platform Development</h5>
-          <p className="text-slate-600 dark:text-slate-300 small mb-0">
+          <p className="text-slate-600 dark:text-slate-300 text-sm mb-0">
             {translate("Development of spatial systems and platforms")}
           </p>
         </div>
@@ -80,13 +81,13 @@ export function ContactPage() {
 
 {/* Form + Contact Info */}
 <section className="py-5 bg-slate-50 dark:bg-slate-900">
-  <div className="container">
-    <div className="row g-5">
+  <div className="site-container">
+    <div className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
 
       {/* Form */}
-      <div className="col-lg-7">
-        <div className="card shadow-sm p-5">
-          <h3 className="fw-bold mb-4">{translate("Start a Conversation")}</h3>
+      <div>
+        <div className="site-panel shadow-sm p-5">
+          <h3 className="font-bold mb-4">{translate("Start a Conversation")}</h3>
 
           <p className="text-slate-600 dark:text-slate-300 mb-4">
             {translate("We will review your message as soon as possible and usually respond within 1 to 2 business days.")}
@@ -98,49 +99,49 @@ export function ContactPage() {
       </div>
 
       {/* Contact Info */}
-      <div className="col-lg-5">
-        <div className="card shadow-sm p-5 h-100">
+      <div>
+        <div className="site-panel shadow-sm p-5 h-full">
 
-          <h3 className="fw-bold mb-4">{translate("Contact Information")}</h3>
+          <h3 className="font-bold mb-4">{translate("Contact Information")}</h3>
 
-          <ul className="list-unstyled">
+          <ul className="list-none p-0">
 
-            <li className="d-flex align-items-start mb-4">
-              <i className="bi bi-envelope fs-4 me-3 text-blue-700 dark:text-sky-300"></i>
+            <li className="flex items-start mb-4">
+              <Mail aria-hidden="true" className="inline-block shrink-0 me-3 text-blue-700 dark:text-sky-300" />
               <div>
-                <div className="small text-slate-600 dark:text-slate-300">{translate("Email")}</div>
-                <a href="mailto:tisavista@gmail.com" className="text-decoration-none">
+                <div className="text-sm text-slate-600 dark:text-slate-300">{translate("Email")}</div>
+                <a href="mailto:tisavista@gmail.com" className="break-all no-underline">
                   tisavista@gmail.com
                 </a>
               </div>
             </li>
 
-            <li className="d-flex align-items-start mb-4">
-              <i className="bi bi-geo-alt fs-4 me-3 text-blue-700 dark:text-sky-300"></i>
+            <li className="flex items-start mb-4">
+              <MapPin aria-hidden="true" className="inline-block shrink-0 me-3 text-blue-700 dark:text-sky-300" />
               <div>
-                <div className="small text-slate-600 dark:text-slate-300">{translate("Location")}</div>
+                <div className="text-sm text-slate-600 dark:text-slate-300">{translate("Location")}</div>
                 <span>
                   {translate("Based in Iran, ready to collaborate with individuals and organizations worldwide")}
                 </span>
               </div>
             </li>
 
-            <li className="d-flex align-items-start">
-              <i className="bi bi-share fs-4 me-3 text-blue-700 dark:text-sky-300"></i>
+            <li className="flex items-start">
+              <Share2 aria-hidden="true" className="inline-block shrink-0 me-3 text-blue-700 dark:text-sky-300" />
               <div>
-                <div className="small text-slate-600 dark:text-slate-300">{translate("Social Media")}</div>
+                <div className="text-sm text-slate-600 dark:text-slate-300">{translate("Social Media")}</div>
 
                 <div className="mt-2">
-                  <a href="https://t.me/tisavista" className="me-3 fs-4">
-                    <i className="bi bi-telegram"></i>
+                  <a href="https://t.me/tisavista" aria-label="Telegram" className="me-3 text-xl">
+                    <Send aria-hidden="true" className="inline-block size-5" />
                   </a>
 
-                  <a href="https://www.instagram.com/tisavista" className="me-3 fs-4">
-                    <i className="bi bi-instagram"></i>
+                  <a href="https://www.instagram.com/tisavista" aria-label="Instagram" className="me-3 text-xl">
+                    <Camera aria-hidden="true" className="inline-block size-5" />
                   </a>
 
-                  <a href="https://x.com/tisavista" className="fs-4">
-                    <i className="bi bi-twitter"></i>
+                  <a href="https://x.com/tisavista" aria-label="X" className="text-xl">
+                    <MessageCircle aria-hidden="true" className="inline-block size-5" />
                   </a>
                 </div>
 
@@ -158,20 +159,20 @@ export function ContactPage() {
 
 {/* Collaboration */}
 <section className="py-5">
-  <div className="container">
+  <div className="site-container">
 
     <div className="text-center mb-5">
-      <h2 className="fw-bold">{translate("Collaboration Opportunities")}</h2>
+      <h2 className="font-bold">{translate("Collaboration Opportunities")}</h2>
     </div>
 
-    <div className="row justify-content-center">
-      <div className="col-lg-9">
+    <div className="mx-auto max-w-3xl">
+      <div>
 
-        <p className="lead text-center mb-4">
+        <p className="text-lg leading-relaxed text-center mb-4">
           {translate("We welcome collaboration in the following areas:")}
         </p>
 
-        <ul className="list-unstyled text-center lead">
+        <ul className="list-none p-0 text-center text-lg leading-relaxed">
           <li>• {translate("GIS and Spatial Intelligence education and content creation")}</li>
           <li>• {translate("Urban planning projects and spatial analysis")}</li>
           <li>• {translate("Web GIS and spatial system development")}</li>
@@ -186,8 +187,8 @@ export function ContactPage() {
 
 {/* Quote */}
 <section className="py-5 bg-slate-50 dark:bg-slate-900 text-center">
-  <div className="container">
-    <blockquote className="fs-3 fw-bold text-blue-700 dark:text-sky-300">
+  <div className="site-container">
+    <blockquote className="text-2xl font-bold text-blue-700 dark:text-sky-300">
       {translate("“A map is not the end of the journey; it is the beginning of a better understanding of space.”")}
     </blockquote>
   </div>

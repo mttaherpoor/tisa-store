@@ -13,7 +13,7 @@ export function PostDelete({ title, returnUrl, csrfToken }: Props) {
     <p>{translate('Deleting this article cannot be undone.')}</p>
     <form method="post" className="mt-6 flex items-center gap-4" onSubmit={() => setSubmitting(true)}>
       <input type="hidden" name="csrfmiddlewaretoken" value={csrfToken} />
-      <button className="btn btn-danger" type="submit" disabled={submitting}>{label}</button>
+      <button className="site-button site-button-danger" type="submit" disabled={submitting}>{label}</button>
       <a href={returnUrl}>{translate('Cancel')}</a>
     </form>
   </section>;

@@ -30,7 +30,7 @@ export function AuthField({ label, hint, type, ...props }: Omit<ComponentProps<'
       <input {...props} id={id} aria-describedby={hint ? [`${id}-hint`, props['aria-describedby']].filter(Boolean).join(' ') : props['aria-describedby']}
         type={secret && visible ? 'text' : type} className={`min-h-12 w-full rounded-xl! border border-slate-300 bg-slate-50 ps-3.5 text-slate-950 placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-slate-600 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400 dark:focus-visible:outline-sky-300 ${secret ? 'pe-12' : 'pe-3.5'}`} />
       {secret && <button type="button" aria-label={toggleLabel} title={toggleLabel} onClick={() => setVisible(value => !value)}
-        className="btn absolute top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-lg border-0! bg-transparent! p-0! text-slate-600! [inset-inline-end:0] hover:text-blue-800! dark:text-slate-300! dark:hover:text-sky-300!">
+        className="site-button absolute top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-lg border-0! bg-transparent! p-0! text-slate-600! [inset-inline-end:0] hover:text-blue-800! dark:text-slate-300! dark:hover:text-sky-300!">
         <Icon size={19} aria-hidden="true" />
       </button>}
     </div>
@@ -45,5 +45,5 @@ export function AuthNotice({ children, error = false }: { children: ReactNode; e
 }
 
 export function AuthSubmit({ children, pending }: { children: ReactNode; pending: boolean }) {
-  return <button type="submit" disabled={pending} className="btn min-h-12 w-full rounded-xl! border-0! bg-blue-800! px-4 font-semibold! text-white! hover:bg-blue-900! disabled:opacity-70 dark:bg-sky-300! dark:text-slate-950! dark:hover:bg-sky-200!">{children}</button>;
+  return <button type="submit" disabled={pending} className="site-button min-h-12 w-full rounded-xl! border-0! bg-blue-800! px-4 font-semibold! text-white! hover:bg-blue-900! disabled:opacity-70 dark:bg-sky-300! dark:text-slate-950! dark:hover:bg-sky-200!">{children}</button>;
 }

@@ -38,10 +38,10 @@ export function TicketsPanel() {
   return <AccountPanel profile={profile} query={tickets}>
     <AccountChangeStatus saved={mutation.isSuccess} failed={mutation.isError} error={mutation.error} />
     <form onSubmit={submit} className="space-y-4">
-      <label className="block">{translate('Subject')}<select className="form-select" name="subject">
+      <label className="block">{translate('Subject')}<select className="site-field" name="subject">
         {Object.entries(subjects).map(([value, label]) => <option key={value} value={value}>{translate(label)}</option>)}
       </select></label>
-      <label className="block">{translate('Message')}<textarea className="form-control" name="message" required maxLength={10000} rows={4} /></label>
+      <label className="block">{translate('Message')}<textarea className="site-field" name="message" required maxLength={10000} rows={4} /></label>
       <button disabled={mutation.isPending}>{translate('Send ticket')}</button>
     </form>
     {!tickets.data?.length && <p>{translate('You have not submitted any tickets yet.')}</p>}

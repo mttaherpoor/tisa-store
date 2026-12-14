@@ -1,4 +1,4 @@
-import { BookOpen, CircleUserRound, GraduationCap, House, Info, LogIn, LogOut, Mail, Map, Menu, Newspaper, Package, ShoppingCart, UserRoundPlus, X, type LucideIcon } from 'lucide-react';
+import { BookOpen, CircleUserRound, GraduationCap, House, Info, Camera, Briefcase, LogIn, LogOut, Mail, Map, Menu, Newspaper, Package, Send, ShoppingCart, UserRoundPlus, X, type LucideIcon } from 'lucide-react';
 import { translate } from '../shared/i18n';
 import { useState } from 'react';
 import { ThemeControl } from './ThemeControl';
@@ -40,13 +40,13 @@ export function SiteHeader({ host, context = host.dataset }: { host: HTMLElement
   const path = location.pathname;
   const showSearch = path !== '/courses/' && !/^\/accounts\/(login|signup|password\/reset|confirm-email)\//.test(path);
   return <>
-    <div className="bg-slate-900 py-2 text-center text-sm text-slate-100"><div className="container">
+    <div className="bg-slate-900 py-2 text-center text-sm text-slate-100"><div className="site-container">
       {translate('Free GIS Resources • ArcGIS Academy • Python for GIS • PostGIS • Spatial Decision Support')}
     </div></div>
     <header className="bg-white! shadow-sm dark:bg-slate-900!">
-      <nav className="container navbar navbar-expand-lg py-3" aria-label={translate('Main navigation')}>
-        <div className="container-fluid p-0">
-          <a className="navbar-brand d-flex align-items-center" href={site}>
+      <nav className="site-container py-3" aria-label={translate('Main navigation')}>
+        <div className="flex flex-wrap items-center justify-between gap-2 min-[992px]:flex-nowrap">
+          <a className="flex min-w-0 max-w-[calc(100%-5.75rem)] items-center gap-2 text-slate-950 no-underline min-[992px]:max-w-80 dark:text-slate-100" href={site}>
             {/* The source logo has an opaque, near-white background. Fade that matte in dark mode. */}
             <svg width="0" height="0" className="absolute" aria-hidden="true" focusable="false">
               <filter id="navbar-logo-dark" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
@@ -58,29 +58,29 @@ export function SiteHeader({ host, context = host.dataset }: { host: HTMLElement
                 </feComponentTransfer>
               </filter>
             </svg>
-            <img src="/static/images/logo.png" width={64} height={64} className="me-3 dark:[filter:url(#navbar-logo-dark)]" alt="" />
-            <span className="fs-3 tv-brand">TisaVista</span>
+            <img src="/static/images/logo.png" width={64} height={64} className="size-12 shrink-0 object-contain min-[992px]:size-16 dark:[filter:url(#navbar-logo-dark)]" alt="" />
+            <span className="truncate text-xl sm:text-2xl">TisaVista</span>
           </a>
-          <div className="order-lg-last ms-auto! flex shrink-0 items-center gap-2 lg:ms-3!">
+          <div className="flex shrink-0 items-center gap-2 min-[992px]:order-last">
             <ThemeControl />
-            <button type="button" className="navbar-toggler text-slate-700! dark:text-slate-200!" aria-controls="mainNavbar" aria-expanded={open} aria-label={translate('Toggle navigation')} onClick={() => setOpen(value => !value)}>
+            <button type="button" className="grid size-10 place-items-center rounded-lg border border-slate-200 text-slate-700 min-[992px]:hidden dark:border-slate-700 dark:text-slate-200" aria-controls="mainNavbar" aria-expanded={open} aria-label={translate('Toggle navigation')} onClick={() => setOpen(value => !value)}>
               <MenuIcon size={22} aria-hidden="true" />
             </button>
           </div>
-          <div className="navbar-collapse site-navigation-menu" data-open={open} id="mainNavbar">
-            <ul className="navbar-nav me-auto mb-2 mb-lg-0 gap-1">
+          <div className="site-navigation-menu w-full border-t border-slate-200 pt-2 min-[992px]:w-auto min-[992px]:flex-1 min-[992px]:items-center min-[992px]:border-0 min-[992px]:pt-0 dark:border-slate-700" data-open={open} id="mainNavbar">
+            <ul className="mb-2 flex list-none flex-col gap-1 p-0 min-[992px]:mx-auto min-[992px]:mb-0 min-[992px]:flex-row">
               {links.map(([path, label, icon, palette]) => <li key={path}>
                 <NavLink href={site + path} label={translate(label)} icon={icon} current={location.pathname === site + path} palette={palette} />
               </li>)}
               <li><NavLink href={freeResources || site + 'blog/'} label={translate('Free Resources')} icon={BookOpen} palette="card-blog" /></li>
             </ul>
-            <div className="d-flex flex-wrap align-items-center gap-1">
+            <div className="flex flex-wrap items-center gap-1">
               <NavLink href={site + 'cart/'} label={translate('Shopping cart')} icon={ShoppingCart} count={Number(cartCount)} />
               {accountName ? <details>
                 <summary className="cursor-pointer rounded-xl px-2.5 py-2 text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">
                   <CircleUserRound size={20} className="me-1 inline-block" aria-hidden="true" />{accountName}
                 </summary>
-                <ul className="list-unstyled mb-0">
+                <ul className="list-none p-0 mb-0">
                   <li><NavLink href={site + 'accounts/profile/'} label={translate('Profile')} icon={CircleUserRound} /></li>
                   <li><NavLink href={site + 'accounts/profile/#orders'} label={translate('Orders')} icon={Package} /></li>
                   <li><NavLink href={site + 'accounts/logout/'} label={translate('Logout')} icon={LogOut} /></li>
@@ -93,7 +93,7 @@ export function SiteHeader({ host, context = host.dataset }: { host: HTMLElement
           </div>
         </div>
       </nav>
-      {showSearch && <div className="container pb-3">
+      {showSearch && <div className="site-container pb-3">
         <CourseSearch />
       </div>}
     </header>
@@ -103,19 +103,19 @@ export function SiteHeader({ host, context = host.dataset }: { host: HTMLElement
 export function SiteFooter() {
   return <>
     <section className="newsletter-section bg-slate-50! py-5 text-center dark:bg-slate-900!">
-      <div className="container">
-        <h2 className="h3">{translate('Stay Ahead with GIS, Spatial Analysis & Smarter Spatial Decisions')}</h2>
+      <div className="site-container">
+        <h2 className="text-2xl">{translate('Stay Ahead with GIS, Spatial Analysis & Smarter Spatial Decisions')}</h2>
         <p>{translate('Free GIS resources, spatial analysis tutorials, Python workflows, and real-world planning case studies.')}</p>
         <div className="flex justify-center gap-4">
-          <a href="https://t.me/tisavista" className="inline-flex h-11 w-11 items-center justify-center fs-4 text-slate-700! dark:text-slate-200!" aria-label="Telegram"><i aria-hidden="true" className="bi bi-telegram" /></a>
-          <a href="https://www.instagram.com/tisavista" className="inline-flex h-11 w-11 items-center justify-center fs-4 text-slate-700! dark:text-slate-200!" aria-label="Instagram"><i aria-hidden="true" className="bi bi-instagram" /></a>
-          <a href="https://www.linkedin.com/company/tisavista" className="inline-flex h-11 w-11 items-center justify-center fs-4 text-slate-700! dark:text-slate-200!" aria-label="LinkedIn"><i aria-hidden="true" className="bi bi-linkedin" /></a>
+          <a href="https://t.me/tisavista" className="inline-flex h-11 w-11 items-center justify-center text-xl text-slate-700! dark:text-slate-200!" aria-label="Telegram"><Send size={22} aria-hidden="true" /></a>
+          <a href="https://www.instagram.com/tisavista" className="inline-flex h-11 w-11 items-center justify-center text-xl text-slate-700! dark:text-slate-200!" aria-label="Instagram"><Camera size={22} aria-hidden="true" /></a>
+          <a href="https://www.linkedin.com/company/tisavista" className="inline-flex h-11 w-11 items-center justify-center text-xl text-slate-700! dark:text-slate-200!" aria-label="LinkedIn"><Briefcase size={22} aria-hidden="true" /></a>
         </div>
       </div>
     </section>
     <footer className="bg-slate-900 py-5 text-slate-100">
-      <div className="container">
-        <p className="fw-bold">TisaVista</p>
+      <div className="site-container">
+        <p className="font-bold">TisaVista</p>
         <p>{translate('Spatial Intelligence for Planning & Decision Support')}</p>
         <small>© {new Date().getFullYear()} TisaVista</small>
       </div>

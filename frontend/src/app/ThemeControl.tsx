@@ -22,7 +22,7 @@ export function ThemeControl() {
   const Icon = dark ? Sun : Moon;
 
   useEffect(() => {
-    document.documentElement.dataset.bsTheme = theme;
+    document.documentElement.dataset.theme = theme;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#020617' : '#f1f5f9');
   }, [theme, dark]);
 

@@ -38,9 +38,9 @@ function Security() {
     if (password === confirmation && !change.isPending) change.mutate();
   }
   return <section><h2 className="text-xl font-bold">{translate('Account security')}</h2><form onSubmit={submit} className="space-y-4">
-    <label className="block">{translate('Current password')}<input type="password" autoComplete="current-password" required value={current} onChange={event => setCurrent(event.target.value)} className="form-control" /></label>
-    <label className="block">{translate('Set a new password')}<input type="password" autoComplete="new-password" required value={password} onChange={event => setPassword(event.target.value)} className="form-control" /></label>
-    <label className="block">{translate('Repeat new password')}<input type="password" autoComplete="new-password" required value={confirmation} onChange={event => setConfirmation(event.target.value)} className="form-control" /></label>
+    <label className="block">{translate('Current password')}<input type="password" autoComplete="current-password" required value={current} onChange={event => setCurrent(event.target.value)} className="site-field" /></label>
+    <label className="block">{translate('Set a new password')}<input type="password" autoComplete="new-password" required value={password} onChange={event => setPassword(event.target.value)} className="site-field" /></label>
+    <label className="block">{translate('Repeat new password')}<input type="password" autoComplete="new-password" required value={confirmation} onChange={event => setConfirmation(event.target.value)} className="site-field" /></label>
     {mismatch && <p role="alert">{translate('The new passwords do not match.')}</p>}{change.isError && <p role="alert">{errorMessage(change.error)}</p>}{change.isSuccess && <p role="status">{translate('Your password has been changed.')}</p>}
     <button disabled={change.isPending}>{translate('Change password')}</button>
   </form></section>;

@@ -12,7 +12,7 @@ const messages = {
   checkout: 'Continue to checkout', browse: 'Browse courses', summary: 'Order summary', courses: 'Selected courses',
 };
 const card = 'rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900';
-const primary = 'btn inline-flex min-h-12 items-center justify-center gap-2 rounded-xl! border-0! bg-blue-800! px-4 font-semibold! text-white! hover:bg-blue-900! dark:bg-sky-300! dark:text-slate-950! dark:hover:bg-sky-200!';
+const primary = 'site-button inline-flex min-h-12 items-center justify-center gap-2 rounded-xl! border-0! bg-blue-800! px-4 font-semibold! text-white! hover:bg-blue-900! dark:bg-sky-300! dark:text-slate-950! dark:hover:bg-sky-200!';
 
 export function Cart() {
   const locale = document.documentElement.lang || 'fa';
@@ -40,7 +40,7 @@ export function Cart() {
       <section className={`${card} p-4 sm:p-6`} aria-labelledby="cart-items-heading">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 id="cart-items-heading" className="m-0 text-lg! font-bold!">{t.courses}</h2>
-          <button type="button" className="btn min-h-11 px-2 text-sm text-slate-600! hover:text-red-800! dark:text-slate-300! dark:hover:text-red-200!"
+          <button type="button" className="site-button min-h-11 px-2 text-sm text-slate-600! hover:text-red-800! dark:text-slate-300! dark:hover:text-red-200!"
             disabled={mutation.isPending} onClick={() => mutation.mutate({ method: 'delete', url: '/api/v1/cart/clear/' })}>
             {t.clear}
           </button>
@@ -56,12 +56,12 @@ export function Cart() {
                 <div className="flex flex-wrap items-center gap-2">
                   <label className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
                     <span>{t.quantity}<span className="sr-only"> {product.title}</span></span>
-                    <select className="form-select form-select-sm w-auto! rounded-lg!" value={quantity} disabled={mutation.isPending}
+                    <select className="site-field site-field-compact w-auto! rounded-lg!" value={quantity} disabled={mutation.isPending}
                       onChange={event => mutation.mutate({ method: 'post', url: '/api/v1/cart/', data: { product_id: product.id, quantity: Number(event.target.value) } })}>
                       {Array.from({ length: 30 }, (_, i) => <option key={i + 1} value={i + 1}>{format(i + 1)}</option>)}
                     </select>
                   </label>
-                  <button type="button" className="btn inline-flex size-11 items-center justify-center rounded-lg border-0! p-0! text-slate-600! hover:bg-red-50! hover:text-red-800! dark:text-slate-300! dark:hover:bg-red-950! dark:hover:text-red-200!"
+                  <button type="button" className="site-button inline-flex size-11 items-center justify-center rounded-lg border-0! p-0! text-slate-600! hover:bg-red-50! hover:text-red-800! dark:text-slate-300! dark:hover:bg-red-950! dark:hover:text-red-200!"
                     aria-label={formatMessage('Remove {course}', { course: product.title })} disabled={mutation.isPending}
                     onClick={() => mutation.mutate({ method: 'delete', url: `/api/v1/cart/${product.id}/` })}>
                     <Trash2 size={18} aria-hidden="true" />

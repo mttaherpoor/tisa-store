@@ -19,7 +19,7 @@ export function ContactForm() {
       const errors = data.errors[field];
       const attrs = {
         id: `contact-${field}`, name: field, required:true, defaultValue:data.values[field],
-        className:'form-control', 'aria-invalid': Boolean(errors),
+        className:'site-field', 'aria-invalid': Boolean(errors),
         'aria-describedby': errors ? `contact-${field}-error` : undefined,
       };
       return <div key={field}>
@@ -28,6 +28,6 @@ export function ContactForm() {
         {errors && <p id={attrs['aria-describedby']} role="alert">{errors.join(' ')}</p>}
       </div>;
     })}
-    <button className="btn btn-success" type="submit">{translate('Send message')}</button>
+    <button className="site-button site-button-success" type="submit">{translate('Send message')}</button>
   </form>;
 }

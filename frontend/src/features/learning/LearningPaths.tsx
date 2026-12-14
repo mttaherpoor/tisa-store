@@ -21,18 +21,18 @@ export function LearningPathList() {
   const query = useQuery({ queryKey: ['learning-paths', page], queryFn: async () => (await accountApi.get<Page>(`/api/v1/learning-paths/?page_size=12&page=${page}`)).data, retry: false });
   const totalPages = query.data ? Math.ceil(query.data.count / 12) : 0;
   const currentPage = page === 'last' ? totalPages : page;
-  return <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
+  return <section className="card-learning mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
     <header className="mb-7">
       <h1 className="mb-3 text-3xl! font-extrabold! sm:text-4xl!">{t.title}</h1>
       <p className="mb-0 max-w-3xl leading-7 text-slate-600 dark:text-slate-300">{t.intro}</p>
     </header>
     {query.isPending ? <Loading>{t.loading}</Loading> : query.isError ? <RetryError message={errorMessage(query.error)} onRetry={() => void query.refetch()} retryLabel={t.retry} /> : <>
-      {!query.data.results.length && <p className="rounded-2xl border border-slate-200 bg-white px-4 py-10 text-center dark:border-slate-700 dark:bg-slate-900">{t.empty}</p>}
+      {!query.data.results.length && <p className="card-surface rounded-2xl border border-slate-200 bg-white px-4 py-10 text-center dark:border-slate-700 dark:bg-slate-900">{t.empty}</p>}
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {query.data.results.map(path => {
           const stats = totals(path);
           const difficulty = path.difficulty === 'inter' ? t.intermediate : path.difficulty === 'advnc' ? t.advanced : t.beginner;
-          return <article key={path.id} className="card-learning flex min-w-0 flex-col overflow-hidden rounded-3xl! border-slate-200! bg-white shadow-sm transition-shadow hover:shadow-md dark:border-slate-700! dark:bg-slate-900">
+          return <article key={path.id} className="card-surface card-learning flex min-w-0 flex-col overflow-hidden rounded-3xl! border-slate-200! bg-white shadow-sm transition-shadow hover:shadow-md dark:border-slate-700! dark:bg-slate-900">
             {path.image ? <img src={path.image} alt="" loading="lazy" className="h-28 w-full object-cover sm:h-40" /> :
               <div aria-hidden="true" className="card-cover grid h-28 place-items-center sm:h-40">
                 <span className="grid size-12 place-items-center rounded-2xl border border-white/30 bg-white/10 sm:size-16"><Map className="card-icon size-7 sm:size-9" /></span>
@@ -46,7 +46,7 @@ export function LearningPathList() {
                   <span className="inline-flex items-center gap-2"><Layers size={16} className="card-icon" aria-hidden="true" />{formatLocalizedNumber(stats.steps, lang)} {t.steps}</span>
                   {stats.hours > 0 && <span className="inline-flex items-center gap-2"><Clock3 size={16} className="card-icon" aria-hidden="true" />{formatLocalizedNumber(stats.hours, lang)} {t.hours}</span>}
                 </div>
-                <a className="btn inline-flex min-h-11 items-center gap-2 rounded-xl! border-0! bg-blue-800! px-4 text-sm font-semibold text-white! no-underline! hover:bg-blue-900! dark:bg-sky-300! dark:text-slate-950! dark:hover:bg-sky-200!" href={pathUrl(path.slug)}>
+                <a className="site-button card-action inline-flex min-h-11 items-center gap-2 rounded-xl! border-0! px-4 text-sm font-semibold no-underline!" href={pathUrl(path.slug)}>
                   {t.explore}<ArrowRight size={17} className="shrink-0 rtl:rotate-180" aria-hidden="true" /><span className="sr-only">: {path.title}</span>
                 </a>
               </div>
@@ -55,9 +55,9 @@ export function LearningPathList() {
         })}
       </div>
       {(query.data.previous || query.data.next) && <nav className="mt-8 flex flex-wrap items-center justify-center gap-3" aria-label={translate('Pagination', lang === 'fa')}>
-        {query.data.previous && <a className="btn btn-outline-primary min-h-11 rounded-xl!" href={`?page=${currentPage - 1}`}>{t.previous}</a>}
-        <span className="rounded-xl bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-900 dark:bg-slate-800 dark:text-sky-200" aria-current="page">{t.page} {formatLocalizedNumber(currentPage, lang)} / {formatLocalizedNumber(totalPages, lang)}</span>
-        {query.data.next && typeof page === 'number' && <a className="btn btn-outline-primary min-h-11 rounded-xl!" href={`?page=${page + 1}`}>{t.next}</a>}
+        {query.data.previous && <a className="site-button site-button-outline min-h-11 rounded-xl!" href={`?page=${currentPage - 1}`}>{t.previous}</a>}
+        <span className="card-badge rounded-xl px-3 py-2 text-sm font-semibold" aria-current="page">{t.page} {formatLocalizedNumber(currentPage, lang)} / {formatLocalizedNumber(totalPages, lang)}</span>
+        {query.data.next && typeof page === 'number' && <a className="site-button site-button-outline min-h-11 rounded-xl!" href={`?page=${page + 1}`}>{t.next}</a>}
       </nav>}
     </>}
   </section>;
@@ -70,20 +70,20 @@ export function LearningPathDetail({ slug }: { slug: string }) {
   if (query.isError) return <section className="mx-auto max-w-6xl px-4 py-12"><RetryError message={errorMessage(query.error)} onRetry={() => void query.refetch()} retryLabel={t.retry} /></section>;
   const path = query.data, stats = totals(path);
   const difficulty = path.difficulty === 'inter' ? t.intermediate : path.difficulty === 'advnc' ? t.advanced : t.beginner;
-  return <section className="mx-auto max-w-6xl px-4 py-12">
-    <nav aria-label={translate('Breadcrumb', lang === 'fa')}><a href={base}>{t.title}</a> / {path.title}</nav>
+  return <section className="card-learning mx-auto max-w-6xl px-4 py-12">
+    <nav aria-label={translate('Breadcrumb', lang === 'fa')}><a className="site-button card-link p-0" href={base}>{t.title}</a> / {path.title}</nav>
     <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-3"><div className="md:col-span-2"><h1 className="text-3xl font-bold">{path.title}</h1><p className="my-4">{path.short_description}</p>
       {path.image && <img src={path.image} alt="" className="mb-6 w-full object-cover" />}
       <p className="mb-8 whitespace-pre-line">{path.description}</p><h2 className="mb-4 text-2xl font-bold">{t.journey}</h2>
       {!path.steps.length && <p>{t.noSteps}</p>}
       <div className="flex flex-col gap-4">{path.steps.map((step, index) => {
         const course = step.course;
-        return <article key={step.id} className="rounded-lg border p-5"><h3 className="text-xl font-bold">{t.steps} {formatLocalizedNumber(index + 1, lang)}: {step.title}</h3>
+        return <article key={step.id} className="card-surface rounded-lg border p-5"><h3 className="text-xl font-bold">{t.steps} {formatLocalizedNumber(index + 1, lang)}: {step.title}</h3>
           {step.is_optional && <p>{t.optional}</p>}<p className="my-3 whitespace-pre-line">{step.description}</p><p>{step.is_project && <span>{t.project} · </span>}{formatLocalizedNumber(step.estimated_hours || 0, lang)} {t.hours}</p>
-          {course && typeof course.slug === 'string' && typeof course.title === 'string' && <a href={productUrl(course.slug)}>{t.course}: {course.title}</a>}
-          {step.resource_url && <p><a href={step.resource_url} target="_blank" rel="noopener noreferrer">{t.resource}</a></p>}
+          {course && typeof course.slug === 'string' && typeof course.title === 'string' && <a className="site-button card-link p-0" href={productUrl(course.slug)}>{t.course}: {course.title}</a>}
+          {step.resource_url && <p><a className="site-button card-link p-0" href={step.resource_url} target="_blank" rel="noopener noreferrer">{t.resource}</a></p>}
         </article>;
       })}</div>
-    </div><aside><div className="rounded-lg border p-5"><h2 className="mb-4 text-xl font-bold">{t.overview}</h2><p>{t.difficulty}: {difficulty}</p><p>{t.steps}: {formatLocalizedNumber(stats.steps, lang)}</p><p>{t.projects}: {formatLocalizedNumber(stats.projects, lang)}</p><p>{t.hours}: {formatLocalizedNumber(stats.hours, lang)}</p><a href={base}>{t.all}</a></div></aside></div>
+    </div><aside><div className="card-surface rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900"><h2 className="mb-4 text-xl font-bold">{t.overview}</h2><p>{t.difficulty}: {difficulty}</p><p>{t.steps}: {formatLocalizedNumber(stats.steps, lang)}</p><p>{t.projects}: {formatLocalizedNumber(stats.projects, lang)}</p><p>{t.hours}: {formatLocalizedNumber(stats.hours, lang)}</p><a className="site-button card-link p-0" href={base}>{t.all}</a></div></aside></div>
   </section>;
 }
