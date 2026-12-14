@@ -132,63 +132,9 @@ export function HomePage({ locale = storefrontLocale() }: { locale?: string }) {
   </div>
 </section>
 
-{/* Learning Journey */}
-<section className="py-5 bg-slate-50 dark:bg-slate-900">
+<section className="py-5" aria-labelledby="featured-learning-paths">
   <div className="site-container">
-    <h2 className="text-center text-3xl sm:text-4xl font-bold mb-5">
-      {translate("Your Learning Journey", locale)}
-    </h2>
-    <div className="grid grid-cols-1 gap-4 text-center md:grid-cols-3 lg:grid-cols-5">
-      <div className="roadmap-step">
-        <div className="bg-white! dark:bg-slate-800! p-4 rounded-xl shadow-sm h-full">
-          <strong>{translate("Step 1", locale)}</strong>
-          <br />
-          {translate("GIS Fundamentals", locale)}
-        </div>
-      </div>
-
-      <div className="roadmap-step">
-        <div className="bg-white! dark:bg-slate-800! p-4 rounded-xl shadow-sm h-full">
-          <strong>{translate("Step 2", locale)}</strong>
-          <br />
-          {translate("Applied GIS", locale)}
-        </div>
-      </div>
-
-      <div className="roadmap-step">
-        <div className="bg-white! dark:bg-slate-800! p-4 rounded-xl shadow-sm h-full">
-          <strong>{translate("Step 3", locale)}</strong>
-          <br />
-          {translate("Urban Spatial Analysis", locale)}
-        </div>
-      </div>
-
-      <div className="roadmap-step">
-        <div className="bg-white! dark:bg-slate-800! p-4 rounded-xl shadow-sm h-full">
-          <strong>{translate("Step 4", locale)}</strong>
-          <br />
-          {translate("Advanced GIS Projects", locale)}
-        </div>
-      </div>
-
-      <div className="roadmap-step">
-        <div className="bg-white! dark:bg-slate-800! p-4 rounded-xl shadow-sm h-full">
-          <strong>{translate("Step 5", locale)}</strong>
-          <br />
-          {translate("Spatial Decision Support Systems", locale)}
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-
-
-{/* Featured Learning Paths */}
-<section className="py-5">
-  <div className="site-container">
-
-    <h2 className="text-center text-3xl sm:text-4xl font-bold mb-5">
+    <h2 id="featured-learning-paths" className="text-center text-3xl sm:text-4xl font-bold mb-5">
       {translate("Featured Learning Paths", locale)}
     </h2>
 
