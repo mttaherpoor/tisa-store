@@ -3,30 +3,50 @@
 }
 
 .hero {
-  @apply bg-[#102a35] text-white dark:bg-[#091824];
+  @apply relative isolate flex min-h-[clamp(620px,78vh,900px)] w-full items-center overflow-hidden bg-[#041124] bg-[url('/static/images/hero.webp')] bg-cover bg-center text-white max-md:min-h-[680px] max-md:bg-position-[35%_center] max-[420px]:min-h-[650px];
 }
-.home-hero-layout {
-  @apply grid items-center gap-7 py-9 md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] md:gap-9 md:py-14;
+.hero__content {
+  @apply w-full max-w-[650px] py-[70px] text-start me-auto max-md:max-w-full max-md:pt-[90px] max-md:pb-[60px];
 }
-.home-title {
-  @apply mb-5 text-[clamp(1.75rem,4vw,3rem)] leading-[1.24] font-extrabold text-balance;
+.hero__title {
+  @apply mb-[26px] text-[clamp(2.2rem,4vw,3.6rem)] leading-[1.45] font-[850] tracking-[-0.035em] text-white max-md:mb-5 max-md:text-[clamp(2rem,7vw,2.7rem)] max-md:leading-[1.5];
 }
-.home-title span { @apply text-teal-200; }
-.home-hero-art {
-  @apply relative isolate aspect-[16/7] overflow-hidden rounded-2xl border border-white/15 md:aspect-[5/4];
+.hero__description {
+  @apply mb-[34px] text-[clamp(1rem,1.35vw,1.2rem)] leading-[2.1] font-normal text-[#dce8f5] max-md:mb-[26px] max-md:text-base max-md:leading-[2];
 }
-.home-hero-art img {
-  @apply absolute size-full object-cover object-right;
+.hero__actions {
+  @apply flex flex-wrap items-center justify-start gap-3.5 max-md:gap-2.5 max-[420px]:flex-col max-[420px]:items-stretch;
 }
-.home-hero-overlay {
-  @apply absolute inset-0 bg-linear-to-t from-slate-950/35 to-transparent dark:from-slate-950/65;
+.hero__button--primary {
+  @apply min-h-[54px] rounded-xl border border-[#20d6bd] bg-[#20d6bd] px-[25px] py-[13px] text-base font-bold text-[#062b35]! transition-[background-color,transform] duration-250 hover:-translate-y-0.5 hover:bg-[#42ead2] motion-reduce:transform-none max-md:min-h-[50px] max-md:px-[18px] max-md:py-[11px] max-md:text-sm;
+}
+.hero__button--secondary {
+  @apply min-h-[54px] rounded-xl border border-white/65 bg-white/6 px-[25px] py-[13px] text-base font-bold text-white! backdrop-blur-lg transition-[background-color,transform] duration-250 hover:-translate-y-0.5 hover:bg-white/16 motion-reduce:transform-none max-md:min-h-[50px] max-md:px-[18px] max-md:py-[11px] max-md:text-sm;
+}
+.hero__overlay {
+  background: linear-gradient(90deg, rgb(4 17 36 / .04) 0%, rgb(4 17 36 / .16) 42%, rgb(4 17 36 / .78) 70%, rgb(4 17 36 / .94) 100%);
+}
+html[data-theme="dark"] .hero__overlay {
+  background: linear-gradient(90deg, rgb(4 17 36 / .10) 0%, rgb(4 17 36 / .22) 42%, rgb(4 17 36 / .83) 70%, rgb(4 17 36 / .97) 100%);
+}
+@media (max-width: 768px) {
+  .hero__overlay {
+    background: linear-gradient(180deg, rgb(4 17 36 / .25), rgb(4 17 36 / .68) 35%, rgb(4 17 36 / .96));
+  }
+  html[data-theme="dark"] .hero__overlay {
+    background: linear-gradient(180deg, rgb(4 17 36 / .35), rgb(4 17 36 / .76) 35%, rgb(4 17 36 / .98));
+  }
+}
+.roadmap-step { transition: transform .3s ease, box-shadow .3s ease; }
+.roadmap-step:hover { transform: translateY(-10px); box-shadow: 0 10px 20px rgb(0 0 0 / .1); }
+@media (prefers-reduced-motion: reduce) {
+  .roadmap-step { transition: none; }
+  .roadmap-step:hover { transform: none; }
 }
 .home-primary {
   @apply rounded-xl bg-teal-200 px-4 font-bold text-slate-950 hover:bg-teal-100;
 }
-.home-secondary {
-  @apply rounded-xl border-white/40 px-4 font-semibold text-white hover:bg-white/10;
-}
+
 
 .home-stats {
   @apply my-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 sm:grid-cols-4 dark:border-slate-700 dark:bg-slate-700;

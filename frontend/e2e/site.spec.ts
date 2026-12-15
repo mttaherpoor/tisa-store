@@ -97,7 +97,7 @@ test('theme changes the storefront and follows the saved choice across pages', a
   const heroOverlay = hero.locator('[aria-hidden="true"]');
   await expect(html).toHaveAttribute('data-theme', 'light');
   const lightBackground = await bodyBackground();
-  const lightHero = await hero.evaluate(element => getComputedStyle(element).backgroundColor);
+  await expect(hero).toHaveCSS('background-image', /hero\.webp/);
   const lightOverlay = await heroOverlay.evaluate(element => getComputedStyle(element).backgroundImage);
   const nav = page.getByRole('navigation', { name: fa ? 'ناوبری اصلی' : 'Main navigation' });
   await expect(nav.getByRole('button', { name: darkLabel })).toBeVisible();
@@ -105,7 +105,7 @@ test('theme changes the storefront and follows the saved choice across pages', a
   await nav.getByRole('button', { name: darkLabel }).click();
   await expect(html).toHaveAttribute('data-theme', 'dark');
   await expect.poll(bodyBackground).not.toBe(lightBackground);
-  await expect.poll(() => hero.evaluate(element => getComputedStyle(element).backgroundColor)).not.toBe(lightHero);
+  await expect(hero).toHaveCSS('background-image', /hero\.webp/);
   await expect.poll(() => heroOverlay.evaluate(element => getComputedStyle(element).backgroundImage)).not.toBe(lightOverlay);
   await expect(nav.locator('img')).toHaveCSS('filter', /navbar-logo-dark/);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

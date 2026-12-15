@@ -50,23 +50,24 @@ export function HomePage({ locale = storefrontLocale() }: { locale?: string }) {
 
   return <div className="home-page">
     <section className="hero">
-      <div className="site-container home-hero-layout">
-        <div>
-          <h1 className="home-title">
-            {t('Spatial Intelligence for Urban Planning,')}{' '}
-            <span>{t('GIS & Better Decision Making')}</span>
+      <div className="hero__overlay absolute inset-0 -z-10" aria-hidden="true" />
+      <div className="site-container relative z-10 w-full">
+        <div className="hero__content">
+          <h1 className="hero__title">
+            {t('Spatial Intelligence for Urban Planning,')}<br />
+            <span className="text-teal-200">{t('GIS & Better Decision Making')}</span>
           </h1>
-          <p className="mb-6 max-w-xl leading-loose text-slate-200 sm:text-lg">
+          <p className="hero__description">
             {t('Master GIS, Spatial Analysis, Python for GIS and Spatial Decision Support through real-world urban projects, professional workflows and practical datasets.')}
           </p>
-          <div className="flex flex-wrap gap-3">
-            <a href="/courses/" className="site-button home-primary">{t('Explore Academy')}</a>
-            <a href="/blog/?free_resources=true" className="site-button home-secondary">{t('Start with Free Resources')}</a>
+          <div className="hero__actions">
+            <a href="/courses/" className="site-button hero__button hero__button--primary">
+              {t('Explore Academy')}
+            </a>
+            <a href="/blog/?free_resources=true" className="site-button hero__button hero__button--secondary">
+              {t('Start with Free Resources')}
+            </a>
           </div>
-        </div>
-        <div className="home-hero-art">
-          <img src="/static/images/hero.webp" alt="" width="1689" height="931" fetchPriority="high" />
-          <div className="home-hero-overlay" aria-hidden="true" />
         </div>
       </div>
     </section>

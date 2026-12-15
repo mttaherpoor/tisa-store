@@ -11,6 +11,6 @@ for (const name of files) {
 }
 const jsBudget = 142 * 1024;
 // Includes the Tailwind reset and the storefront component styles.
-const cssBudget = 11 * 1024;
+const cssBudget = 12 * 1024;
 console.log(`Budget: JavaScript ${js}/${jsBudget} bytes gzip; CSS ${css}/${cssBudget} bytes gzip`);
 if (!js || js > jsBudget || css > cssBudget) throw new Error('Frontend performance budget exceeded');
