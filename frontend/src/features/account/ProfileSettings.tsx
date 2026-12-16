@@ -21,13 +21,14 @@ export function ProfileSettings() {
   }
 
   return <AccountPanel profile={profile}>
+    <h2 className="account-heading">{translate('Account information')}</h2>
     <AccountChangeStatus saved={mutation.isSuccess} failed={mutation.isError} error={mutation.error} />
-    <form onSubmit={submit} className="space-y-4" key={profile.data?.id}>
-      <p>{profile.data?.username} · {profile.data?.email}</p>
+    <form onSubmit={submit} className="account-form" key={profile.data?.id}>
+      <p className="account-box break-all" dir="ltr">{profile.data?.username} · {profile.data?.email}</p>
       <label className="block">{translate('Name')}<input className="site-field" name="first_name" maxLength={150} defaultValue={profile.data?.first_name} /></label>
       <label className="block">{translate('Last name')}<input className="site-field" name="last_name" maxLength={150} defaultValue={profile.data?.last_name} /></label>
       <label className="block">{translate('Profile picture')}<input className="site-field" name="profile_image" type="file" accept="image/*" /></label>
-      <button disabled={mutation.isPending}>{translate('Save changes')}</button>
+      <button className="site-button site-button-primary" disabled={mutation.isPending}>{translate('Save changes')}</button>
     </form>
   </AccountPanel>;
 }

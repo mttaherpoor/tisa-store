@@ -36,18 +36,19 @@ export function TicketsPanel() {
   }
 
   return <AccountPanel profile={profile} query={tickets}>
+    <h2 className="account-heading">{translate('Support')}</h2>
     <AccountChangeStatus saved={mutation.isSuccess} failed={mutation.isError} error={mutation.error} />
-    <form onSubmit={submit} className="space-y-4">
+    <form onSubmit={submit} className="account-form">
       <label className="block">{translate('Subject')}<select className="site-field" name="subject">
         {Object.entries(subjects).map(([value, label]) => <option key={value} value={value}>{translate(label)}</option>)}
       </select></label>
       <label className="block">{translate('Message')}<textarea className="site-field" name="message" required maxLength={10000} rows={4} /></label>
-      <button disabled={mutation.isPending}>{translate('Send ticket')}</button>
+      <button className="site-button site-button-primary" disabled={mutation.isPending}>{translate('Send ticket')}</button>
     </form>
-    {!tickets.data?.length && <p>{translate('You have not submitted any tickets yet.')}</p>}
-    {tickets.data?.map(ticket => <article key={ticket.id} className="p-4">
-      <h3 className="text-lg">{ticket.subject}</h3>
-      <p>{ticket.message}</p>
+    {!tickets.data?.length && <p className="account-empty account-muted">{translate('You have not submitted any tickets yet.')}</p>}
+    {tickets.data?.map(ticket => <article key={ticket.id} className="account-box">
+      <h3 className="text-lg">{translate(subjects[ticket.subject] ?? ticket.subject)}</h3>
+      <p className="whitespace-pre-wrap break-words">{ticket.message}</p>
       <p>{ticket.status === 'c' ? translate('Closed') : ticket.status === 'p' ? translate('Under review') : translate('Open')}</p>
       {ticket.admin_reply && <p>{translate('Support reply:')}{' '}{ticket.admin_reply}</p>}
     </article>)}

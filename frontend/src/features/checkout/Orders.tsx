@@ -1,3 +1,4 @@
+import { Package, RefreshCw } from 'lucide-react';
 import { storefrontLocale, translate } from '../../shared/i18n';
 import { useState } from 'react';
 import { Loading, RetryError } from '../../shared/ui/AsyncState';
@@ -21,11 +22,39 @@ export function Orders() {
   const format = (value: number) => new Intl.NumberFormat(locale).format(value);
   if (orders.isPending) return <Loading>{translate('Loading orders…')}</Loading>;
   if (orders.isError) return <RetryError message={errorMessage(orders.error)} onRetry={() => void orders.refetch()} retryLabel={translate('Try again')} />;
-  return <div className="space-y-4"><h2 className="text-xl font-bold">{translate('My orders')}</h2><button onClick={() => void orders.refetch()}>{translate('Refresh payment status')}</button>
-    {!orders.data.length && <p>{translate('You have not placed any orders yet.')}</p>}
-    {orders.data.map(order => <article key={order.id} className="space-y-4 p-4"><h3 className="text-lg">{translate('Order')}{' '}{format(order.id)}</h3><p>{order.is_paid ? translate('Paid') : translate('Awaiting payment')} · {format(order.total_price)}{' '}{translate('Toman')}</p><p>{new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(order.datetime_created))}</p>
-      {order.items.map(item => <p key={item.id}>{item.title} × {format(item.quantity)} · {format(item.price)}{' '}{translate('Toman')}</p>)}
-      {order.is_paid ? <><button aria-expanded={opened === order.id} onClick={() => setOpened(opened === order.id ? null : order.id)}>{translate('Files for order')}{' '}{format(order.id)}</button>{opened === order.id && <Files orderId={order.id} />}</> : <PayButton orderId={order.id} />}
+  return <section className="space-y-4">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <h2 className="m-0 text-xl font-bold">{translate('My orders')}</h2>
+      <button type="button" className="site-button account-action" disabled={orders.isFetching} onClick={() => void orders.refetch()}>
+        <RefreshCw size={17} aria-hidden="true" />{translate('Refresh payment status')}
+      </button>
+    </div>
+    {!orders.data.length && <div className="account-empty">
+      <span className="account-icon"><Package size={22} aria-hidden="true" /></span>
+      <p className="account-muted m-0">{translate('You have not placed any orders yet.')}</p>
+      <a href="/courses/" className="site-button account-action">{translate('Browse courses')}</a>
+    </div>}
+    {orders.data.map(order => <article key={order.id} className="account-box space-y-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 className="mb-1 text-lg font-bold">{translate('Order')}{' '}{format(order.id)}</h3>
+          <p className="account-muted m-0">{new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(order.datetime_created))}</p>
+        </div>
+        <span className={`rounded-full px-3 py-1 text-sm font-medium ${order.is_paid ? 'bg-teal-100 text-teal-900 dark:bg-teal-950 dark:text-teal-200' : 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200'}`}>
+          {order.is_paid ? translate('Paid') : translate('Awaiting payment')}
+        </span>
+      </div>
+      <ul className="divide-y divide-slate-200 border-y border-slate-200 dark:divide-slate-700 dark:border-slate-700">
+        {order.items.map(item => <li key={item.id} className="flex flex-wrap justify-between gap-2 py-2 text-sm">
+          <span dir="auto">{item.title} × {format(item.quantity)}</span>
+          <span>{format(item.price)}{' '}{translate('Toman')}</span>
+        </li>)}
+      </ul>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <strong>{format(order.total_price)}{' '}{translate('Toman')}</strong>
+        {order.is_paid ? <button className="site-button account-action" aria-expanded={opened === order.id} onClick={() => setOpened(opened === order.id ? null : order.id)}>{translate('Files for order')}{' '}{format(order.id)}</button> : <PayButton orderId={order.id} />}
+      </div>
+      {order.is_paid && opened === order.id && <Files orderId={order.id} />}
     </article>)}
-  </div>;
+  </section>;
 }

@@ -3,6 +3,7 @@
 @import "tailwindcss/preflight.css" layer(base);
 @import "tailwindcss/utilities.css" layer(utilities);
 @import "../../features/pages/home.css";
+@import "../../features/account/account.css";
 @source "../../**/*.tsx";
 @source "../../../templates";
 @custom-variant dark (&:where(html[data-theme="dark"], html[data-theme="dark"] *));

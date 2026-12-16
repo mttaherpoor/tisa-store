@@ -27,7 +27,7 @@ export function AccountPanel({
     return <div role="alert">
       <p>{errorMessage(profile.error ?? query.error)}</p>
       <a href="/accounts/login/?next=/accounts/profile/">{translate('Sign in', undefined, 'heading')}</a>
-      <button onClick={() => {
+      <button className="site-button account-action" onClick={() => {
         void profile.refetch();
         if (query !== profile) void query.refetch();
       }}>{translate('Try again')}</button>
@@ -40,7 +40,7 @@ export function AccountChangeStatus({ saved, failed, error }: {
   saved: boolean; failed: boolean; error: unknown;
 }) {
   return <>
-    {saved && <p role="status">{translate('Changes saved.')}</p>}
-    {failed && <p role="alert">{errorMessage(error)}</p>}
+    {saved && <p className="notice notice-success" role="status">{translate('Changes saved.')}</p>}
+    {failed && <p className="notice notice-error" role="alert">{errorMessage(error)}</p>}
   </>;
 }

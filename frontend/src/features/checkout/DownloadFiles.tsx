@@ -20,9 +20,9 @@ export function DownloadFiles({ files }: { files: PurchasedFile[] }) {
   return <div className="space-y-4">
     {!files.length && <p>{translate('No files are available yet.')}</p>}
     {download.isError && <ActionError>{errorMessage(download.error)}</ActionError>}
-    {files.map(file => <div key={file.id} className="flex flex-wrap items-center gap-4">
-      <span>{file.title} · {file.filename}</span>
-      <button type="button" disabled={download.isPending} onClick={() => download.mutate(file.id)}>
+    {files.map(file => <div key={file.id} className="flex flex-wrap items-center gap-3">
+      <span className="min-w-0 grow break-words">{file.title} · {file.filename}</span>
+      <button type="button" className="site-button account-action max-w-full break-all" disabled={download.isPending} onClick={() => download.mutate(file.id)}>
         {translate('Download')}{' '}{file.filename}
       </button>
     </div>)}

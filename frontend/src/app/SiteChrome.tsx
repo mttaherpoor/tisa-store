@@ -1,4 +1,4 @@
-import { BookOpen, CircleUserRound, GraduationCap, House, Info, Camera, Briefcase, LogIn, LogOut, Mail, Map, Menu, Newspaper, Package, Send, ShoppingCart, UserRoundPlus, X, type LucideIcon } from 'lucide-react';
+import { BookOpen, ChevronDown, CircleUserRound, GraduationCap, House, Info, Camera, Briefcase, LogIn, LogOut, Mail, Map, Menu, Newspaper, Package, Send, ShoppingCart, UserRoundPlus, X, type LucideIcon } from 'lucide-react';
 import { translate } from '../shared/i18n';
 import { useState } from 'react';
 import { ThemeControl } from './ThemeControl';
@@ -56,9 +56,10 @@ export function SiteHeader({ host, context = host.dataset }: { host: HTMLElement
                   <feFuncG type="linear" slope=".74" intercept=".26" />
                   <feFuncB type="linear" slope=".74" intercept=".26" />
                 </feComponentTransfer>
+                <feComposite in2="SourceGraphic" operator="in" />
               </filter>
             </svg>
-            <img src="/static/images/logo.png" width={64} height={64} className="size-12 shrink-0 object-contain min-[992px]:size-16 dark:[filter:url(#navbar-logo-dark)]" alt="" />
+            <img src="/static/images/logo.png" width={64} height={58} className="h-auto w-12 shrink-0 mix-blend-multiply min-[992px]:w-16 dark:mix-blend-normal dark:[filter:url(#navbar-logo-dark)]" alt="" />
             <span className="truncate text-xl sm:text-2xl">TisaVista</span>
           </a>
           <div className="flex shrink-0 items-center gap-2 min-[992px]:order-last">
@@ -76,14 +77,27 @@ export function SiteHeader({ host, context = host.dataset }: { host: HTMLElement
             </ul>
             <div className="flex flex-wrap items-center gap-1">
               <NavLink href={site + 'cart/'} label={translate('Shopping cart')} icon={ShoppingCart} count={Number(cartCount)} />
-              {accountName ? <details>
-                <summary className="cursor-pointer rounded-xl px-2.5 py-2 text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">
-                  <CircleUserRound size={20} className="me-1 inline-block" aria-hidden="true" />{accountName}
+              {accountName ? <details className="group relative" onBlur={event => {
+                if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+              }} onKeyDown={event => {
+                if (event.key === 'Escape' && event.currentTarget.open) {
+                  event.currentTarget.open = false;
+                  event.currentTarget.querySelector('summary')?.focus();
+                }
+              }}>
+                <summary className="account-menu-trigger">
+                  <CircleUserRound size={20} aria-hidden="true" />
+                  <bdi className="max-w-24 truncate">{accountName}</bdi>
+                  <ChevronDown size={16} aria-hidden="true" />
                 </summary>
-                <ul className="list-none p-0 mb-0">
-                  <li><NavLink href={site + 'accounts/profile/'} label={translate('Profile')} icon={CircleUserRound} /></li>
-                  <li><NavLink href={site + 'accounts/profile/#orders'} label={translate('Orders')} icon={Package} /></li>
-                  <li><NavLink href={site + 'accounts/logout/'} label={translate('Logout')} icon={LogOut} /></li>
+                <ul className="account-menu site-panel">
+                  {([
+                    ['accounts/profile/', 'Profile', CircleUserRound],
+                    ['accounts/profile/#orders', 'Orders', Package],
+                    ['accounts/logout/', 'Logout', LogOut],
+                  ] as const).map(([href, label, Icon]) => <li key={href}>
+                    <a href={site + href}><Icon size={18} aria-hidden="true" />{translate(label)}</a>
+                  </li>)}
                 </ul>
               </details> : <>
                 <NavLink href={site + 'accounts/login/'} label={translate('Login')} icon={LogIn} />

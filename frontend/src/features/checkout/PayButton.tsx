@@ -14,7 +14,7 @@ export function PayButton({ orderId }: { orderId: number }) {
   });
 
   return <>
-    <button type="button" disabled={pay.isPending} onClick={() => pay.mutate()}>
+    <button type="button" className="site-button site-button-primary" disabled={pay.isPending} onClick={() => pay.mutate()}>
       {pay.isPending ? translate('Connecting…') : translate('Pay with Zarinpal')}
     </button>
     {pay.isError && <p role="alert">{errorMessage(pay.error)}</p>}

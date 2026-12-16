@@ -1,3 +1,4 @@
+import { Heart } from 'lucide-react';
 import { translate } from '../../shared/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { components } from '../../schema';
@@ -30,13 +31,14 @@ export function WishlistPanel() {
   });
 
   return <AccountPanel profile={profile} query={wishlist}>
+    <h2 className="account-heading">{translate('Wishlist')}</h2>
     <AccountChangeStatus saved={mutation.isSuccess} failed={mutation.isError} error={mutation.error} />
-    {!wishlist.data?.length && <p>{translate('Your wishlist is empty.')}</p>}
-    {wishlist.data?.map(item => <article key={item.id} className="flex flex-wrap items-center justify-between gap-4 p-4">
-      <a href={productUrl(item.product.slug)}>{item.product.title}</a>
-      <button disabled={mutation.isPending} onClick={() => mutation.mutate({ remove: item.id })}>{translate('Delete')}{' '}{item.product.title}</button>
-      <button disabled={mutation.isPending} onClick={() => mutation.mutate({ addToCart: item.product.id })}>{translate('Add to cart')}</button>
+    {!wishlist.data?.length && <div className="account-empty"><span className="account-icon"><Heart size={20} aria-hidden="true" /></span><p className="account-muted m-0">{translate('Your wishlist is empty.')}</p></div>}
+    {wishlist.data?.map(item => <article key={item.id} className="account-box flex flex-wrap items-center gap-3">
+      <a className="min-w-0 grow break-words font-semibold" href={productUrl(item.product.slug)}>{item.product.title}</a>
+      <button className="site-button account-action" disabled={mutation.isPending} onClick={() => mutation.mutate({ remove: item.id })}>{translate('Delete')}{' '}{item.product.title}</button>
+      <button className="site-button site-button-primary" disabled={mutation.isPending} onClick={() => mutation.mutate({ addToCart: item.product.id })}>{translate('Add to cart')}</button>
     </article>)}
-    <a href="/courses/">{translate('Browse courses')}</a>
+    <a className="site-button account-action" href="/courses/">{translate('Browse courses')}</a>
   </AccountPanel>;
 }
