@@ -1199,7 +1199,7 @@ components:
           type: integer
         quantity:
           type: integer
-          maximum: 30
+          maximum: 1
           minimum: 1
           default: 1
       required:

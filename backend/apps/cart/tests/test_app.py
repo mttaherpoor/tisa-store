@@ -44,3 +44,19 @@ class CartSecurityTests(TestCase):
         api = self.client.post('/api/v1/cart/', {'product_id': self.product.pk, 'quantity': 1}, content_type='application/json')
         self.assertEqual(api.status_code, 400)
         self.assertFalse(self.client.session.get('cart'))
+
+    def test_api_normalizes_old_carts_and_rejects_multiple_copies(self):
+        session = self.client.session
+        session["cart"] = {str(self.product.id): {"quantity": 3}}
+        session.save()
+
+        summary = self.client.get('/api/v1/cart/').json()
+        self.assertEqual(summary['count'], 1)
+        self.assertEqual(summary['items'][0]['quantity'], 1)
+        self.assertEqual(summary['total_price'], self.product.price)
+        self.assertEqual(self.client.session["cart"][str(self.product.id)]["quantity"], 1)
+
+        for quantity, expected_status in [(2, 400), (1, 200), (1, 200)]:
+            response = self.client.post('/api/v1/cart/', {'product_id': self.product.pk, 'quantity': quantity}, content_type='application/json')
+            self.assertEqual(response.status_code, expected_status)
+        self.assertEqual(response.json()['count'], 1)

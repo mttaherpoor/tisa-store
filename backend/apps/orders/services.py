@@ -2,6 +2,7 @@ from rest_framework.exceptions import APIException, ValidationError
 
 from django.db import IntegrityError, transaction
 
+from apps.cart.cart import Cart
 from apps.products.models import Product
 
 from .models import Order, OrderItem
@@ -31,12 +32,14 @@ def create_checkout(request, data):
     if existing:
         request.session['order_id'] = existing.pk
         return existing, False
-    cart = request.session.get('cart', {})
+    session_cart = Cart(request)
+    session_cart.normalize_quantities()
+    cart = session_cart.cart
     if not cart:
         raise ValidationError('سبد خرید خالی است.')
     try:
         quantities = {int(pk): item['quantity'] for pk, item in cart.items()}
-        if len(quantities) != len(cart) or any(type(q) is not int or not 1 <= q <= 30 for q in quantities.values()):
+        if len(quantities) != len(cart) or any(type(q) is not int or q != 1 for q in quantities.values()):
             raise ValueError()
     except (ValueError, TypeError, KeyError, AttributeError):
         raise ValidationError('محتوای سبد معتبر نیست.') from None

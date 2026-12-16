@@ -12,6 +12,6 @@ export function ProductActions({ productId }: { productId: number }) {
     <button className="site-button inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl! border border-slate-300! bg-white! px-4 py-3 font-semibold text-slate-700! hover:bg-slate-50! dark:border-slate-600! dark:bg-slate-900! dark:text-slate-100!" disabled={mutation.isPending} onClick={() => mutation.mutate('wishlist')}><Heart size={18} aria-hidden="true" />{translate('Save to wishlist')}</button>
     {mutation.isSuccess && <p role="status">{translate('Saved.')}</p>}
     {mutation.isError && <p role="alert">{errorMessage(mutation.error)} <a href={`/accounts/login/?next=${encodeURIComponent(location.pathname)}`}>{translate('Sign in', undefined, 'heading')}</a></p>}
-    <a className="text-center text-sm font-medium text-slate-600! dark:text-slate-300!" href="/cart/">{translate('View cart')}</a>
+    <a className="site-button card-link min-h-12 border-slate-300 dark:border-slate-600" href="/cart/"><ShoppingCart size={18} aria-hidden="true" />{translate('View cart')}</a>
   </div>;
 }

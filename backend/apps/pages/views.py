@@ -129,7 +129,7 @@ class HomeContextViewSet(viewsets.ViewSet):
         cart = request.session.get('cart', {})
         return JsonResponse({
             'accountName': (user.get_full_name() or user.username) if user.is_authenticated else '',
-            'cartCount': sum(item['quantity'] for item in cart.values()),
+            'cartCount': len(cart),
             'freeResources': free_resources_url(request)['free_resources_url'],
             'messages': [{'text': str(message), 'tag': message.level_tag} for message in messages.get_messages(request)],
         })

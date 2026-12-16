@@ -7,7 +7,7 @@ import { accountApi, errorMessage } from '../../shared/api/account-api';
 import type { components } from '../../schema';
 
 const messages = {
-  loading: 'Loading cart…', retry: 'Try again', empty: 'Your cart is empty.', quantity: 'Quantity',
+  loading: 'Loading cart…', retry: 'Try again', empty: 'Your cart is empty.',
   total: 'Total:', currency: 'Toman', clear: 'Clear cart',
   checkout: 'Continue to checkout', browse: 'Browse courses', summary: 'Order summary', courses: 'Selected courses',
 };
@@ -19,7 +19,7 @@ export function Cart() {
   const t = translateMessages(messages, locale.startsWith('fa') ? 'fa' : 'en');
   const client = useQueryClient();
   const query = useQuery({ queryKey: ['cart'], queryFn: async () => (await accountApi.get<components['schemas']['Cart']>('/api/v1/cart/')).data, retry: false });
-  const mutation = useMutation({ mutationFn: async ({ method, url, data }: { method: 'post' | 'delete'; url: string; data?: unknown }) => (await accountApi.request({ method, url, data })).data,
+  const mutation = useMutation({ mutationFn: async (url: string) => (await accountApi.request({ method: 'delete', url })).data,
     onSuccess: data => client.setQueryData(['cart'], data) });
   const format = (value: number) => new Intl.NumberFormat(locale).format(value);
   if (query.isPending) return <div className={`${card} p-6`}><Loading>{t.loading}</Loading></div>;
@@ -41,32 +41,23 @@ export function Cart() {
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 id="cart-items-heading" className="m-0 text-lg! font-bold!">{t.courses}</h2>
           <button type="button" className="site-button min-h-11 px-2 text-sm text-slate-600! hover:text-red-800! dark:text-slate-300! dark:hover:text-red-200!"
-            disabled={mutation.isPending} onClick={() => mutation.mutate({ method: 'delete', url: '/api/v1/cart/clear/' })}>
+            disabled={mutation.isPending} onClick={() => mutation.mutate('/api/v1/cart/clear/')}>
             {t.clear}
           </button>
         </div>
         <ul className="m-0 list-none divide-y divide-slate-200 p-0 dark:divide-slate-700">
-          {items.map(({ product, quantity, total_price }) => <li key={product.id} className="flex gap-3 py-4 sm:gap-4">
+          {items.map(({ product, total_price }) => <li key={product.id} className="flex gap-3 py-4 sm:gap-4">
             <img className="size-16 shrink-0 rounded-xl bg-slate-100 object-cover sm:size-20 dark:bg-slate-800" alt="" loading="lazy"
               src={product.image || '/static/images/default%20picture.webp'} width={80} height={80} />
             <div className="min-w-0 flex-1">
               <a className="break-words font-semibold no-underline! hover:underline!" href={productUrl(product.slug)}>{product.title}</a>
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                 <span className="text-sm font-semibold">{format(total_price)} {t.currency}</span>
-                <div className="flex flex-wrap items-center gap-2">
-                  <label className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
-                    <span>{t.quantity}<span className="sr-only"> {product.title}</span></span>
-                    <select className="site-field site-field-compact w-auto! rounded-lg!" value={quantity} disabled={mutation.isPending}
-                      onChange={event => mutation.mutate({ method: 'post', url: '/api/v1/cart/', data: { product_id: product.id, quantity: Number(event.target.value) } })}>
-                      {Array.from({ length: 30 }, (_, i) => <option key={i + 1} value={i + 1}>{format(i + 1)}</option>)}
-                    </select>
-                  </label>
                   <button type="button" className="site-button inline-flex size-11 items-center justify-center rounded-lg border-0! p-0! text-slate-600! hover:bg-red-50! hover:text-red-800! dark:text-slate-300! dark:hover:bg-red-950! dark:hover:text-red-200!"
                     aria-label={formatMessage('Remove {course}', { course: product.title })} disabled={mutation.isPending}
-                    onClick={() => mutation.mutate({ method: 'delete', url: `/api/v1/cart/${product.id}/` })}>
+                    onClick={() => mutation.mutate(`/api/v1/cart/${product.id}/`)}>
                     <Trash2 size={18} aria-hidden="true" />
                   </button>
-                </div>
               </div>
             </div>
           </li>)}

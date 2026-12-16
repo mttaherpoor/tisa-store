@@ -1,3 +1,4 @@
+import { CircleCheck, Package } from 'lucide-react';
 import { formatLocalizedNumber } from '../../shared/catalog';
 import { formatMessage, storefrontLocale, translate } from '../../shared/i18n';
 import { useState, type FormEvent } from 'react';
@@ -48,26 +49,49 @@ export function Checkout({ draft }: { draft?: CheckoutDraft }) {
   }
   const currentOrder = order ?? savedOrder.data;
   const formatPrice = (value: number) => formatLocalizedNumber(value, storefrontLocale());
-  if (currentOrder) return <div className="space-y-4">
-    <p role="status">{formatMessage('Order {id} placed.', { id: currentOrder.id })}</p>
-    <p>{formatMessage('Amount: {price} Toman', { price: formatPrice(currentOrder.total_price) })}</p>
-    {currentOrder.is_paid ? <p>{translate('Payment confirmed.')}</p> : <PayButton orderId={currentOrder.id} />}
-    <a href="/accounts/profile/#orders">{translate('View orders and files')}</a>
-    <button type="button" onClick={startNewOrder}>{translate('Start a new order')}</button>
+  if (currentOrder) return <section className="site-panel mx-auto max-w-xl p-5 sm:p-7">
+    <div className="flex items-start gap-3">
+      <span className="account-icon"><CircleCheck size={24} aria-hidden="true" /></span>
+      <div>
+        <h2 className="mb-1 text-xl font-bold" role="status">{formatMessage('Order {id} placed.', { id: currentOrder.id })}</h2>
+        <p className="account-muted m-0">{currentOrder.is_paid ? translate('Payment confirmed.') : translate('Awaiting payment')}</p>
+      </div>
+    </div>
+    <p className="account-box mt-5 font-semibold">{formatMessage('Amount: {price} Toman', { price: formatPrice(currentOrder.total_price) })}</p>
+    <div className="flex flex-wrap gap-2">
+      {!currentOrder.is_paid && <PayButton orderId={currentOrder.id} />}
+      <a className="site-button account-action" href="/accounts/profile/#orders">{translate('View orders and files')}</a>
+      <button className="site-button" type="button" onClick={startNewOrder}>{translate('Start a new order')}</button>
+    </div>
+  </section>;
+  if (!cart.data.items.length) return <div className="account-empty">
+    <span className="account-icon"><Package size={22} aria-hidden="true" /></span>
+    <p className="m-0">{translate('Your cart is empty.')}</p>
+    <a className="site-button site-button-primary" href="/courses/">{translate('Choose a course')}</a>
   </div>;
-  if (!cart.data.items.length) return <p>{translate('Your cart is empty.')}{' '}<a href="/courses/">{translate('Choose a course')}</a></p>;
-  return <div className="grid gap-6 md:grid-cols-2">
-    <form onSubmit={submit} className="space-y-4">
-      <h2 className="text-xl font-bold">{translate('Buyer information')}</h2>
-      <label className="block">{translate('Name')}<input name="first_name" className="site-field" required maxLength={100} defaultValue={draft?.values.first_name ?? profile.data?.first_name} autoComplete="given-name" /></label>
-      <label className="block">{translate('Last name')}<input name="last_name" className="site-field" required maxLength={100} defaultValue={draft?.values.last_name ?? profile.data?.last_name} autoComplete="family-name" /></label>
-      <label className="block">{translate('Phone')}<input name="phone_number" defaultValue={draft?.values.phone_number} className="site-field" type="tel" required maxLength={15} autoComplete="tel" /></label>
-      <label className="block">{translate('Address')}<textarea name="address" defaultValue={draft?.values.address} className="site-field" maxLength={700} autoComplete="street-address" /></label>
-      <label className="block">{translate('Notes')}<textarea name="order_notes" defaultValue={draft?.values.order_notes} className="site-field" maxLength={700} /></label>
-      {checkout.isError && <p role="alert">{errorMessage(checkout.error)}</p>}
-      <button disabled={checkout.isPending}>{checkout.isPending ? translate('Submitting…', undefined, 'registration') : translate('Place order')}</button>
-      <button type="button" disabled={checkout.isPending} onClick={startNewOrder}>{translate('Start a new order')}</button>
+  return <div className="checkout-layout">
+    <form onSubmit={submit} className="site-panel space-y-4 p-4 sm:p-6">
+      <h2 className="account-heading">{translate('Buyer information')}</h2>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="block min-w-0">{translate('Name')}<input name="first_name" className="site-field" required maxLength={100} defaultValue={draft?.values.first_name ?? profile.data?.first_name} autoComplete="given-name" /></label>
+        <label className="block min-w-0">{translate('Last name')}<input name="last_name" className="site-field" required maxLength={100} defaultValue={draft?.values.last_name ?? profile.data?.last_name} autoComplete="family-name" /></label>
+      </div>
+      <label className="block">{translate('Phone')}<input name="phone_number" defaultValue={draft?.values.phone_number} className="site-field" type="tel" dir="ltr" required maxLength={15} autoComplete="tel" /></label>
+      <label className="block">{translate('Address')}<textarea name="address" defaultValue={draft?.values.address} className="site-field" rows={2} maxLength={700} autoComplete="street-address" /></label>
+      <label className="block">{translate('Notes')}<textarea name="order_notes" defaultValue={draft?.values.order_notes} className="site-field" rows={2} maxLength={700} /></label>
+      {checkout.isError && <p className="notice notice-error" role="alert">{errorMessage(checkout.error)}</p>}
+      <div className="flex flex-wrap gap-2">
+        <button className="site-button site-button-primary" disabled={checkout.isPending}>{checkout.isPending ? translate('Submitting…', undefined, 'registration') : translate('Place order')}</button>
+        <button className="site-button account-action" type="button" disabled={checkout.isPending} onClick={startNewOrder}>{translate('Start a new order')}</button>
+      </div>
     </form>
-    <div><h2 className="text-xl font-bold">{translate('Order summary')}</h2>{cart.data.items.map(item => <p key={item.product.id}>{item.product.title} × {item.quantity}</p>)}<p>{formatMessage('Total: {price} Toman', { price: formatPrice(cart.data.total_price) })}</p><a href="/cart/">{translate('Edit cart')}</a></div>
+    <aside className="site-panel p-4 sm:p-6" aria-labelledby="checkout-summary">
+      <h2 id="checkout-summary" className="account-heading">{translate('Order summary')}</h2>
+      <ul className="divide-y divide-slate-200 text-sm dark:divide-slate-700">
+        {cart.data.items.map(item => <li className="break-words py-2" dir="auto" key={item.product.id}>{item.product.title}</li>)}
+      </ul>
+      <p className="mt-4 border-t border-slate-200 pt-4 font-bold dark:border-slate-700">{formatMessage('Total: {price} Toman', { price: formatPrice(cart.data.total_price) })}</p>
+      <a className="site-button account-action" href="/cart/">{translate('Edit cart')}</a>
+    </aside>
   </div>;
 }

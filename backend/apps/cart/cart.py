@@ -20,19 +20,15 @@ class Cart:
 
         self.cart = cart
 
-    def add(self, product, quantity=1, replace_current_quantity=False):
-        """
-        Add the specified product to the cart if it exists
-        """
-        product_id = str(product.id)
+    def normalize_quantities(self):
+        for item in self.cart.values():
+            quantity = item.get('quantity') if isinstance(item, dict) else None
+            if type(quantity) is int and 1 < quantity <= 30:
+                item['quantity'] = 1
+                self.save()
 
-        if product_id not in self.cart:
-            self.cart[product_id] = {'quantity': 0}
-
-        if replace_current_quantity:
-            self.cart[product_id]['quantity'] = quantity
-        else:
-            self.cart[product_id]['quantity'] = quantity #+=quantity for physical delivery
+    def add(self, product):
+        self.cart[str(product.id)] = {'quantity': 1}
 
         messages.success(self.request, _('Product successfully added to cart'))
 
@@ -66,7 +62,7 @@ class Cart:
             yield item
 
     def __len__(self):
-        return sum(item['quantity'] for item in self.cart.values())
+        return len(self.cart)
 
     def clear(self):
         del self.session['cart']

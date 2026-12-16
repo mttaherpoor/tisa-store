@@ -26,7 +26,7 @@ class HybridHomeTests(TestCase):
         self.assertIn('Cookie', response.headers['Vary'])
         self.assertEqual(response.json(), {
             'accountName': 'Buyer',
-            'cartCount': 2,
+            'cartCount': 1,
             'freeResources': '/blog/',
             'messages': [{'text': 'Payment confirmed', 'tag': 'success'}],
         })

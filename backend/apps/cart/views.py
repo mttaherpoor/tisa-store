@@ -39,6 +39,7 @@ class CartViewSet(viewsets.GenericViewSet):
     def snapshot(self, request):
         get_token(request)
         cart = Cart(request)
+        cart.normalize_quantities()
         products = Product.objects.filter(pk__in=cart.cart.keys(), active=True).select_related('category')
         items = [{'product': p, 'quantity': cart.cart[str(p.pk)]['quantity'],
                   'total_price': p.price * cart.cart[str(p.pk)]['quantity']} for p in products]
@@ -52,7 +53,7 @@ class CartViewSet(viewsets.GenericViewSet):
     def create(self, request):
         data = CartWriteSerializer(data=request.data)
         data.is_valid(raise_exception=True)
-        Cart(request).add(data.validated_data['product_id'], data.validated_data['quantity'], replace_current_quantity=True)
+        Cart(request).add(data.validated_data['product_id'])
         return self.snapshot(request)
 
     @extend_schema(responses={200: CartSerializer})

@@ -6,7 +6,7 @@ from apps.products.serializers import ProductSerializer
 
 class CartWriteSerializer(serializers.Serializer):
     product_id = serializers.PrimaryKeyRelatedField(queryset=Product.objects.filter(active=True, inventory__gt=0))
-    quantity = serializers.IntegerField(min_value=1, max_value=30, default=1)
+    quantity = serializers.IntegerField(min_value=1, max_value=1, default=1)
 
 
 class CartItemSerializer(serializers.Serializer):
