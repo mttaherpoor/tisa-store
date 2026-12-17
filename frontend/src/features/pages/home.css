@@ -6,7 +6,7 @@
   @apply relative isolate flex min-h-[clamp(620px,78vh,900px)] w-full items-center overflow-hidden bg-[#041124] bg-[url('/static/images/hero.webp')] bg-cover bg-center text-white max-md:min-h-[680px] max-md:bg-position-[35%_center] max-[420px]:min-h-[650px];
 }
 .hero__content {
-  @apply w-full max-w-[650px] py-[70px] text-start me-auto max-md:max-w-full max-md:pt-[90px] max-md:pb-[60px];
+  @apply w-full max-w-[650px] py-[70px] text-start ms-auto rtl:ms-0 rtl:me-auto max-md:max-w-full max-md:pt-[90px] max-md:pb-[60px];
 }
 .hero__title {
   @apply mb-[26px] text-[clamp(2.2rem,4vw,3.6rem)] leading-[1.45] font-[850] tracking-[-0.035em] text-white max-md:mb-5 max-md:text-[clamp(2rem,7vw,2.7rem)] max-md:leading-[1.5];
