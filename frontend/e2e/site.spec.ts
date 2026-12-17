@@ -125,13 +125,13 @@ test('desktop navigation icons display tooltips on hover and keyboard focus', as
   await page.setViewportSize({ width: 1030, height: 637 });
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'ناوبری اصلی' });
-  const academy = nav.getByRole('link', { name: 'آکادمی', exact: true });
+  const courses = nav.getByRole('link', { name: 'دوره‌ها', exact: true });
   const cart = nav.getByRole('link', { name: 'سبد خرید', exact: true });
-  await expect(academy.locator('svg.lucide')).toBeVisible();
+  await expect(courses.locator('svg.lucide')).toBeVisible();
   await expect(cart.locator('svg.lucide')).toBeVisible();
-  await expect(academy.locator('[role="tooltip"]')).toBeHidden();
-  await academy.hover();
-  await expect(academy.locator('[role="tooltip"]')).toBeVisible();
+  await expect(courses.locator('[role="tooltip"]')).toBeHidden();
+  await courses.hover();
+  await expect(courses.locator('[role="tooltip"]')).toBeVisible();
   await page.mouse.move(0, 0);
   await page.keyboard.press('Tab');
   await cart.focus();
@@ -213,6 +213,8 @@ test('React catalog filters courses and adds one to the cart', async ({page}, te
   const fa = true;
   if (testInfo.project.name === 'mobile-rtl') await page.setViewportSize({ width: 360, height: 800 });
   await page.goto('/courses/?q=E2E');
+  const cartCount = page.getByRole('navigation', { name: 'ناوبری اصلی' }).locator('[data-cart-count]');
+  await expect(cartCount).toHaveText('۰');
   await expect(page.getByRole('heading', {name:fa ? 'دوره‌ها' : 'Courses', exact:true})).toBeVisible();
   await expect(page.getByRole('heading', {name:'E2E GIS Course'})).toBeVisible();
   await expect(page.getByRole('searchbox', { name: fa ? 'جستجوی دوره' : 'Search courses' })).toHaveValue('E2E');
@@ -233,8 +235,11 @@ test('React catalog filters courses and adds one to the cart', async ({page}, te
   await expect(categoryPicker).toHaveText('E2E GIS');
   await page.getByRole('button', {name:fa ? /افزودن به سبد/ : /Add to cart/}).click();
   await expect(page.getByRole('status')).toHaveText(fa ? 'به سبد اضافه شد.' : 'Added to cart.');
+  await expect(cartCount).toHaveText('۱');
   await page.goto('/cart/');
   await expect(page.getByRole('link', {name:'E2E GIS Course', exact:true})).toBeVisible();
+  await page.getByRole('button', { name: 'حذف E2E GIS Course' }).click();
+  await expect(cartCount).toHaveText('۰');
 });
 
 test('React course comments submit for moderation', async ({page}, testInfo) => {

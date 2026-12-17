@@ -1,13 +1,15 @@
 import { BookOpen, ChevronDown, CircleUserRound, GraduationCap, House, Info, Camera, Briefcase, LogIn, LogOut, Mail, Map, Menu, Newspaper, Package, Send, ShoppingCart, UserRoundPlus, X, type LucideIcon } from 'lucide-react';
-import { translate } from '../shared/i18n';
-import { useState } from 'react';
+import { storefrontLocale, translate } from '../shared/i18n';
+import { useEffect, useState } from 'react';
+import { formatLocalizedNumber } from '../shared/catalog';
+import { cartCountChanged } from '../shared/api/account-api';
 import { ThemeControl } from './ThemeControl';
 import { CourseSearch } from '../features/products/CourseSearch';
 
 const site = '/';
 const links = [
   ['', 'Home', House],
-  ['courses/', 'Academy', GraduationCap, 'card-course'],
+  ['courses/', 'Courses', GraduationCap, 'card-course'],
   ['learning/', 'Learning Paths', Map, 'card-learning'],
   ['blog/', 'Blog', Newspaper, 'card-blog'],
   ['aboutus/', 'About Us', Info],
@@ -26,7 +28,7 @@ function NavLink({ href, label, icon: Icon, current, count, palette }: {
   >
     <Icon size={20} className={palette ? 'card-icon' : undefined} aria-hidden="true" />
     <span className={`pointer-fine:min-[992px]:sr-only ${palette && current ? 'card-icon' : ''}`}>{label}</span>
-    {!!count && <span className="rounded-full bg-blue-700 px-1.5 text-xs leading-5 text-white dark:bg-sky-300 dark:text-slate-950">{count}</span>}
+    {count !== undefined && <span data-cart-count className="rounded-full bg-blue-700 px-1.5 text-xs leading-5 text-white dark:bg-sky-300 dark:text-slate-950">{formatLocalizedNumber(count, storefrontLocale())}</span>}
     <span role="tooltip" aria-hidden="true" className="pointer-events-none absolute start-1/2 top-full z-30 mt-1 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-slate-900! px-2 py-1 text-xs text-white! shadow-sm [visibility:hidden] group-hover/nav-link:[visibility:visible] group-focus-visible/nav-link:[visibility:visible] rtl:translate-x-1/2 pointer-fine:min-[992px]:block dark:bg-slate-100! dark:text-slate-900!">
       {label}
     </span>
@@ -36,6 +38,12 @@ function NavLink({ href, label, icon: Icon, current, count, palette }: {
 export function SiteHeader({ host, context = host.dataset }: { host: HTMLElement; context?: HeaderContext }) {
   const [open, setOpen] = useState(false);
   const { accountName, cartCount, freeResources } = context;
+  const [updatedCartCount, setUpdatedCartCount] = useState<number>();
+  useEffect(() => {
+    const update = (event: Event) => setUpdatedCartCount((event as CustomEvent<number>).detail);
+    window.addEventListener(cartCountChanged, update);
+    return () => window.removeEventListener(cartCountChanged, update);
+  }, []);
   const MenuIcon = open ? X : Menu;
   const path = location.pathname;
   const showSearch = path !== '/courses/' && !/^\/accounts\/(login|signup|password\/reset|confirm-email)\//.test(path);
@@ -76,7 +84,7 @@ export function SiteHeader({ host, context = host.dataset }: { host: HTMLElement
               <li><NavLink href={freeResources || site + 'blog/'} label={translate('Free Resources')} icon={BookOpen} palette="card-blog" /></li>
             </ul>
             <div className="flex flex-wrap items-center gap-1">
-              <NavLink href={site + 'cart/'} label={translate('Shopping cart')} icon={ShoppingCart} count={Number(cartCount)} />
+              <NavLink href={site + 'cart/'} label={translate('Shopping cart')} icon={ShoppingCart} count={updatedCartCount ?? (Number(cartCount) || 0)} />
               {accountName ? <details className="group relative" onBlur={event => {
                 if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
               }} onKeyDown={event => {

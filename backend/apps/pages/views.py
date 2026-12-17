@@ -46,7 +46,7 @@ class PublicPageViewSet(viewsets.ViewSet):
 
     def courses(self, request):
         return render(request, 'react_page.html', {
-            'react_page': 'products', 'react_page_title': _('Products'),
+            'react_page': 'products', 'react_page_title': 'Courses',
         })
 
     def course(self, request, slug):
