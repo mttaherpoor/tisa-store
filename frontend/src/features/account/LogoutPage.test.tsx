@@ -23,3 +23,9 @@ it('does not navigate on a CSRF failure', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('خروج انجام نشد');
   expect(done).not.toHaveBeenCalled();
 });
+it('offers a return to the profile without ending the session', () => {
+  render(<QueryClientProvider client={new QueryClient()}><LogoutPage /></QueryClientProvider>);
+  expect(screen.getByRole('heading', { name: 'خروج از حساب' })).toBeVisible();
+  expect(screen.getByRole('link', { name: 'بازگشت به حساب' })).toHaveAttribute('href', '/accounts/profile/');
+  expect(remove).not.toHaveBeenCalled();
+});
