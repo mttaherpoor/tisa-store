@@ -12,7 +12,7 @@ from apps.products.models import Category, Product
 class HybridHomeTests(TestCase):
     @override_settings(MESSAGE_STORAGE='django.contrib.messages.storage.session.SessionStorage')
     def test_home_context_is_private_and_consumes_notices_once(self):
-        user = get_user_model().objects.create_user(username='buyer', first_name='Buyer')
+        user = get_user_model().objects.create_user(mobile='09120000001', first_name='Buyer')
         self.client.force_login(user)
         session = self.client.session
         session['cart'] = {'1': {'quantity': 2}}
@@ -25,7 +25,7 @@ class HybridHomeTests(TestCase):
         self.assertIn('no-store', response.headers['Cache-Control'])
         self.assertIn('Cookie', response.headers['Vary'])
         self.assertEqual(response.json(), {
-            'accountName': 'Buyer',
+            'accountName': '09120000001',
             'cartCount': 1,
             'freeResources': '/blog/',
             'messages': [{'text': 'Payment confirmed', 'tag': 'success'}],
@@ -41,7 +41,7 @@ class HybridHomeTests(TestCase):
         category = Category.objects.create(title='Courses')
         for active in (True, False):
             Product.objects.create(title=f'product-{active}', slug=f'product-{active}', category=category, price=100, inventory=1, active=active)
-        author = get_user_model().objects.create_user(username='writer')
+        author = get_user_model().objects.create_user(mobile='09120000002')
         category = BlogCategory.objects.create(name='News')
         for status in ('pub', 'drf'):
             Post.objects.create(title=f'post-{status}', slug=status, author=author, category=category, status=status)

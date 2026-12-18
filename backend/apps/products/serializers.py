@@ -36,7 +36,7 @@ class WishlistSerializer(serializers.ModelSerializer):
 
 
 class ProductCommentSerializer(serializers.ModelSerializer):
-    author = serializers.CharField(source='author.username', read_only=True)
+    author = serializers.CharField(source='author.public_name', read_only=True)
     body = serializers.CharField(max_length=10000)
 
     class Meta:

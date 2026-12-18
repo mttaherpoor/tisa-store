@@ -15,8 +15,8 @@ class ProfileSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = get_user_model()
-        fields = ('id', 'username', 'email', 'first_name', 'last_name', 'profile_image')
-        read_only_fields = ('id', 'username', 'email')
+        fields = ('id', 'mobile', 'first_name', 'last_name', 'profile_image')
+        read_only_fields = ('id', 'mobile')
 
 
 class TicketSerializer(serializers.ModelSerializer):

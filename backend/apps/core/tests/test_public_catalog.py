@@ -15,7 +15,7 @@ class PublicCatalogTests(TestCase):
         cls.category = Category.objects.create(title="Courses")
         cls.product = Product.objects.create(title="Public", slug="public", category=cls.category, price=100, inventory=1)
         cls.hidden = Product.objects.create(title="Hidden", slug="hidden", category=cls.category, price=100, inventory=1, active=False)
-        author = get_user_model().objects.create_user(username="writer", email="writer@example.com")
+        author = get_user_model().objects.create_user(mobile='09120000001')
         category = BlogCategory.objects.create(name="News")
         for status in ("pub", "drf"):
             Post.objects.create(title=status, slug=status, category=category, author=author, status=status)

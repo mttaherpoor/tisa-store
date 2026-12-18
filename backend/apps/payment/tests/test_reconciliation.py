@@ -13,7 +13,7 @@ from apps.payment.reconciliation import ReconciliationError, reconcile_attempt
 
 class PaymentReconciliationTests(TestCase):
     def setUp(self):
-        user = get_user_model().objects.create_user(username='operator-test', email='operator@example.com')
+        user = get_user_model().objects.create_user(mobile='09120000001')
         self.order = Order.objects.create(user=user, first_name='A', last_name='B', phone_number='1')
         self.attempt = PaymentAttempt.objects.create(order=self.order, status='verifying', authority='authority', amount=1000, sandbox=True)
 
@@ -68,7 +68,7 @@ class PaymentMigrationPreflightTests(TestCase):
         self.assertIn('Preflight passed', output.getvalue())
 
     def test_preflight_blocks_unclassified_legacy_authority(self):
-        user = get_user_model().objects.create_user(username='preflight', email='preflight@example.com')
+        user = get_user_model().objects.create_user(mobile='09120000002')
         Order.objects.create(user=user, first_name='A', last_name='B', phone_number='1', zarinpal_authority='ambiguous')
         output = StringIO()
         with self.assertRaises(CommandError):

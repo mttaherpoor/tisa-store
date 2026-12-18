@@ -4,9 +4,9 @@ The production image builds React with the locked pnpm dependencies, then copies
 
 ## Configuration
 
-Create `secrets/django_secret_key.txt`, `secrets/postgres_password.txt`, `secrets/email_host_password.txt` and `secrets/zarinpal_merchant_id.txt` on the deployment host before running production Compose, using the `.example` files as guides. They are excluded from Git and the build context. Ensure the backend container user can read all four files. For an existing PostgreSQL volume, the password file must match the existing database role password; changing the file alone does not rotate that password. MinIO credentials remain in the existing untracked `.env`.
+Create `secrets/django_secret_key.txt`, `secrets/postgres_password.txt`, `secrets/telegram_bot_token.txt`, `secrets/telegram_webhook_secret.txt`, `secrets/contact_mail_url.txt` and `secrets/zarinpal_merchant_id.txt` on the deployment host before running production Compose, using the `.example` files as guides. They are excluded from Git and the build context. Ensure the backend container user can read the mounted files. For an existing PostgreSQL volume, the password file must match the existing database role password; changing the file alone does not rotate that password. MinIO credentials remain in the existing untracked `.env`.
 
-Required deployment values include the existing Django/database/mail/Zarinpal variables and:
+Required deployment values include the existing Django/database/Zarinpal variables and:
 
 - `DOCKER_COMPOSE_DJANGO_DEBUG=False` and a strong unique Django secret in `secrets/django_secret_key.txt`.
 - `DOCKER_COMPOSE_DJANGO_ALLOWED_HOSTS`: the public hostname plus `localhost` for the container health check.
@@ -21,7 +21,13 @@ Required deployment values include the existing Django/database/mail/Zarinpal va
 
 The edge request limit is 6 MiB by default. Article create and update routes accept up to 11 MiB of multipart request data so a 10 MiB PDF fits with its form fields. Django enforces the 10 MiB limit on the PDF itself. Configure the outer TLS proxy to allow at least 11 MiB on those routes as well.
 
-Password reset requests share a PostgreSQL send budget across workers and both browser routes. Each recipient can receive one reset email per 15 minutes, with a site budget of 60 send attempts per 10-minute window. Suppressed requests receive the usual public response, and unknown addresses receive no email. Keep the existing edge and allauth request limits in place.
+## Telegram sign-in
+
+1. Use an empty user table for migration `core.0009_telegram_auth`. It drops the old identifiers and does not migrate existing users. Back up the database first. Set `DJANGO_TELEGRAM_BOT_USERNAME` to the BotFather username without @ and `DJANGO_SITE_URL` to the public HTTPS origin.
+2. Compose mounts the bot token and independent random webhook secret under `/run/secrets/` via `DJANGO_TELEGRAM_BOT_TOKEN_FILE` and `DJANGO_TELEGRAM_WEBHOOK_SECRET_FILE`. Generate the latter with `openssl rand -hex 32`. Keep secrets out of Git, logs and command arguments. Contact delivery uses only `DJANGO_CONTACT_MAIL_URL_FILE`. See the example in `secrets/` and verify contact delivery after deployment.
+3. Build both images, start the database, run `docker compose run --rm backend python manage.py migrate --noinput` and start the services. Allow HTTPS POST to `/telegram/webhook/` with the original `X-Telegram-Bot-Api-Secret-Token` header. Run `docker compose exec backend python manage.py set_telegram_webhook`. It calls setWebhook for message updates and checks getWebhookInfo. Repeat after rotating secrets or changing origins.
+4. Test a private /start link, share the matching contact, request a code and verify sign-in and logout. If needed, create an administrator with `docker compose exec backend python manage.py createsuperuser --noinput --mobile 09XXXXXXXXX` using the administrator's own number before first connection. Admin uses the same Telegram login.
+5. Link lifetime is 10 minutes. Each mobile can request 5 links and 3 codes per 10 minutes. Each code lasts 120 seconds and allows 5 failures. Apply per-client throttling at the trusted public proxy too. The backend counts its immediate peer, which may be a shared proxy. Never enable terminal delivery in public deployments.
 
 The existing external network `shared_net` and volumes `tisa_db`, `tisa_static`, `tisa_media`, `tisa_protected` are retained. Confirm these names refer to the intended environment before release. No production resources are provisioned automatically.
 
@@ -72,7 +78,7 @@ PostgreSQL 17 cannot start directly from a PostgreSQL 16 data directory. Before 
    Confirm the commands point to the isolated restore, not production. The preflight reports counts of duplicate slugs, duplicate or unclassified legacy authorities, and inventory values above one. Investigate any blocking results without automatically renaming existing links or altering financial records. Rehearse all migrations and verify financial snapshots on the restore. A preflight pass alone does not establish that production data is safe.
 
    After a verified backup and a coordinated maintenance window, repeat the read-only preflight and migration plan against the intended target. Apply migrations with the approved deployment procedure. Existing title/slug snapshots use the product values at migration time; historical values are not recoverable if they were never stored.
-4. Before removing the old payment callback from a live deployment, let gateway attempts issued by the previous release finish and review outstanding attempts. New gateway requests use `/payment/callback/`. Password reset and email verification links sent by versions using the retired prefix must be reissued. Start the release with `docker compose up -d backend frontend edge`. The backend collects its static files before Gunicorn starts, and the frontend serves its own React build. Wait for container readiness (`/api/v1/ready/` checks the database); `/api/v1/health/` only checks process liveness.
+4. Before removing the old payment callback from a live deployment, let gateway attempts issued by the previous release finish and review outstanding attempts. New gateway requests use `/payment/callback/`. Start the release with `docker compose up -d backend frontend edge`. The backend collects its static files before Gunicorn starts, and the frontend serves its own React build. Wait for container readiness (`/api/v1/ready/` checks the database); `/api/v1/health/` only checks process liveness.
 5. Over the final HTTPS origin verify home, product/blog/path detail pages, CSS/JS, `/robots.txt`, `/sitemap.xml`, login/CSRF, cart, profile and ownership denials. Use mocked/sandbox payment and an isolated order for checkout/callback/download; do not use production payment credentials for a smoke test.
 6. Verify logs with `docker compose logs --tail=100 backend edge`. Keep access logs private and rotate them through the Docker logging driver or host policy; do not log tokens, payment payloads or signed download URLs.
 

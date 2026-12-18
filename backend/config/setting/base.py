@@ -57,9 +57,6 @@ INSTALLED_APPS = [
     "django.contrib.humanize",
 
     # 3rd party apps
-    "allauth",
-    "allauth.account",
-    "allauth.headless",
     "rosetta",
     "jalali_date",
     "django_ckeditor_5",
@@ -93,9 +90,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
-    # Add the account middleware:
     "django.contrib.sites.middleware.CurrentSiteMiddleware",
-    "allauth.account.middleware.AccountMiddleware",
 ]
 
 
@@ -125,33 +120,7 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 
 
-# Password validation
-# https://docs.djangoproject.com/en/4.0/ref/settings/#auth-password-validators
-
-AUTH_PASSWORD_VALIDATORS = [
-    {
-        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
-    },
-    {
-        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
-    },
-    {
-        "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
-    },
-    {
-        "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
-    },
-    #local validators
-        {
-        'NAME': 'apps.core.validators.PasswordCharValidator',
-    },
-]
-
-AUTHENTICATION_BACKENDS = [
-    "django.contrib.auth.backends.ModelBackend",
-    # django allauth
-    "allauth.account.auth_backends.AuthenticationBackend",
-]
+AUTHENTICATION_BACKENDS = ['apps.core.session.TelegramSessionBackend']
 
 # Internationalization
 # https://docs.djangoproject.com/en/4.0/topics/i18n/
@@ -203,32 +172,10 @@ LOGOUT_REDIRECT_URL = "home"
 LOGIN_URL = "account_login"
 
 
-# all auth settings
 SITE_ID = 1
-ACCOUNT_EMAIL_SUBJECT_PREFIX = "[Tisavista] "
-ACCOUNT_SESSION_REMEMBER = False
-# ACCOUNT_SIGNUP_PASSWORD_ENTER_TWICE = False
-ACCOUNT_USERNAME_REQUIRED = True
-ACCOUNT_LOGIN_METHODS = {'email', 'username'}
-ACCOUNT_EMAIL_REQUIRED = True
-ACCOUNT_UNIQUE_EMAIL = True
-ACCOUNT_UNIQUE_EMAIL = True
-ACCOUNT_EMAIL_VERIFICATION = "mandatory"
-ACCOUNT_ADAPTER = "apps.core.auth_adapter.StoreAccountAdapter"
-ACCOUNT_PREVENT_ENUMERATION = True
-ACCOUNT_EMAIL_UNKNOWN_ACCOUNTS = False
-HEADLESS_CLIENTS = ("browser",)
-
-
-# config email
-#EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
-EMAIL_HOST_USER = env('DJANGO_EMAIL_HOST_USER')
-EMAIL_HOST_PASSWORD = read_secret('DJANGO_EMAIL_HOST_PASSWORD')
-DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+TELEGRAM_BOT_USERNAME = env('DJANGO_TELEGRAM_BOT_USERNAME', '').lstrip('@')
+TELEGRAM_BOT_TOKEN = read_secret('DJANGO_TELEGRAM_BOT_TOKEN') if env('DJANGO_TELEGRAM_BOT_TOKEN_FILE', '') else ''
+TELEGRAM_WEBHOOK_SECRET = read_secret('DJANGO_TELEGRAM_WEBHOOK_SECRET') if env('DJANGO_TELEGRAM_WEBHOOK_SECRET_FILE', '') else ''
 
 # for messages framework
 MESSAGE_TAGS = {
@@ -320,3 +267,4 @@ LOGGING = {
     'root': {'handlers': ['console'], 'level': 'INFO'},
     'loggers': {'django.request': {'handlers': ['console'], 'level': 'WARNING', 'propagate': False}},
 }
+TELEGRAM_CONSOLE = False

@@ -16,7 +16,7 @@ class BlogPostTest(TestCase):
     @classmethod
     def setUpTestData(cls):  # if for set up data change nothing then use setUpTestData
         User = get_user_model()
-        cls.user = User.objects.create(username="user1", email="user1@example.com", is_staff=True)
+        cls.user = User.objects.create(mobile='09120000001', is_staff=True)
         cls.category = Category.objects.create(name="General")
         cls.post1 = Post.objects.create(
             title="Post1",
@@ -73,7 +73,7 @@ class BlogPostTest(TestCase):
         api = self.client.get('/api/v1/posts/post1/').json()
         self.assertEqual(api['text'], self.post1.text)
         self.assertNotIn('author', api)
-        self.assertContains(response, 'data-blog-author="user1"')
+        self.assertContains(response, 'data-blog-author="کاربر"')
 
     def test_status_404_if_post_id_not_exist(self):
         response = self.client.get(reverse("post_detail", args=["missing-post"]))
@@ -183,7 +183,7 @@ class BlogPostTest(TestCase):
         self.assertFalse(Post.objects.filter(pk=self.post2.id).exists())
 
     def test_other_user_cannot_open_or_delete_post(self):
-        other = get_user_model().objects.create_user(username='other', email='other@example.com')
+        other = get_user_model().objects.create_user(mobile='09120000002')
         self.client.force_login(other)
         url = reverse('post_delete', args=[self.post1.id])
         self.assertEqual(self.client.get(url).status_code, 403)
@@ -208,9 +208,7 @@ class BlogSecurityTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         author = get_user_model().objects.create_user(
-            username="blog-security-author",
-            email="blog-security@example.com",
-            password="test-password-123",
+            mobile='09120000003',
         )
         category = Category.objects.create(name="Security")
         cls.draft = Post.objects.create(

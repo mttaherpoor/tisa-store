@@ -2,7 +2,6 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 
-from allauth.account.models import EmailAddress
 
 from apps.blog.models import Category as BlogCategory, Post
 from apps.learning.models import LearningPath
@@ -16,16 +15,10 @@ class Command(BaseCommand):
     def handle(self, **options):
         if not getattr(settings, 'TISA_E2E', False):
             raise CommandError('Use config.setting.test with TISA_E2E=1 with its isolated database.')
-        user, _ = get_user_model().objects.get_or_create(username='e2e-buyer', defaults={'email':'e2e@example.test'})
-        user.set_password('tisa-e2e-only-123')
-        user.save()
-        EmailAddress.objects.update_or_create(user=user, email=user.email, defaults={'verified':True,'primary':True})
+        get_user_model().objects.get_or_create(mobile='09120000001', defaults={'telegram_chat_id': 101})
         staff, _ = get_user_model().objects.get_or_create(
-            username='e2e-editor', defaults={'email': 'e2e-editor@example.test', 'is_staff': True},
+            mobile='09120000002', defaults={'telegram_chat_id': 102, 'is_staff': True},
         )
-        staff.set_password('tisa-e2e-only-123')
-        staff.save(update_fields=['password'])
-        EmailAddress.objects.update_or_create(user=staff, email=staff.email, defaults={'verified': True, 'primary': True})
         blog_category, _ = BlogCategory.objects.get_or_create(name='E2E Blog')
         Post.objects.update_or_create(slug='e2e-article', defaults={
             'title': 'E2E Article', 'text': '<p>Article content</p>',

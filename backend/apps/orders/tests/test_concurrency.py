@@ -19,7 +19,7 @@ class ConcurrentOrderTests(TransactionTestCase):
     def setUp(self):
         if not connection.features.has_select_for_update:
             self.skipTest('Requires database row locking')
-        self.user = get_user_model().objects.create_user(username='concurrent', email='concurrent@example.com')
+        self.user = get_user_model().objects.create_user(mobile='09120000001')
         category = Category.objects.create(title='GIS')
         self.product = Product.objects.create(title='GIS', slug='gis', category=category, price=100, inventory=1)
 

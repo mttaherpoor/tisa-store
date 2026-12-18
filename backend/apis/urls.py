@@ -6,6 +6,7 @@ from django.urls import include, path
 
 from apps.blog.views import BlogCategoryViewSet, ManagedPostViewSet, PostViewSet
 from apps.cart.views import CartViewSet
+from apps.core import auth_views
 from apps.core.views import (
     ApiRootViewSet,
     HealthCheckViewSet,
@@ -20,7 +21,10 @@ from apps.pages.views import ContactMessageViewSet, FAQViewSet, HomeContextViewS
 from apps.products.views import ProductCategoryViewSet, ProductViewSet, WishlistViewSet
 
 api_patterns = [
-    path("auth/", include("allauth.headless.urls")),
+    path("auth/telegram/", auth_views.create_link),
+    path("auth/telegram/code/", auth_views.send_code),
+    path("auth/telegram/verify/", auth_views.verify_code),
+    path("auth/logout/", auth_views.end_session),
     path("me/", MeViewSet.as_view({'get': 'retrieve', 'patch': 'partial_update'}), name="me"),
     path("", ApiRootViewSet.as_view({'get': 'list'}), name="root"),
     path("ready/", ReadinessViewSet.as_view({'get': 'list'}), name="ready"),

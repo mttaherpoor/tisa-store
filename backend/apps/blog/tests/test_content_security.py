@@ -19,7 +19,7 @@ from apps.blog.serializers import PostSerializer
 class ArticleSecurityTests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.author = get_user_model().objects.create_user(username='security-editor', is_staff=True)
+        cls.author = get_user_model().objects.create_user(mobile='09120000001', is_staff=True)
         cls.category = Category.objects.create(name='Security')
         cls.post = Post.objects.create(title='Article', slug='article', text='<p>Safe</p>',
                                        author=cls.author, category=cls.category, status='pub')

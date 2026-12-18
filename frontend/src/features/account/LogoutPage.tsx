@@ -5,13 +5,7 @@ import { safeLoginDestination } from './LoginPage';
 
 export function LogoutPage({ onLoggedOut = destination => window.location.assign(destination) }: { onLoggedOut?: (destination: string) => void }) {
   const logout = useMutation({ retry: false, mutationFn: async () => {
-    await accountApi.get('/api/v1/auth/browser/v1/config');
-    try {
-      await accountApi.delete('/api/v1/auth/browser/v1/auth/session');
-    } catch (error) {
-      const response = (error as { response?: { status?: number; data?: { status?: number; meta?: { is_authenticated?: boolean } } } } | null)?.response;
-      if (response?.status !== 401 || response.data?.status !== 401 || response.data?.meta?.is_authenticated !== false) throw error;
-    }
+    await accountApi.post('/api/v1/auth/logout/');
   }, onSuccess: () => {
     sessionStorage.removeItem('tisa-checkout-key');
     sessionStorage.removeItem('tisa-checkout-order-id');

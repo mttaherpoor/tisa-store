@@ -1,30 +1,23 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-test('account pages share a responsive layout and link to each other', async ({ page, baseURL }, testInfo) => {
-  const fa = true;
-  await page.context().addCookies([{ name: 'django_language', value: fa ? 'fa' : 'en', url: baseURL! }]);
+async function signIn(page: Page, editor = false) {
+  await page.goto('/accounts/login/');
+  await page.getByLabel('شماره موبایل').fill(editor ? '09120000002' : '09120000001');
+  await page.getByText('ارسال کد ورود در تلگرام').click();
+  await page.getByLabel('کد ورود', { exact: true }).fill(process.env.TISA_E2E_CODE!);
+  await page.getByText('تأیید و ورود').click();
+  await page.waitForURL(url => url.pathname === '/');
+}
+
+test('Telegram login shows a responsive connection guide', async ({ page }) => {
   await page.goto('/accounts/login/');
   const main = page.getByRole('main');
-  await expect(main.getByRole('heading', { name: fa ? 'ورود به حساب' : 'Sign in' })).toBeVisible();
-  const password = main.getByLabel(fa ? 'رمز عبور' : 'Password', { exact: true });
-  await expect(password).toHaveAttribute('type', 'password');
-  await expect(password).toHaveAttribute('placeholder', fa ? 'رمز عبورتان را وارد کنید' : 'Enter your password');
-  await expect(main.getByLabel(fa ? 'ایمیل یا نام کاربری' : 'Email or username')).toHaveAttribute(
-    'placeholder', fa ? 'ایمیل یا نام کاربری‌تان را وارد کنید' : 'Enter your email or username',
-  );
-  await expect(main.getByText(fa ? 'حساب ندارید؟' : 'Don’t have an account?')).toBeVisible();
-  const reveal = main.getByRole('button', { name: fa ? 'نمایش رمز عبور' : 'Show password' });
-  await expect(reveal).toHaveCSS(fa ? 'left' : 'right', '0px');
-  await expect(main.getByRole('link', { name: fa ? 'ساخت حساب' : 'Create an account' })).toHaveAttribute('href', '/accounts/signup/');
-
-  await page.goto('/accounts/signup/');
-  await expect(main.getByRole('heading', { name: fa ? 'ساخت حساب' : 'Create an account' })).toBeVisible();
+  await main.getByLabel('شماره موبایل').fill('09123456789');
+  await main.getByText('اتصال شماره به ربات تلگرام').click();
+  await expect(main.getByRole('link', { name: 'باز کردن ربات' })).toHaveAttribute('href', /^https:\/\/t\.me\/.*\?start=/);
+  await expect(main.getByText('کپی لینک')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-
-  await page.goto('/accounts/password/reset/');
-  await expect(main.getByRole('heading', { name: fa ? 'بازیابی رمز عبور' : 'Reset your password' })).toBeVisible();
-  await expect(main.getByRole('link', { name: fa ? 'بازگشت به ورود' : 'Back to sign in' })).toHaveAttribute('href', '/accounts/login/');
   expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()).violations).toEqual([]);
 });
 
@@ -142,11 +135,7 @@ test('desktop navigation icons display tooltips on hover and keyboard focus', as
 test('login, cart and idempotent checkout reach an explicit mocked payment', async ({ page, baseURL }, testInfo) => {
   const fa = true;
   await page.context().addCookies([{ name: 'django_language', value: fa ? 'fa' : 'en', url: baseURL! }]);
-  await page.goto('/accounts/login/');
-  await page.locator('[name="login"]').fill('e2e@example.test');
-  await page.locator('[name="password"]').fill('tisa-e2e-only-123');
-  await page.locator('form button[type="submit"]').click();
-  await page.waitForURL(url => url.pathname === '/');
+  await signIn(page);
   await page.goto('/courses/e2e-gis/');
   await expect.poll(() => page.locator('main img').first().evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
   await page.getByRole('button',{name:fa ? 'افزودن به سبد' : 'Add to cart',exact:true}).click();
@@ -244,36 +233,13 @@ test('React catalog filters courses and adds one to the cart', async ({page}, te
 
 test('React course comments submit for moderation', async ({page}, testInfo) => {
   const fa = true;
-  await page.goto('/accounts/login/');
-  await page.locator('[name="login"]').fill('e2e@example.test');
-  await page.locator('[name="password"]').fill('tisa-e2e-only-123');
-  await page.locator('form button[type="submit"]').click();
-  await page.waitForURL(url => url.pathname === '/');
+  await signIn(page);
   await page.goto('/courses/e2e-gis/');
   await page.getByLabel(fa ? 'متن دیدگاه' : 'Comment', {exact:true}).fill('A helpful course');
   await page.getByRole('button', {name:fa ? 'ارسال دیدگاه' : 'Submit comment'}).click();
   await expect(page.getByRole('status')).toContainText(fa ? 'پس از تأیید' : 'after moderation');
   await page.reload();
   await expect(page.getByText('A helpful course')).toHaveCount(0);
-});
-
-test('React signup requires email verification before account access', async ({page}, testInfo) => {
-  const fa = true;
-  const suffix = Date.now();
-  await page.goto('/accounts/signup/');
-  await page.locator('[name="username"]').fill(`buyer-${suffix}`);
-  await page.locator('[name="email"]').fill(`buyer-${suffix}@example.test`);
-  await page.locator('[name="password"]').fill('Strong-password-473!');
-  await page.locator('[name="password_confirmation"]').fill('Strong-password-473!');
-  await page.locator('form button[type="submit"]').click();
-  await expect(page.getByRole('status')).toContainText(fa ? 'پیوند تأیید' : 'confirmation link');
-  expect((await page.request.get('/api/v1/me/')).status()).toBe(403);
-});
-
-test('React verification sent page retains its existing route', async ({page}, testInfo) => {
-  const fa = true;
-  await page.goto('/accounts/confirm-email/');
-  await expect(page.getByRole('status')).toContainText(fa ? 'پیوند تأیید' : 'confirmation link');
 });
 
 test('React learning paths keep their list and detail routes', async ({page}, testInfo) => {
@@ -308,11 +274,7 @@ test('React blog article shows content and comments', async ({page}, testInfo) =
 
 test('React post deletion requires confirmation and removes the article', async ({page}, testInfo) => {
   const fa = true;
-  await page.goto('/accounts/login/');
-  await page.locator('[name="login"]').fill('e2e-editor@example.test');
-  await page.locator('[name="password"]').fill('tisa-e2e-only-123');
-  await page.locator('form button[type="submit"]').click();
-  await page.waitForURL(url => url.pathname === '/');
+  await signIn(page, true);
   const id = await page.evaluate(async () => {
     const categories = await fetch('/api/v1/blog-categories/').then(res => res.json());
     const csrf = document.cookie.split('; ').find(cookie => cookie.startsWith('csrftoken='))?.slice(10) ?? '';
@@ -337,11 +299,7 @@ test('React post deletion requires confirmation and removes the article', async 
 test('React article editor creates and updates an article with formatted content', async ({page}, testInfo) => {
   const fa = true;
   await page.addInitScript(() => localStorage.setItem('tisa-theme', 'dark'));
-  await page.goto('/accounts/login/');
-  await page.locator('[name="login"]').fill('e2e-editor@example.test');
-  await page.locator('[name="password"]').fill('tisa-e2e-only-123');
-  await page.locator('form button[type="submit"]').click();
-  await page.waitForURL(url => url.pathname === '/');
+  await signIn(page, true);
   await page.goto('/blog/create/');
   const title = `Editor article ${Date.now()}`;
   await page.getByLabel(fa ? 'عنوان' : 'Title', {exact:true}).fill(title);
@@ -384,44 +342,16 @@ test('React public pages retain navigation and the contact form', async ({page},
 
 test('React category creation saves and returns to article creation', async ({page}, testInfo) => {
   const fa = true;
-  await page.goto('/accounts/login/');
-  await page.locator('[name="login"]').fill('e2e-editor@example.test');
-  await page.locator('[name="password"]').fill('tisa-e2e-only-123');
-  await page.locator('form button[type="submit"]').click();
-  await page.waitForURL(url => url.pathname === '/');
+  await signIn(page, true);
   await page.goto('/blog/add-category/');
   await page.getByLabel(fa ? 'نام دسته‌بندی' : 'Category name').fill(`E2E category ${Date.now()}`);
   await page.getByRole('button', {name:fa ? 'ذخیره دسته‌بندی' : 'Save category'}).click();
   await expect(page).toHaveURL(/\/blog\/create\/$/);
 });
 
-test('React password reset request keeps the response private', async ({page}, testInfo) => {
-  const fa = true;
-  await page.goto('/accounts/password/reset/');
-  await page.locator('[name="email"]').fill('e2e@example.test');
-  await page.locator('form button[type="submit"]').click();
-  await expect(page.getByRole('status')).toContainText(fa ? 'اگر این ایمیل' : 'If this email is registered');
-});
-
-test('React password reset keeps the token out of the final URL', async ({page}, testInfo) => {
-  const resetPath = process.env.TISA_E2E_RESET_PATH;
-  test.skip(!resetPath, 'Requires an isolated reset-token fixture');
-  const fa = true;
-  await page.goto(resetPath!);
-  await expect(page).toHaveURL(/set-password\//);
-  await page.locator('[name="password1"]').fill('New-strong-password-862!');
-  await page.locator('[name="password2"]').fill('New-strong-password-862!');
-  await page.locator('form button[type="submit"]').click();
-  await expect(page.getByRole('status')).toContainText(fa ? 'رمز جدید' : 'new password');
-});
-
 test('React logout ends the authenticated session', async ({page}, testInfo) => {
   const fa = true;
-  await page.goto('/accounts/login/');
-  await page.locator('[name="login"]').fill('e2e@example.test');
-  await page.locator('[name="password"]').fill('tisa-e2e-only-123');
-  await page.locator('form button[type="submit"]').click();
-  await page.waitForURL(url => url.pathname === '/');
+  await signIn(page);
   await page.goto('/accounts/logout/');
   await page.getByRole('button', {name:fa ? 'خروج' : 'Sign out', exact:true}).click();
   await page.waitForURL(url => url.pathname === '/');

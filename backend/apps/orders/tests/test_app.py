@@ -12,8 +12,7 @@ class CheckoutTransactionTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.user = get_user_model().objects.create_user(
-            username="checkout-user", email="checkout@example.com",
-            password="test-password-123",
+            mobile='09120000001',
         )
         category = Category.objects.create(title="Checkout")
         cls.product = Product.objects.create(

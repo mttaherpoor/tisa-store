@@ -5,10 +5,6 @@ import { ContactPage } from '../features/pages/ContactPage';
 import { ProfilePage } from '../features/account/ProfilePage';
 import { LoginPage } from '../features/account/LoginPage';
 import { LogoutPage } from '../features/account/LogoutPage';
-import { SignupPage, VerificationSentPage } from '../features/account/SignupPage';
-import { ConfirmEmailPage } from '../features/account/ConfirmEmailPage';
-import { PasswordResetPage, PasswordResetSentPage } from '../features/account/PasswordResetPage';
-import { PasswordResetKeyPage, PasswordResetCompletePage } from '../features/account/PasswordResetKeyPage';
 import { CartPage } from '../features/cart/CartPage';
 import { PurchasedFilesPage } from '../features/checkout/PurchasedFilesPage';
 import { CheckoutPage } from '../features/checkout/CheckoutPage';
@@ -53,20 +49,6 @@ const pages: Readonly<Record<string, (data: DOMStringMap) => ReactElement | null
   profile: () => <ProfilePage />,
   login: () => <LoginPage />,
   logout: () => <LogoutPage />,
-  signup: () => <SignupPage />,
-  'verification-sent': () => <VerificationSentPage />,
-  'email-confirm': data => <ConfirmEmailPage
-    confirmationKey={data.confirmationKey ?? ''}
-    initiallyConfirmed={data.confirmationSucceeded === 'true'}
-  />,
-  'password-reset': () => <PasswordResetPage />,
-  'password-reset-sent': () => <PasswordResetSentPage />,
-  'password-reset-complete': () => <PasswordResetCompletePage />,
-  'password-reset-key': data => <PasswordResetKeyPage
-    invalid={data.resetInvalid === 'true'}
-    error={data.resetError ?? ''}
-    csrfToken={data.csrfToken ?? ''}
-  />,
 };
 
 export function resolvePage(data: DOMStringMap): ReactElement | null {

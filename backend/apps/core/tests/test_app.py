@@ -13,14 +13,10 @@ class ProfileDashboardTests(TestCase):
     def setUpTestData(cls):
         user_model = get_user_model()
         cls.user = user_model.objects.create_user(
-            username="profile-user",
-            email="profile@example.com",
-            password="test-password-123",
+            mobile='09120000001',
         )
         cls.other_user = user_model.objects.create_user(
-            username="other-profile-user",
-            email="other-profile@example.com",
-            password="test-password-123",
+            mobile='09120000002',
         )
         category = Category.objects.create(title="Profile")
         cls.product = Product.objects.create(

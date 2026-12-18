@@ -42,9 +42,9 @@ class SecretFileTests(SimpleTestCase):
 
         with tempfile.TemporaryDirectory() as directory:
             paths = {}
-            for name in ('DJANGO_SECRET_KEY', 'DJANGO_POSTGRES_PASSWORD', 'DJANGO_EMAIL_HOST_PASSWORD', 'DJANGO_ZARINPAL_MERCHANT_ID'):
+            for name in ('DJANGO_SECRET_KEY', 'DJANGO_POSTGRES_PASSWORD', 'DJANGO_TELEGRAM_BOT_TOKEN', 'DJANGO_TELEGRAM_WEBHOOK_SECRET', 'DJANGO_ZARINPAL_MERCHANT_ID'):
                 path = Path(directory) / name
-                path.write_text(f'{name}-value\n', encoding='utf-8')
+                path.write_text(f'{name}-test-value\n', encoding='utf-8')
                 paths[f'{name}_FILE'] = str(path)
             environment = {
                 'DJANGO_SETTINGS_MODULE': 'config.setting.production',
@@ -53,15 +53,16 @@ class SecretFileTests(SimpleTestCase):
                 'DJANGO_POSTGRES_DB': 'test',
                 'DJANGO_POSTGRES_USER': 'test',
                 'DJANGO_POSTGRES_HOST': 'localhost',
-                'DJANGO_EMAIL_HOST_USER': 'test@example.test',
+                'DJANGO_TELEGRAM_BOT_USERNAME': 'test_bot',
                 **paths,
             }
             script = '''
 from django.conf import settings
-assert settings.SECRET_KEY == 'DJANGO_SECRET_KEY-value'
-assert settings.DATABASES['default']['PASSWORD'] == 'DJANGO_POSTGRES_PASSWORD-value'
-assert settings.EMAIL_HOST_PASSWORD == 'DJANGO_EMAIL_HOST_PASSWORD-value'
-assert settings.ZARINPAL_MERCHANT_ID == 'DJANGO_ZARINPAL_MERCHANT_ID-value'
+assert settings.SECRET_KEY == 'DJANGO_SECRET_KEY-test-value'
+assert settings.DATABASES['default']['PASSWORD'] == 'DJANGO_POSTGRES_PASSWORD-test-value'
+assert settings.TELEGRAM_BOT_TOKEN == 'DJANGO_TELEGRAM_BOT_TOKEN-test-value'
+assert settings.TELEGRAM_WEBHOOK_SECRET == 'DJANGO_TELEGRAM_WEBHOOK_SECRET-test-value'
+assert settings.ZARINPAL_MERCHANT_ID == 'DJANGO_ZARINPAL_MERCHANT_ID-test-value'
 '''
             result = subprocess.run([sys.executable, '-c', script], env=environment, capture_output=True, text=True, timeout=30)  # noqa: S603 -- static test script
             self.assertEqual(result.returncode, 0, result.stderr)

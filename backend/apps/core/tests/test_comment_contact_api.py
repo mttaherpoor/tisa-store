@@ -15,7 +15,7 @@ from apps.products.models import Category as ProductCategory, Comment as Product
 class CommentApiTests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        user = get_user_model().objects.create_user(username='writer', email='writer@example.test')
+        user = get_user_model().objects.create_user(mobile='09120000001')
         cls.user = user
         product_category = ProductCategory.objects.create(title='Courses')
         cls.product = Product.objects.create(title='Public', slug='public', category=product_category, price=100, inventory=1, active=True)
@@ -83,7 +83,7 @@ class ContactApiTests(TestCase):
         self.payload = {'name': 'Visitor', 'email': 'visitor@example.test', 'message': 'Hello'}
 
     def csrf(self):
-        self.client.get('/api/v1/auth/browser/v1/config')
+        self.client.get('/accounts/login/')
         return {'HTTP_X_CSRFTOKEN': self.client.cookies['csrftoken'].value}
 
     def test_contact_validates_and_sends_with_reply_to(self):

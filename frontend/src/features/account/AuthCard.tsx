@@ -1,6 +1,5 @@
-import { Eye, EyeOff, type LucideIcon } from 'lucide-react';
-import { useId, useState, type ComponentProps, type ReactNode } from 'react';
-import { translate } from '../../shared/i18n';
+import { type LucideIcon } from 'lucide-react';
+import { useId, type ComponentProps, type ReactNode } from 'react';
 
 export function AuthCard({ title, description, icon: Icon, children, footer }: {
   title: string; description?: string; icon: LucideIcon; children: ReactNode; footer?: ReactNode;
@@ -20,19 +19,11 @@ export function AuthCard({ title, description, icon: Icon, children, footer }: {
 
 export function AuthField({ label, hint, type, ...props }: Omit<ComponentProps<'input'>, 'id' | 'className'> & { label: string; hint?: string }) {
   const id = useId();
-  const [visible, setVisible] = useState(false);
-  const secret = type === 'password';
-  const Icon = visible ? EyeOff : Eye;
-  const toggleLabel = translate(visible ? 'Hide password' : 'Show password');
   return <div>
     <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-slate-800 dark:text-slate-200">{label}</label>
     <div className="relative">
       <input {...props} id={id} aria-describedby={hint ? [`${id}-hint`, props['aria-describedby']].filter(Boolean).join(' ') : props['aria-describedby']}
-        type={secret && visible ? 'text' : type} className={`min-h-12 w-full rounded-xl! border border-slate-300 bg-slate-50 ps-3.5 text-slate-950 placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-slate-600 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400 dark:focus-visible:outline-sky-300 ${secret ? 'pe-12' : 'pe-3.5'}`} />
-      {secret && <button type="button" aria-label={toggleLabel} title={toggleLabel} onClick={() => setVisible(value => !value)}
-        className="site-button absolute top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-lg border-0! bg-transparent! p-0! text-slate-600! [inset-inline-end:0] hover:text-blue-800! dark:text-slate-300! dark:hover:text-sky-300!">
-        <Icon size={19} aria-hidden="true" />
-      </button>}
+        type={type} className={`min-h-12 w-full rounded-xl! border border-slate-300 bg-slate-50 ps-3.5 text-slate-950 placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-slate-600 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400 dark:focus-visible:outline-sky-300 pe-3.5`} />
     </div>
     {hint && <p id={`${id}-hint`} className="mb-0 mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{hint}</p>}
   </div>;

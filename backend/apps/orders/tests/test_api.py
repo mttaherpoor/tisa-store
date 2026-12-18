@@ -17,8 +17,8 @@ from ..models import Order
 class OrderApiTests(TestCase):
     def setUp(self):
         User = get_user_model()
-        self.user = User.objects.create_user(username='buyer', email='buyer@example.com', password='test-pass')
-        self.other = User.objects.create_user(username='stranger', email='stranger@example.com')
+        self.user = User.objects.create_user(mobile='09120000001')
+        self.other = User.objects.create_user(mobile='09120000002')
         category = Category.objects.create(title='GIS')
         self.product = Product.objects.create(title='Course', slug='course', category=category, price=500, inventory=10)
         video = Video.objects.create(product=self.product, title='Lesson')
@@ -236,7 +236,7 @@ class FinancialHistoryTests(TestCase):
         from apps.orders.models import OrderItem
         from apps.orders.serializers import OrderItemSerializer
 
-        user = get_user_model().objects.create_user(username='history', email='history@example.com')
+        user = get_user_model().objects.create_user(mobile='09120000003')
         category = Category.objects.create(title='History')
         product = Product.objects.create(title='Original', slug='original', category=category, price=100, inventory=0)
         order = Order.objects.create(user=user, first_name='A', last_name='B', phone_number='1')
@@ -259,7 +259,7 @@ class FinancialHistoryTests(TestCase):
 
         from apps.orders.services import create_checkout
 
-        user = get_user_model().objects.create_user(username='zero', email='zero@example.com')
+        user = get_user_model().objects.create_user(mobile='09120000004')
         category = Category.objects.create(title='Zero')
         product = Product.objects.create(title='Zero', slug='zero', category=category, price=0, inventory=0)
         request = RequestFactory().post('/')

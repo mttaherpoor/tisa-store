@@ -13,8 +13,6 @@ _test_environment = {
     'DJANGO_DEBUG': 'False',
     'DJANGO_ALLOWED_HOSTS': 'testserver,localhost,127.0.0.1',
     'DJANGO_CSRF_TRUSTED_ORIGINS': 'http://localhost',
-    'DJANGO_EMAIL_HOST_USER': '',
-    'DJANGO_EMAIL_HOST_PASSWORD': '',
     'DJANGO_ZARINPAL_MERCHANT_ID': 'test-only',
 }
 with patch.dict(os.environ, _test_environment, clear=True), patch.object(Env, 'read_env'):
@@ -55,6 +53,8 @@ if os.environ.get('TISA_E2E') == '1':
     if not os.environ.get('TISA_E2E_DB'):
         raise RuntimeError('TISA_E2E_DB is required for browser tests')
     TISA_E2E = True
+    TELEGRAM_CONSOLE = True
+    TELEGRAM_BOT_USERNAME = 'tisa_local_test_bot'
     DEBUG = True
     ALLOWED_HOSTS = ['localhost', '127.0.0.1']
     DATABASES = {'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': os.environ['TISA_E2E_DB']}}

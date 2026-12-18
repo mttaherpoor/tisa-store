@@ -11,6 +11,16 @@ for (const args of [['migrate', '--noinput'], ['seed_e2e']]) {
   const result = spawnSync(python, ['manage.py', ...args, '--settings=config.setting.test'], { cwd, env, stdio: 'inherit' });
   if (result.status !== 0) process.exit(result.status || 1);
 }
-const server = spawn(python, ['manage.py', 'runserver', '127.0.0.1:8099', '--settings=config.setting.test', '--noreload'], { cwd, env, stdio: 'inherit' });
+// Mock delivery and repeat-request budgets only inside Playwright's isolated process.
+const run = `
+import os, django
+from unittest.mock import patch
+from django.core.management import call_command
+os.environ['DJANGO_SETTINGS_MODULE'] = 'config.setting.test'
+django.setup()
+with patch('apps.core.telegram.generate_code', return_value=os.environ['TISA_E2E_CODE']), patch('apps.core.telegram.allowed', return_value=True):
+    call_command('runserver', '127.0.0.1:' + os.environ.get('TISA_E2E_PORT', '8099'), use_reloader=False)
+`;
+const server = spawn(python, ['-c', run], { cwd, env, stdio: 'inherit' });
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => server.kill(signal));
 server.on('exit', code => process.exit(code || 0));

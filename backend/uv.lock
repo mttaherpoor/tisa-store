@@ -42,7 +42,6 @@ dependencies = [
     { name = "dj-database-url" },
     { name = "dj-email-url" },
     { name = "django" },
-    { name = "django-allauth" },
     { name = "django-ckeditor-5" },
     { name = "django-jalali-date" },
     { name = "django-rosetta" },
@@ -74,7 +73,6 @@ requires-dist = [
     { name = "dj-database-url", specifier = "==2.3.0" },
     { name = "dj-email-url", specifier = "==1.0.6" },
     { name = "django", specifier = "==5.1.6" },
-    { name = "django-allauth", specifier = "==65.4.1" },
     { name = "django-ckeditor-5", specifier = "==0.2.17" },
     { name = "django-jalali-date", specifier = "==1.1.3" },
     { name = "django-rosetta", specifier = "==0.10.1" },
@@ -374,16 +372,6 @@ sdist = { url = "https://files.pythonhosted.org/packages/6d/e4/901f54ee114a08037
 wheels = [
     { url = "https://files.pythonhosted.org/packages/75/6f/d2c216d00975e2604b10940937b0ba6b2c2d9b3cc0cc633e414ae3f14b2e/Django-5.1.6-py3-none-any.whl", hash = "sha256:8d203400bc2952fbfb287c2bbda630297d654920c72a73cc82a9ad7926feaad5", size = 8277066, upload-time = "2025-02-05T14:16:00.563Z" },
 ]
-
-[[package]]
-name = "django-allauth"
-version = "65.4.1"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "asgiref" },
-    { name = "django" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/b1/e7/b3232c27da9f43e3db72d16addd90891ee233fa058ddd0588bafcded2ea7/django_allauth-65.4.1.tar.gz", hash = "sha256:60b32aef7dbbcc213319aa4fd8f570e985266ea1162ae6ef7a26a24efca85c8c", size = 1558220, upload-time = "2025-02-07T09:35:18.359Z" }
 
 [[package]]
 name = "django-ckeditor-5"

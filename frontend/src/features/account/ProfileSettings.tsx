@@ -24,7 +24,7 @@ export function ProfileSettings() {
     <h2 className="account-heading">{translate('Account information')}</h2>
     <AccountChangeStatus saved={mutation.isSuccess} failed={mutation.isError} error={mutation.error} />
     <form onSubmit={submit} className="account-form" key={profile.data?.id}>
-      <p className="account-box break-all" dir="ltr">{profile.data?.username} · {profile.data?.email}</p>
+      <p className="account-box break-all" dir="ltr">{profile.data?.mobile}</p>
       <label className="block">{translate('Name')}<input className="site-field" name="first_name" maxLength={150} defaultValue={profile.data?.first_name} /></label>
       <label className="block">{translate('Last name')}<input className="site-field" name="last_name" maxLength={150} defaultValue={profile.data?.last_name} /></label>
       <label className="block">{translate('Profile picture')}<input className="site-field" name="profile_image" type="file" accept="image/*" /></label>

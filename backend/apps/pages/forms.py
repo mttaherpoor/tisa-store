@@ -1,6 +1,7 @@
 from django import forms
-from django.core.mail import send_mail
 from django.utils.translation import gettext_lazy as _
+
+from .contact_mail import send_contact
 
 
 class ContactForm(forms.Form):
@@ -27,18 +28,6 @@ class ContactForm(forms.Form):
         }),
         label=_("Message")
     )
-    def save(self):
-        """Custom save method — e.g., send email or store in DB"""
-        name = self.cleaned_data['name']
-        email = self.cleaned_data['email']
-        message = self.cleaned_data['message']
 
-        # Example: send email
-        send_mail(
-            subject=f"New Contact Message from {name}",
-            message=f'{message} and from {name} with this {email=}',
-            from_email=email,
-            recipient_list=['tisavista@gmail.com'],
-        )
-        # Or save to a model if you have ContactMessage model
-        # ContactMessage.objects.create(name=name, email=email, message=message)
+    def save(self):
+        send_contact(**self.cleaned_data)

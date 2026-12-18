@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from rest_framework.test import APIClient
 
 from django.contrib.auth import get_user_model
@@ -10,8 +12,8 @@ from apps.products.models import Category, Product, Wishlist
 class AccountApiTests(TestCase):
     def setUp(self):
         User = get_user_model()
-        self.owner = User.objects.create_user(username='owner', email='owner@example.com', password='test-pass')
-        self.other = User.objects.create_user(username='other', email='other@example.com', password='test-pass')
+        self.owner = User.objects.create_user(mobile='09120000001')
+        self.other = User.objects.create_user(mobile='09120000002')
         category = Category.objects.create(title='Courses')
         self.product = Product.objects.create(title='GIS', slug='gis', category=category, price=500, inventory=10)
         self.client = APIClient(enforce_csrf_checks=True)
@@ -25,14 +27,14 @@ class AccountApiTests(TestCase):
         for path in ('me', 'tickets', 'wishlist'):
             self.assertEqual(self.client.get(f'/api/v1/{path}/').status_code, 403)
 
-    def test_profile_ownership_and_readonly_email_roles(self):
+    def test_profile_ownership_and_readonly_mobile_roles(self):
         headers = self.login()
-        response = self.client.patch('/api/v1/me/', {'first_name':'Updated', 'is_staff': True, 'email': 'fake@example.com', 'id': self.other.pk}, format='json', **headers)
+        response = self.client.patch('/api/v1/me/', {'first_name':'Updated', 'is_staff': True, 'mobile': '09120000222', 'id': self.other.pk}, format='json', **headers)
         self.assertEqual(response.status_code, 200)
         self.owner.refresh_from_db()
         self.assertEqual(self.owner.first_name, 'Updated')
         self.assertFalse(self.owner.is_staff)
-        self.assertEqual(self.owner.email, 'owner@example.com')
+        self.assertEqual(self.owner.mobile, '09120000001')
         self.assertNotIn('password', response.data)
 
     def test_authenticated_mutations_require_csrf(self):
@@ -69,18 +71,18 @@ class AccountApiTests(TestCase):
         self.assertEqual(self.client.post(url, {'product_id':self.product.pk}, format='json').status_code, 403)
         self.client.get(url)
         headers = {'HTTP_X_CSRFTOKEN': self.client.cookies['csrftoken'].value}
-        data = {'product_id':self.product.pk, 'quantity':2, 'price':1}
+        data = {'product_id':self.product.pk, 'quantity':1, 'price':1}
         response = self.client.post(url, data, format='json', **headers)
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data['total_price'], 1000)
+        self.assertEqual(response.data['total_price'], 500)
         self.assertEqual(APIClient().get(url).data['count'], 0)
-        self.assertEqual(self.client.get(url).data['count'], 2)
+        self.assertEqual(self.client.get(url).data['count'], 1)
         self.assertEqual(self.client.delete(f'{url}{self.product.pk}/', **headers).data['count'], 0)
 
     def test_cart_quantity_validation_and_clear(self):
         self.client.get('/api/v1/cart/')
         headers = {'HTTP_X_CSRFTOKEN': self.client.cookies['csrftoken'].value}
-        for quantity in (0, -1, 31):
+        for quantity in (0, -1, 2, 31):
             self.assertEqual(self.client.post('/api/v1/cart/', {'product_id':self.product.pk,'quantity':quantity}, format='json', **headers).status_code, 400)
         self.client.post('/api/v1/cart/', {'product_id':self.product.pk}, format='json', **headers)
         self.assertEqual(self.client.delete('/api/v1/cart/clear/', **headers).data['count'], 0)
@@ -89,8 +91,14 @@ class AccountApiTests(TestCase):
         self.client.get('/api/v1/cart/')
         headers = {'HTTP_X_CSRFTOKEN': self.client.cookies['csrftoken'].value}
         self.client.post('/api/v1/cart/', {'product_id': self.product.pk}, format='json', **headers)
-        self.assertTrue(self.client.login(username='owner', password='test-pass'))
-        self.client.get('/api/v1/me/')
+        self.owner.telegram_chat_id = 123
+        self.owner.save(update_fields=['telegram_chat_id'])
+        with patch('apps.core.telegram.send_message') as send:
+            payload = {'mobile': self.owner.mobile}
+            self.assertEqual(self.client.post('/api/v1/auth/telegram/code/', payload, format='json', **headers).status_code, 204)
+            payload['code'] = send.call_args.args[2]['inline_keyboard'][0][0]['copy_text']['text']
+            self.assertEqual(self.client.post('/api/v1/auth/telegram/verify/', payload, format='json', **headers).status_code, 204)
+        self.assertNotEqual(headers['HTTP_X_CSRFTOKEN'], self.client.cookies['csrftoken'].value)
         headers = {'HTTP_X_CSRFTOKEN': self.client.cookies['csrftoken'].value}
         self.assertEqual(self.client.get('/api/v1/cart/').data['count'], 1)
         saved = self.client.post('/api/v1/wishlist/', {'product_id': self.product.pk}, format='json', **headers)

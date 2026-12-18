@@ -13,6 +13,10 @@ class SettingsStructureTests(SimpleTestCase):
         self.assertEqual(Path(settings.TEMPLATES[0]['DIRS'][0]), Path(settings.BASE_DIR) / 'templates')
 
     def test_environment_settings_apply_expected_security(self):
+        from config.setting import base
+
+        self.enterContext(patch.multiple(base, TELEGRAM_BOT_TOKEN='test-only', TELEGRAM_BOT_USERNAME='test_bot',
+                                         TELEGRAM_WEBHOOK_SECRET='x' * 32))
         with patch.dict(os.environ, {
             'DJANGO_DEBUG': 'True',
             'DJANGO_POSTGRES_DB': 'test',

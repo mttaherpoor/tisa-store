@@ -23,7 +23,7 @@ class ApiFoundationTests(TestCase):
         self.assertEqual(response.json(), {"status": "ok", "api_version": "v1"})
 
     def login_as_staff(self):
-        user = get_user_model().objects.create_user(username='staff', is_staff=True)
+        user = get_user_model().objects.create_user(mobile='09120000001', is_staff=True)
         self.client.force_login(user)
 
     def test_openapi_schema_is_generated(self):
@@ -64,7 +64,7 @@ class ApiFoundationTests(TestCase):
         self.assertEqual(redoc.status_code, 200)
 
     def test_docs_and_schema_require_staff_for_both_url_forms(self):
-        user = get_user_model().objects.create_user(username='reader')
+        user = get_user_model().objects.create_user(mobile='09120000002')
         paths = ('/api/v1/schema', '/api/v1/docs', '/api/v1/schema/', '/api/v1/docs/', '/api/v1/redoc/')
         for path in paths:
             with self.subTest(path=path, user='anonymous'):

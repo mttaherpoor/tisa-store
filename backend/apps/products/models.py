@@ -136,4 +136,4 @@ class Wishlist(models.Model):
         unique_together = ('user', 'product')
 
     def __str__(self):
-        return f"{self.user.username} → {self.product.title}"
+        return f"{self.user.public_name} → {self.product.title}"

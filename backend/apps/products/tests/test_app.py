@@ -10,7 +10,7 @@ class ProductTest(TestCase):
     @classmethod
     def setUpTestData(cls):  # if for set up data change nothing then use setUpTestData
         User = get_user_model()
-        cls.user = User.objects.create(username="user1")
+        cls.user = User.objects.create(mobile='09120000001')
         cls.category = Category.objects.create(title="Electronics")
 
         cls.product1 = Product.objects.create(
@@ -106,9 +106,7 @@ class ProductSecurityTests(TestCase):
 
         cls.Wishlist = Wishlist
         cls.user = get_user_model().objects.create_user(
-            username="security-user",
-            email="security@example.com",
-            password="test-password-123",
+            mobile='09120000002',
         )
         category = Category.objects.create(title="Security")
         cls.active_product = Product.objects.create(

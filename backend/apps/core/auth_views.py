@@ -1,111 +1,123 @@
-from django.middleware.csrf import get_token
+from drf_spectacular.utils import extend_schema
+from rest_framework import serializers
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
 
-from allauth.account.views import (
-    ConfirmEmailView,
-    EmailVerificationSentView,
-    LoginView,
-    LogoutView,
-    PasswordResetDoneView,
-    PasswordResetFromKeyDoneView,
-    PasswordResetFromKeyView,
-    PasswordResetView,
-    SignupView,
-)
+from django.conf import settings
+from django.contrib.auth import login, logout
+from django.core.exceptions import ValidationError
+from django.http import JsonResponse
+from django.shortcuts import render
+from django.views.decorators.cache import never_cache
+from django.views.decorators.csrf import csrf_exempt, csrf_protect, ensure_csrf_cookie
+from django.views.decorators.http import require_GET, require_POST
 
+import json
+import secrets
 
-class ReactLoginView(LoginView):
-    template_name = 'react_page.html'
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context.update(react_page='login', react_page_title='ورود به حساب')
-        return context
+from . import telegram
+from .validators import normalize_mobile
 
 
-
-class ReactSignupView(SignupView):
-    template_name = 'react_page.html'
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context.update(react_page='signup', react_page_title='ساخت حساب')
-        return context
+@require_GET
+@never_cache
+@ensure_csrf_cookie
+def login_page(request):
+    return render(request, 'react_page.html', {'react_page': 'login', 'react_page_title': 'ورود با تلگرام'})
 
 
-class ReactConfirmEmailView(ConfirmEmailView):
-    template_name = 'react_page.html'
-
-    def respond(self, success):
-        self.react_confirmation_succeeded = success
-        return super().respond(success)
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context.update(
-            react_page='email-confirm', react_page_title='تأیید ایمیل',
-            react_confirmation_key=self.kwargs['key'] if context.get('can_confirm') else '',
-            react_confirmation_succeeded=getattr(self, 'react_confirmation_succeeded', False),
-        )
-        return context
+@require_GET
+@never_cache
+@ensure_csrf_cookie
+def logout_page(request):
+    return render(request, 'react_page.html', {'react_page': 'logout', 'react_page_title': 'خروج از حساب'})
 
 
-class ReactPasswordResetView(PasswordResetView):
-    template_name = 'react_page.html'
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context.update(react_page='password-reset', react_page_title='بازیابی رمز عبور')
-        return context
+class MobileRequest(serializers.Serializer):
+    mobile = serializers.CharField(max_length=40)
 
 
-class ReactPasswordResetDoneView(PasswordResetDoneView):
-    template_name = 'react_page.html'
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context.update(react_page='password-reset-sent', react_page_title='بازیابی رمز عبور')
-        return context
+class VerifyRequest(MobileRequest):
+    code = serializers.RegexField(r'\A[0-9]{6}\Z')
 
 
-class ReactPasswordResetFromKeyView(PasswordResetFromKeyView):
-    template_name = 'react_page.html'
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        form = context.get('form')
-        errors = form.errors if form else None
-        first_error = next(iter(errors.values()))[0] if errors else ''
-        context.update(
-            react_page='password-reset-key', react_page_title='رمز عبور جدید',
-            react_reset_invalid=bool(context.get('token_fail')),
-            react_reset_error=first_error,
-            react_csrf_token=get_token(self.request),
-        )
-        return context
+class LinkResponse(serializers.Serializer):
+    link = serializers.URLField()
 
 
-class ReactPasswordResetFromKeyDoneView(PasswordResetFromKeyDoneView):
-    template_name = 'react_page.html'
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context.update(react_page='password-reset-complete', react_page_title='رمز عبور تغییر کرد')
-        return context
+def browser_post(view):
+    return api_view(['POST'])(permission_classes([AllowAny])(csrf_protect(never_cache(view))))
 
 
-class ReactLogoutView(LogoutView):
-    template_name = 'react_page.html'
+def handle(request, action):
+    serializer = (VerifyRequest if action == 'verify' else MobileRequest)(data=request.data)
+    if not serializer.is_valid():
+        return Response({'detail': 'شماره موبایل یا کد ورود نامعتبر است.'}, status=400)
+    try:
+        mobile = normalize_mobile(serializer.validated_data['mobile'])
+    except ValidationError:
+        return Response({'detail': 'شماره موبایل ایران را درست وارد کنید.'}, status=400)
+    if not (telegram.allowed(action + ':ip', request.META.get('REMOTE_ADDR', ''), 100)
+            and telegram.allowed(action + ':mobile', mobile, {'link': 5, 'code': 3, 'verify': 20}[action])):
+        return Response({'detail': 'درخواست بیش از حد مجاز است. چند دقیقه دیگر تلاش کنید.'}, status=429)
+    if action == 'link':
+        if not settings.TELEGRAM_BOT_USERNAME:
+            return Response({'detail': 'ربات تنظیم نشده است.'}, status=503)
+        return Response({'link': telegram.new_link(mobile)})
+    if action == 'code':
+        try:
+            if not telegram.issue_code(mobile):
+                return Response({'detail': 'ابتدا شماره موبایل را به ربات تلگرام متصل کنید.'}, status=400)
+        except telegram.DeliveryError:
+            return Response({'detail': 'ارسال پیام تلگرام ممکن نشد. دوباره تلاش کنید.'}, status=503)
+        return Response(status=204)
+    user = telegram.consume(mobile, serializer.validated_data['code'])
+    if user is None:
+        return Response({'detail': 'کد ورود اشتباه یا منقضی شده است.'}, status=400)
+    login(request, user)
+    return Response(status=204)
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context.update(react_page='logout', react_page_title='خروج از حساب')
-        return context
+
+@extend_schema(request=MobileRequest, responses=LinkResponse)
+@browser_post
+def create_link(request):
+    return handle(request, 'link')
 
 
-class ReactVerificationSentView(EmailVerificationSentView):
-    template_name = 'react_page.html'
+@extend_schema(request=MobileRequest, responses={204: None})
+@browser_post
+def send_code(request):
+    return handle(request, 'code')
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context.update(react_page='verification-sent', react_page_title='تأیید ایمیل')
-        return context
+
+@extend_schema(request=VerifyRequest, responses={204: None})
+@browser_post
+def verify_code(request):
+    return handle(request, 'verify')
+
+
+@extend_schema(request=None, responses={204: None})
+@browser_post
+def end_session(request):
+    logout(request)
+    return Response(status=204)
+
+
+@csrf_exempt
+@require_POST
+def webhook(request):
+    secret = settings.TELEGRAM_WEBHOOK_SECRET
+    supplied = request.headers.get('X-Telegram-Bot-Api-Secret-Token', '')
+    if not secret or not secrets.compare_digest(secret.encode(), supplied.encode()):
+        return JsonResponse({'ok': False}, status=403)
+    try:
+        update = json.loads(request.body)
+    except (ValueError, UnicodeError):
+        return JsonResponse({'ok': False}, status=400)
+    if isinstance(update, dict) and isinstance(update.get('message'), dict):
+        try:
+            telegram.handle_message(update['message'])
+        except telegram.DeliveryError:
+            return JsonResponse({'ok': False}, status=503)
+    return JsonResponse({'ok': True})

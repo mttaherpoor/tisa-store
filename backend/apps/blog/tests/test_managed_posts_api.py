@@ -10,10 +10,10 @@ class ManagedPostsApiTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         users = get_user_model()
-        cls.author = users.objects.create_user(username='editor', email='editor@example.test', is_staff=True)
-        cls.other = users.objects.create_user(username='other', email='other@example.test', is_staff=True)
-        cls.reader = users.objects.create_user(username='reader', email='reader@example.test')
-        cls.admin = users.objects.create_superuser(username='admin', email='admin@example.test', password='Password-483!')
+        cls.author = users.objects.create_user(mobile='09120000001', is_staff=True)
+        cls.other = users.objects.create_user(mobile='09120000002', is_staff=True)
+        cls.reader = users.objects.create_user(mobile='09120000003')
+        cls.admin = users.objects.create_superuser(mobile='09120000004')
         cls.category = Category.objects.create(name='GIS')
         cls.post = Post.objects.create(title='Draft', slug='draft', text='Draft text', category=cls.category, author=cls.author, status='drf')
 

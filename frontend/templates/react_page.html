@@ -56,7 +56,7 @@
 <body class="bg-slate-100! text-slate-900! dark:bg-slate-950! dark:text-slate-100!">
   <a class="skip-link" href="#main-content">{% trans "Skip to content" %}</a>
 
-  <div id="site-header" data-free-resources="{{ free_resources_url }}" data-cart-count="{{ cart|length }}"{% if user.is_authenticated %} data-account-name="{{ user.get_full_name|default:user.username }}"{% endif %}></div>
+  <div id="site-header" data-free-resources="{{ free_resources_url }}" data-cart-count="{{ cart|length }}"{% if user.is_authenticated %} data-account-name="{{ user.mobile }}"{% endif %}></div>
 
   {% if messages %}
     <div class="site-container mt-3">
@@ -70,7 +70,7 @@
 
 {% if react_editor_form %}<template id="article-editor-widget">{{ react_editor_form.text }}</template>{% endif %}
 {% if react_data %}{{ react_data|json_script:"react-page-data" }}{% endif %}
-<div id="react-page" data-page="{{ react_page }}"{% if react_page == "blog-delete" %} data-delete-title="{{ react_delete_title }}" data-delete-url="{{ react_delete_url }}" data-csrf-token="{{ react_csrf_token }}"{% endif %}{% if react_page == "blog-category-create" %} data-category-error="{{ react_category_error }}"{% endif %}{% if react_page == "blog-detail" %} data-blog-slug="{{ react_blog_slug }}" data-blog-author="{{ react_blog_author }}" data-blog-pdf="{{ react_blog_pdf }}" data-blog-pdf-name="{{ react_blog_pdf_name }}" data-authenticated="{% if user.is_authenticated %}true{% else %}false{% endif %}"{% endif %}{% if react_page == "blog-list" or react_page == "blog-detail" %} data-staff="{% if user.is_staff %}true{% else %}false{% endif %}"{% endif %}{% if react_learning_slug %} data-learning-slug="{{ react_learning_slug }}"{% endif %}{% if react_page == "password-reset-key" %} data-reset-invalid="{% if react_reset_invalid %}true{% else %}false{% endif %}" data-reset-error="{{ react_reset_error }}" data-csrf-token="{{ react_csrf_token }}"{% endif %}{% if react_page == "email-confirm" %} data-confirmation-key="{{ react_confirmation_key }}" data-confirmation-succeeded="{% if react_confirmation_succeeded %}true{% else %}false{% endif %}"{% endif %}{% if react_product_slug %} data-product-slug="{{ react_product_slug }}" data-authenticated="{% if user.is_authenticated %}true{% else %}false{% endif %}"{% endif %}><p class="site-container py-5" role="status">{% trans "Loading…" %}</p></div>
+<div id="react-page" data-page="{{ react_page }}"{% if react_page == "blog-delete" %} data-delete-title="{{ react_delete_title }}" data-delete-url="{{ react_delete_url }}" data-csrf-token="{{ react_csrf_token }}"{% endif %}{% if react_page == "blog-category-create" %} data-category-error="{{ react_category_error }}"{% endif %}{% if react_page == "blog-detail" %} data-blog-slug="{{ react_blog_slug }}" data-blog-author="{{ react_blog_author }}" data-blog-pdf="{{ react_blog_pdf }}" data-blog-pdf-name="{{ react_blog_pdf_name }}" data-authenticated="{% if user.is_authenticated %}true{% else %}false{% endif %}"{% endif %}{% if react_page == "blog-list" or react_page == "blog-detail" %} data-staff="{% if user.is_staff %}true{% else %}false{% endif %}"{% endif %}{% if react_learning_slug %} data-learning-slug="{{ react_learning_slug }}"{% endif %}{% if react_product_slug %} data-product-slug="{{ react_product_slug }}" data-authenticated="{% if user.is_authenticated %}true{% else %}false{% endif %}"{% endif %}><p class="site-container py-5" role="status">{% trans "Loading…" %}</p></div>
 <noscript>
   {% if react_page == 'home' %}
     <div class="site-container py-5">

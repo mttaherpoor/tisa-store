@@ -27,3 +27,4 @@ DATABASES = {
         'PORT': env.int('DJANGO_DEVELOPMENT_POSTGRES_PORT', default=env.int('DJANGO_POSTGRES_PORT', 5432)),
     },
 }
+TELEGRAM_CONSOLE = DEBUG and env.bool('DJANGO_TELEGRAM_CONSOLE', False)

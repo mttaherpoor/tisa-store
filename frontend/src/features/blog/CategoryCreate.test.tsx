@@ -12,6 +12,6 @@ it('submits trimmed category through authenticated API and displays errors', asy
   fireEvent.change(screen.getByLabelText('توضیحات'), {target:{value:'Maps'}});
   fireEvent.click(screen.getByRole('button', {name:'ذخیره دسته‌بندی'}));
   await waitFor(() => expect(post).toHaveBeenCalledWith('/api/v1/blog-categories/', {name:'GIS', description:'Maps'}));
-  expect(get).toHaveBeenCalledWith('/api/v1/auth/browser/v1/config');
+  expect(get).toHaveBeenCalledWith('/api/v1/me/');
   expect(await screen.findByRole('alert')).toHaveTextContent('خطا');
 });

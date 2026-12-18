@@ -18,10 +18,12 @@ it('opens the orders section from its existing URL hash', async () => {
 
 it('saves profile details without sending an empty image', async () => {
   history.replaceState(null, '', '/#profile-info');
-  get.mockResolvedValue({ data: { id: 1, first_name: 'Old' } });
+  get.mockResolvedValue({ data: { id: 1, mobile: '09123456789', first_name: 'Old' } });
   request.mockResolvedValue({ data: {} });
   mount();
   const name = await screen.findByLabelText('نام', { exact: true });
+  expect(screen.getByText('09123456789')).toBeInTheDocument();
+  expect(screen.queryByText('تغییر رمز عبور')).not.toBeInTheDocument();
   expect(name).toHaveValue('Old');
   fireEvent.change(name, { target: { value: 'New' } });
   fireEvent.click(screen.getByRole('button', { name: 'ذخیره تغییرات' }));
@@ -54,21 +56,4 @@ it('removes a wishlist item and reloads the list', async () => {
   fireEvent.click(await screen.findByRole('button', { name: 'حذف GIS' }));
   expect(await screen.findByText('علاقه‌مندی‌ها خالی است.')).toBeInTheDocument();
   expect(request).toHaveBeenCalledWith({ method: 'delete', url: '/api/v1/wishlist/5/' });
-});
-it('validates confirmation and changes the password through headless API', async () => {
-  history.replaceState(null, '', '/#security');
-  get.mockResolvedValue({ data: {} });
-  post.mockResolvedValue({ data: {} });
-  mount();
-  fireEvent.change(screen.getByLabelText('رمز عبور فعلی'), { target: { value: 'current' } });
-  fireEvent.change(screen.getByLabelText('رمز عبور جدید'), { target: { value: 'new-password' } });
-  fireEvent.change(screen.getByLabelText('تکرار رمز عبور جدید'), { target: { value: 'different' } });
-  fireEvent.click(screen.getByRole('button', { name: 'تغییر رمز عبور' }));
-  expect(screen.getByRole('alert')).toHaveTextContent('یکسان نیستند');
-  expect(post).not.toHaveBeenCalled();
-  fireEvent.change(screen.getByLabelText('تکرار رمز عبور جدید'), { target: { value: 'new-password' } });
-  fireEvent.click(screen.getByRole('button', { name: 'تغییر رمز عبور' }));
-  await waitFor(() => expect(post).toHaveBeenCalledWith('/api/v1/auth/browser/v1/account/password/change', { current_password: 'current', new_password: 'new-password' }));
-  expect(await screen.findByText('رمز عبور تغییر کرد.')).toBeInTheDocument();
-  expect(screen.getByLabelText('رمز عبور جدید')).toHaveValue('');
 });

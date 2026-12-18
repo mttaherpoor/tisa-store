@@ -1,8 +1,8 @@
-import { CircleUserRound, Heart, LayoutDashboard, LifeBuoy, LockKeyhole, LogOut, Package } from 'lucide-react';
+import { CircleUserRound, Heart, LayoutDashboard, LifeBuoy, LogOut, Package } from 'lucide-react';
 import { storefrontLocale, translate } from '../../shared/i18n';
-import { useEffect, useState, type FormEvent } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { accountApi, allPages, errorMessage } from '../../shared/api/account-api';
+import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { accountApi, allPages } from '../../shared/api/account-api';
 import type { components } from '../../schema';
 import { Orders } from '../checkout/Orders';
 import { ProfileSettings } from './ProfileSettings';
@@ -15,7 +15,6 @@ const sections = {
   'profile-info': ['Account information', CircleUserRound],
   orders: ['Purchase history', Package],
   wishlist: ['Wishlist', Heart],
-  security: ['Account security', LockKeyhole],
   support: ['Support', LifeBuoy],
 } as const;
 type Section = keyof typeof sections;
@@ -49,28 +48,6 @@ function Dashboard() {
     </div>
   </section>;
 }
-function Security() {
-  const [current, setCurrent] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmation, setConfirmation] = useState('');
-  const [mismatch, setMismatch] = useState(false);
-  const change = useMutation({ mutationFn: async () => {
-    await accountApi.get('/api/v1/me/');
-    return accountApi.post('/api/v1/auth/browser/v1/account/password/change', { current_password: current, new_password: password });
-  }, onSuccess: () => { setCurrent(''); setPassword(''); setConfirmation(''); } });
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setMismatch(password !== confirmation);
-    if (password === confirmation && !change.isPending) change.mutate();
-  }
-  return <section><h2 className="account-heading">{translate('Account security')}</h2><form onSubmit={submit} className="account-form">
-    <label className="block">{translate('Current password')}<input type="password" autoComplete="current-password" required value={current} onChange={event => setCurrent(event.target.value)} className="site-field" /></label>
-    <label className="block">{translate('Set a new password')}<input type="password" autoComplete="new-password" required value={password} onChange={event => setPassword(event.target.value)} className="site-field" /></label>
-    <label className="block">{translate('Repeat new password')}<input type="password" autoComplete="new-password" required value={confirmation} onChange={event => setConfirmation(event.target.value)} className="site-field" /></label>
-    {mismatch && <p role="alert">{translate('The new passwords do not match.')}</p>}{change.isError && <p role="alert">{errorMessage(change.error)}</p>}{change.isSuccess && <p role="status">{translate('Your password has been changed.')}</p>}
-    <button className="site-button site-button-primary" disabled={change.isPending}>{translate('Change password')}</button>
-  </form></section>;
-}
 export function ProfilePage() {
   const [section, setSection] = useState<Section>(currentSection);
   useEffect(() => { const update = () => setSection(currentSection()); window.addEventListener('hashchange', update); return () => window.removeEventListener('hashchange', update); }, []);
@@ -89,7 +66,7 @@ export function ProfilePage() {
         <a href="/accounts/logout/"><LogOut size={19} aria-hidden="true" />{translate('Sign out', undefined, 'heading')}</a>
       </nav>
       <div className="account-content site-panel">
-        {section === 'dashboard' ? <Dashboard /> : section === 'profile-info' ? <ProfileSettings /> : section === 'orders' ? <Orders /> : section === 'wishlist' ? <WishlistPanel /> : section === 'security' ? <Security /> : <TicketsPanel />}
+        {section === 'dashboard' ? <Dashboard /> : section === 'profile-info' ? <ProfileSettings /> : section === 'orders' ? <Orders /> : section === 'wishlist' ? <WishlistPanel /> : <TicketsPanel />}
       </div>
     </div>
   </section>;

@@ -5,8 +5,6 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
 from django.contrib import messages
-from django.contrib.auth import update_session_auth_hash
-from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import Http404
 from django.middleware.csrf import get_token
@@ -138,7 +136,6 @@ class AccountPageViewSet(LoginRequiredMixin, viewsets.ViewSet):
 
         context["form"] = ProfileForm(instance=user)
         context["ticket_form"] = TicketForm()
-        context["password_form"] = PasswordChangeForm(user=user)
 
         context["orders"] = (
             Order.objects.filter(user=user, is_paid=True)
@@ -161,16 +158,6 @@ class AccountPageViewSet(LoginRequiredMixin, viewsets.ViewSet):
         return render(request, self.template_name, context)
 
     def update_profile(self, request):
-        if "new_password1" in request.POST:
-            password_form = PasswordChangeForm(user=request.user, data=request.POST)
-            if password_form.is_valid():
-                user = password_form.save()
-                update_session_auth_hash(request, user)
-                messages.success(request, "رمز عبور شما با موفقیت تغییر یافت.")
-            else:
-                messages.error(request, "خطا در تغییر رمز عبور.")
-            return self.profile(request)
-
         if "subject" in request.POST:
             ticket_form = TicketForm(request.POST)
             if ticket_form.is_valid():

@@ -20,6 +20,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/logout/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auth_logout_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/telegram/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auth_telegram_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/telegram/code/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auth_telegram_code_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/telegram/verify/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auth_telegram_verify_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/blog-categories/": {
         parameters: {
             query?: never;
@@ -627,11 +691,12 @@ export interface components {
             question: string;
             /** پاسخ */
             answer: string;
-            /**
-             * ترتیب نمایش
-             * Format: int64
-             */
+            /** ترتیب نمایش */
             order?: number;
+        };
+        LinkResponse: {
+            /** Format: uri */
+            link: string;
         };
         ManagedPost: {
             readonly id: number;
@@ -655,6 +720,9 @@ export interface components {
          * @enum {string}
          */
         ManagedPostStatusEnum: "pub" | "drf";
+        MobileRequest: {
+            mobile: string;
+        };
         Order: {
             readonly id: number;
             /** پرداخت شده؟ */
@@ -683,7 +751,6 @@ export interface components {
             readonly title: string;
             readonly slug: string;
             readonly quantity: number;
-            /** Format: int64 */
             price: number;
         };
         PaginatedBlogCategoryList: {
@@ -885,9 +952,7 @@ export interface components {
         };
         PatchedProfile: {
             readonly id?: number;
-            readonly username?: string;
-            /** Format: email */
-            readonly email?: string;
+            readonly mobile?: string;
             /** نام */
             first_name?: string;
             /** نام خانوادگی */
@@ -937,7 +1002,6 @@ export interface components {
             short_description?: string;
             /** Product description */
             description: string;
-            /** Format: int64 */
             price?: number;
             /**
              * Product Image
@@ -963,9 +1027,7 @@ export interface components {
         };
         Profile: {
             readonly id: number;
-            readonly username: string;
-            /** Format: email */
-            readonly email: string;
+            readonly mobile: string;
             /** نام */
             first_name?: string;
             /** نام خانوادگی */
@@ -991,7 +1053,6 @@ export interface components {
             readonly id: number;
             title: string;
             description?: string;
-            /** Format: int64 */
             order?: number;
             readonly course: {
                 [key: string]: unknown;
@@ -1000,7 +1061,6 @@ export interface components {
             is_project?: boolean;
             /** @description Optional step in the learning path. */
             is_optional?: boolean;
-            /** Format: int64 */
             estimated_hours?: number;
             /** Format: uri */
             resource_url?: string;
@@ -1031,6 +1091,10 @@ export interface components {
          * @enum {string}
          */
         TicketStatusEnum: "o" | "p" | "c";
+        VerifyRequest: {
+            mobile: string;
+            code: string;
+        };
         Wishlist: {
             readonly id: number;
             readonly product: components["schemas"]["Product"];
@@ -1063,6 +1127,97 @@ export interface operations {
                         [key: string]: unknown;
                     };
                 };
+            };
+        };
+    };
+    auth_logout_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    auth_telegram_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MobileRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["MobileRequest"];
+                "multipart/form-data": components["schemas"]["MobileRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkResponse"];
+                };
+            };
+        };
+    };
+    auth_telegram_code_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MobileRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["MobileRequest"];
+                "multipart/form-data": components["schemas"]["MobileRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    auth_telegram_verify_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["VerifyRequest"];
+                "multipart/form-data": components["schemas"]["VerifyRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

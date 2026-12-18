@@ -16,14 +16,10 @@ class PaymentSecurityTests(TestCase):
     def setUpTestData(cls):
         user_model = get_user_model()
         cls.user = user_model.objects.create_user(
-            username="payment-user",
-            email="payment@example.com",
-            password="test-password-123",
+            mobile='09120000001',
         )
         cls.other_user = user_model.objects.create_user(
-            username="other-payment-user",
-            email="other-payment@example.com",
-            password="test-password-123",
+            mobile='09120000002',
         )
         category = Category.objects.create(title="Payment")
         cls.product = Product.objects.create(

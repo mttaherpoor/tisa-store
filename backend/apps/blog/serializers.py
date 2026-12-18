@@ -31,7 +31,7 @@ class PostSerializer(serializers.ModelSerializer):
 
 
 class PostCommentSerializer(serializers.ModelSerializer):
-    author = serializers.CharField(source='author.username', read_only=True)
+    author = serializers.CharField(source='author.public_name', read_only=True)
     body = serializers.CharField(max_length=10000)
 
     class Meta:
@@ -41,7 +41,7 @@ class PostCommentSerializer(serializers.ModelSerializer):
 
 
 class ManagedPostSerializer(serializers.ModelSerializer):
-    author = serializers.CharField(source='author.username', read_only=True)
+    author = serializers.CharField(source='author.public_name', read_only=True)
     text = ArticleHtmlField()
     slug = serializers.SlugField(max_length=50, allow_unicode=True, required=False)
 

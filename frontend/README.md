@@ -4,9 +4,9 @@ React renders the storefront, navigation, account, cart and checkout screens. It
 
 ## Browser authentication API
 
-The existing django-allauth browser API is available under `/api/v1/auth/browser/v1/`. It uses same-origin session cookies and requires CSRF on mutations: first GET `config`, then send the `csrftoken` cookie as `X-CSRFToken`. Logging in rotates the token, so read the cookie again after login.
+GET `/accounts/login/` initializes the CSRF cookie. POST JSON with the current `X-CSRFToken` header and same-origin cookies. Send `{mobile}` to `/api/v1/auth/telegram/`, open the returned link and share your own Telegram contact in private chat. A linked account can request a code directly at `/api/v1/auth/telegram/code/` with `{mobile}`. POST `{mobile, code}` to `/api/v1/auth/telegram/verify/` for a Django session. Preserve leading zeros. Successful verification rotates CSRF. POST `/api/v1/auth/logout/` to end the session.
 
-Use `auth/login` (POST with `email` or `username` and `password`), `auth/signup` (POST with `username`, `email`, `password`), `auth/email/verify` (POST with `key`), and `auth/session` (GET for session state, DELETE to log out). Password flows are `auth/password/request`, `auth/password/reset`, and `account/password/change`. These are allauth endpoints and return allauth's response format, which differs from the DRF error envelope. Email verification remains mandatory: an unverified signup does not get profile access, and after verification the user may need to log in. Only the browser client is enabled; no app session-token authentication is exposed.
+For local terminal delivery build the frontend, then run `bash scripts/telegram-preview.sh` from the repository root. This uses a fresh SQLite test database and a prelinked fictitious user. Use 09120000001 and the send button. No live bot is contacted. The preview must stay on loopback.
 
 ## Source structure
 
@@ -43,7 +43,7 @@ pnpm types
 
 Commit both `api-schema.yml` and `src/schema.d.ts` when the API changes. Authenticated requests share session cookies. Mutations send the current Django CSRF token.
 
-Phase 6 also mounts React panels inside the existing account tabs. The cart and checkout pages render their main content in React through the shared Django page shell; JavaScript and a built frontend are required for these pages. Checkout and payment actions use the orders API. Password changes retain their existing Django flow. Product actions use `/api/v1/cart/` and `/api/v1/wishlist/`. All mutations read the current CSRF cookie immediately before sending the request. The cart GET initializes the guest session/CSRF cookie. Profile email and username are read-only in this API; email changes continue through the existing account flow. Profile images retain the 5 MB backend validation. Ticket responses and statuses are read-only; only subject/message can be submitted. Account lists follow pagination until all pages are loaded.
+Phase 6 also mounts React panels inside the existing account tabs. The cart and checkout pages render their main content in React through the shared Django page shell; JavaScript and a built frontend are required for these pages. Checkout and payment actions use the orders API. Product actions use `/api/v1/cart/` and `/api/v1/wishlist/`. All mutations read the current CSRF cookie immediately before sending the request. The cart GET initializes the guest session/CSRF cookie. The profile mobile number is read-only. Profile images retain the 5 MB backend validation. Ticket responses and statuses are read-only; only subject/message can be submitted. Account lists follow pagination until all pages are loaded.
 
 Checkout persists a UUID key in session storage so retrying after a lost response returns the original order. A changed payload with the same key returns 409. “شروع سفارش تازه” creates a new draft key. The payment button sends an explicit request. The backend reuses a usable authority or opens a new payment attempt for the same order when the previous attempt can no longer be used.
 

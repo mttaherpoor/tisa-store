@@ -1,4 +1,4 @@
-import { BookOpen, ChevronDown, CircleUserRound, GraduationCap, House, Info, Camera, Briefcase, LogIn, LogOut, Mail, Map, Menu, Newspaper, Package, Send, ShoppingCart, UserRoundPlus, X, type LucideIcon } from 'lucide-react';
+import { BookOpen, ChevronDown, CircleUserRound, GraduationCap, House, Info, Camera, Briefcase, LogIn, LogOut, Mail, Map, Menu, Newspaper, Package, Send, ShoppingCart, X, type LucideIcon } from 'lucide-react';
 import { storefrontLocale, translate } from '../shared/i18n';
 import { useEffect, useState } from 'react';
 import { formatLocalizedNumber } from '../shared/catalog';
@@ -46,7 +46,7 @@ export function SiteHeader({ host, context = host.dataset }: { host: HTMLElement
   }, []);
   const MenuIcon = open ? X : Menu;
   const path = location.pathname;
-  const showSearch = path !== '/courses/' && !/^\/accounts\/(login|signup|password\/reset|confirm-email)\//.test(path);
+  const showSearch = path !== '/courses/' && !/^\/accounts\/login\//.test(path);
   return <>
     <div className="bg-slate-900 py-2 text-center text-sm text-slate-100"><div className="site-container">
       {translate('Free GIS Resources • ArcGIS Academy • Python for GIS • PostGIS • Spatial Decision Support')}
@@ -109,7 +109,6 @@ export function SiteHeader({ host, context = host.dataset }: { host: HTMLElement
                 </ul>
               </details> : <>
                 <NavLink href={site + 'accounts/login/'} label={translate('Login')} icon={LogIn} />
-                <NavLink href={site + 'accounts/signup/'} label={translate('Sign up')} icon={UserRoundPlus} />
               </>}
             </div>
           </div>

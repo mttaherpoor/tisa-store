@@ -19,6 +19,90 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/v1/auth/logout/:
+    post:
+      operationId: auth_logout_create
+      tags:
+      - auth
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v1/auth/telegram/:
+    post:
+      operationId: auth_telegram_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MobileRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MobileRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MobileRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinkResponse'
+          description: ''
+  /api/v1/auth/telegram/code/:
+    post:
+      operationId: auth_telegram_code_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MobileRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MobileRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MobileRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v1/auth/telegram/verify/:
+    post:
+      operationId: auth_telegram_verify_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VerifyRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VerifyRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '204':
+          description: No response body
   /api/v1/blog-categories/:
     get:
       operationId: blog_categories_list
@@ -1294,14 +1378,21 @@ components:
           title: پاسخ
         order:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
           title: ترتیب نمایش
       required:
       - answer
       - id
       - question
+    LinkResponse:
+      type: object
+      properties:
+        link:
+          type: string
+          format: uri
+      required:
+      - link
     ManagedPost:
       type: object
       properties:
@@ -1354,6 +1445,14 @@ components:
       description: |-
         * `pub` - Published
         * `drf` - Draft
+    MobileRequest:
+      type: object
+      properties:
+        mobile:
+          type: string
+          maxLength: 40
+      required:
+      - mobile
     Order:
       type: object
       properties:
@@ -1424,9 +1523,8 @@ components:
           readOnly: true
         price:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
       required:
       - id
       - price
@@ -1773,12 +1871,8 @@ components:
         id:
           type: integer
           readOnly: true
-        username:
+        mobile:
           type: string
-          readOnly: true
-        email:
-          type: string
-          format: email
           readOnly: true
         first_name:
           type: string
@@ -1916,9 +2010,8 @@ components:
           title: Product description
         price:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         image:
           type: string
           format: uri
@@ -1984,12 +2077,8 @@ components:
         id:
           type: integer
           readOnly: true
-        username:
+        mobile:
           type: string
-          readOnly: true
-        email:
-          type: string
-          format: email
           readOnly: true
         first_name:
           type: string
@@ -2003,9 +2092,8 @@ components:
           type: string
           format: uri
       required:
-      - email
       - id
-      - username
+      - mobile
     PurchasedFile:
       type: object
       properties:
@@ -2049,9 +2137,8 @@ components:
           type: string
         order:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         course:
           type: object
           additionalProperties: {}
@@ -2065,9 +2152,8 @@ components:
           description: Optional step in the learning path.
         estimated_hours:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         resource_url:
           type: string
           format: uri
@@ -2132,6 +2218,18 @@ components:
         * `o` - Open
         * `p` - In Progress
         * `c` - Closed
+    VerifyRequest:
+      type: object
+      properties:
+        mobile:
+          type: string
+          maxLength: 40
+        code:
+          type: string
+          pattern: ^[0-9]{6}$
+      required:
+      - code
+      - mobile
     Wishlist:
       type: object
       properties:

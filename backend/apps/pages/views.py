@@ -6,7 +6,6 @@ from rest_framework.throttling import ScopedRateThrottle
 
 from django.conf import settings
 from django.contrib import messages
-from django.core.mail import EmailMessage
 from django.http import HttpResponse, JsonResponse
 from django.middleware.csrf import get_token
 from django.shortcuts import get_object_or_404, redirect, render
@@ -24,6 +23,7 @@ from apps.learning.models import LearningPath
 from apps.products.models import Product
 from config.viewsets import PublicViewSet
 
+from .contact_mail import send_contact
 from .forms import ContactForm
 from .models import FAQ
 from .serializers import ContactMessageResponseSerializer, ContactMessageSerializer, FAQSerializer
@@ -99,14 +99,7 @@ class ContactMessageViewSet(mixins.CreateModelMixin, viewsets.GenericViewSet):
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        data = serializer.validated_data
-        EmailMessage(
-            subject=f"New Contact Message from {data['name']}",
-            body=data['message'],
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            to=['tisavista@gmail.com'],
-            reply_to=[data['email']],
-        ).send()
+        send_contact(**serializer.validated_data)
         return Response({'detail': 'Message sent.'}, status=201)
 
 
@@ -128,7 +121,7 @@ class HomeContextViewSet(viewsets.ViewSet):
         user = request.user
         cart = request.session.get('cart', {})
         return JsonResponse({
-            'accountName': (user.get_full_name() or user.username) if user.is_authenticated else '',
+            'accountName': user.mobile if user.is_authenticated else '',
             'cartCount': len(cart),
             'freeResources': free_resources_url(request)['free_resources_url'],
             'messages': [{'text': str(message), 'tag': message.level_tag} for message in messages.get_messages(request)],

@@ -26,8 +26,6 @@ services:
       DJANGO_POSTGRES_USER: staging
       DJANGO_POSTGRES_PASSWORD: staging-only
       DJANGO_POSTGRES_HOST: db
-      DJANGO_EMAIL_HOST_USER: ''
-      DJANGO_EMAIL_HOST_PASSWORD: ''
       DJANGO_ZARINPAL_MERCHANT_ID: local-staging-disabled
       DJANGO_SITE_URL: http://localhost:8088
     command: >-

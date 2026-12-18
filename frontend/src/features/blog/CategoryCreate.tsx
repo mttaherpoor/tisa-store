@@ -8,7 +8,7 @@ export function CategoryCreate() {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const create = useMutation({ mutationFn: async () => {
-    await accountApi.get('/api/v1/auth/browser/v1/config');
+    await accountApi.get('/api/v1/me/');
     return accountApi.post('/api/v1/blog-categories/', { name: name.trim(), description });
   }, onSuccess: () => { window.location.assign('/blog/create/'); } });
   function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); if (name.trim() && !create.isPending) create.mutate(); }

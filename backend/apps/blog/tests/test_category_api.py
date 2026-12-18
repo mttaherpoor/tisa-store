@@ -10,8 +10,8 @@ class BlogCategoryApiTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         user_model = get_user_model()
-        cls.staff = user_model.objects.create_user(username='editor', email='editor@example.test', is_staff=True)
-        cls.user = user_model.objects.create_user(username='reader', email='reader@example.test')
+        cls.staff = user_model.objects.create_user(mobile='09120000001', is_staff=True)
+        cls.user = user_model.objects.create_user(mobile='09120000002')
         Category.objects.create(name='Existing')
 
     def setUp(self):

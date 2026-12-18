@@ -29,7 +29,7 @@ class ReleaseTests(TestCase):
         for active in (True, False):
             Product.objects.create(title=f'Course {active}', slug=f'course-{active}', category=category, price=100, inventory=1, active=active)
             LearningPath.objects.create(title=f'Path {active}', slug=f'path-{active}', is_active=active)
-        user = get_user_model().objects.create_user(username='author', email='author@example.com')
+        user = get_user_model().objects.create_user(mobile='09120000001')
         category = BlogCategory.objects.create(name='News')
         for status in ('pub', 'drf'):
             Post.objects.create(title=status, slug=status, category=category, author=user, status=status)
@@ -50,7 +50,7 @@ class ReleaseTests(TestCase):
         self.assertContains(robots, 'Sitemap: https://example.test/sitemap.xml')
 
     def test_private_account_is_noindex(self):
-        user = get_user_model().objects.create_user(username='reader', email='reader@example.com')
+        user = get_user_model().objects.create_user(mobile='09120000002')
         self.client.force_login(user)
         self.assertContains(self.client.get('/accounts/profile/'), 'content="noindex, nofollow"')
 
