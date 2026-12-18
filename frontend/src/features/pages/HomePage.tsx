@@ -51,8 +51,8 @@ export function HomePage({ locale = storefrontLocale() }: { locale?: string }) {
   return <div className="home-page">
     <section className="hero">
       <div className="hero__overlay absolute inset-0 -z-10" aria-hidden="true" />
-      <div className="site-container relative z-10 w-full">
-        <div className="hero__content">
+      <div className="site-container relative z-10 w-full rtl:max-w-none rtl:lg:ps-10">
+        <div className="w-full max-w-[650px] py-[70px] text-start me-auto max-md:max-w-full max-md:pt-[90px] max-md:pb-[60px]">
           <h1 className="hero__title">
             {t('Spatial Intelligence for Urban Planning,')}<br />
             <span className="text-teal-200">{t('GIS & Better Decision Making')}</span>
