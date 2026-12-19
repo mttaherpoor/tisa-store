@@ -1,3 +1,5 @@
+import { CoursePrice } from '../products/CoursePrice';
+import { ZeroTotalCheckout } from './ZeroTotalCheckout';
 import { CircleCheck, Package } from 'lucide-react';
 import { formatLocalizedNumber } from '../../shared/catalog';
 import { formatMessage, storefrontLocale, translate } from '../../shared/i18n';
@@ -29,6 +31,12 @@ export function Checkout({ draft }: { draft?: CheckoutDraft }) {
     if (!key) { key = crypto.randomUUID(); sessionStorage.setItem('tisa-checkout-key', key); }
     return (await accountApi.post<S['Order']>('/api/v1/orders/checkout/', { ...data, checkout_key: key })).data;
   }, onSuccess: data => {
+    if (data.is_paid && data.total_price === 0) {
+      sessionStorage.removeItem('tisa-checkout-key');
+      sessionStorage.removeItem('tisa-checkout-order-id');
+      location.assign('/accounts/profile/#orders');
+      return;
+    }
     sessionStorage.setItem('tisa-checkout-order-id', String(data.id));
     setOrder(data);
   } });
@@ -69,6 +77,7 @@ export function Checkout({ draft }: { draft?: CheckoutDraft }) {
     <p className="m-0">{translate('Your cart is empty.')}</p>
     <a className="site-button site-button-primary" href="/courses/">{translate('Choose a course')}</a>
   </div>;
+  if (cart.data.total_price === 0) return <ZeroTotalCheckout ids={cart.data.items.map(item => item.product.id)} className="site-button site-button-primary" />;
   return <div className="checkout-layout">
     <form onSubmit={submit} className="site-panel space-y-4 p-4 sm:p-6">
       <h2 className="account-heading">{translate('Buyer information')}</h2>
@@ -88,7 +97,7 @@ export function Checkout({ draft }: { draft?: CheckoutDraft }) {
     <aside className="site-panel p-4 sm:p-6" aria-labelledby="checkout-summary">
       <h2 id="checkout-summary" className="account-heading">{translate('Order summary')}</h2>
       <ul className="divide-y divide-slate-200 text-sm dark:divide-slate-700">
-        {cart.data.items.map(item => <li className="break-words py-2" dir="auto" key={item.product.id}>{item.product.title}</li>)}
+        {cart.data.items.map(item => <li className="break-words py-2" dir="auto" key={item.product.id}>{item.product.title} <CoursePrice product={item.product} /></li>)}
       </ul>
       <p className="mt-4 border-t border-slate-200 pt-4 font-bold dark:border-slate-700">{formatMessage('Total: {price} Toman', { price: formatPrice(cart.data.total_price) })}</p>
       <a className="site-button account-action" href="/cart/">{translate('Edit cart')}</a>

@@ -38,7 +38,7 @@ const pages: Readonly<Record<string, (data: DOMStringMap) => ReactElement | null
   /> : null,
   'blog-list': data => <BlogList staff={data.staff === 'true'} />,
   'purchased-files': () => <PurchasedFilesPage />,
-  cart: () => <CartPage />,
+  cart: data => <CartPage authenticated={data.authenticated === 'true'} />,
   checkout: () => <CheckoutPage />,
   products: () => <ProductCatalog />,
   'product-detail': data => data.productSlug

@@ -1,3 +1,4 @@
+import { CoursePrice } from './CoursePrice';
 import { ArrowRight, ChevronDown, GraduationCap, ShoppingCart } from 'lucide-react';
 import { translate, translateMessages } from '../../shared/i18n';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
@@ -12,7 +13,7 @@ import { useDebouncedValue } from '../../shared/useDebouncedValue';
 type Product = components['schemas']['Product'];
 type Category = components['schemas']['ProductCategory'];
 type Page = { results: Product[]; next: string | null; previous: string | null };
-const messages = { title: 'Courses', search: 'Search courses', category: 'Category', all: 'All', apply: 'Search', loading: 'Loading courses…', retry: 'Try again', empty: 'No courses found.', details: 'View course', add: 'Add to cart', added: 'Added to cart.', previous: 'Previous', next: 'Next', toman: 'Toman' };
+const messages = { title: 'Courses', search: 'Search courses', category: 'Category', all: 'All', apply: 'Search', loading: 'Loading courses…', retry: 'Try again', empty: 'No courses found.', details: 'View course', add: 'Add to cart', added: 'Added to cart.', previous: 'Previous', next: 'Next' };
 const primary = 'site-button card-action inline-flex min-h-11 items-center justify-center gap-2 rounded-xl! border-0! px-4 font-semibold no-underline!';
 
 function catalogFilters() {
@@ -130,7 +131,7 @@ export function ProductCatalog() {
             <h2 className="mb-2 w-full break-words text-xl! font-bold!" dir="auto">{product.title}</h2>
             {product.short_description && <p className="mb-3 line-clamp-2 w-full break-words leading-7 text-slate-600 sm:mb-5 sm:line-clamp-3 dark:text-slate-300" dir="auto">{product.short_description}</p>}
             <div className="mt-auto w-full border-t border-slate-200 pt-4 dark:border-slate-700">
-              <p className="mb-3 text-lg font-bold">{formatLocalizedNumber(product.price ?? 0, language)} <span className="text-sm font-medium">{t.toman}</span></p>
+              <p className="mb-3 text-lg font-bold"><CoursePrice product={product} /></p>
               <div className="flex flex-wrap gap-2">
                 <a className="site-button card-link inline-flex min-h-11 flex-auto items-center justify-center gap-2 rounded-xl! border border-slate-300! px-3 text-sm font-semibold whitespace-nowrap no-underline! dark:border-slate-700! dark:hover:bg-slate-800!" href={productUrl(product.slug)}>
                   <span>{t.details}</span><ArrowRight size={16} className="shrink-0 rtl:rotate-180" aria-hidden="true" /><span className="sr-only">: {product.title}</span>

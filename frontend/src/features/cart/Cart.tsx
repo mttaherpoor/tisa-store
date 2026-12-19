@@ -1,3 +1,5 @@
+import { CoursePrice } from '../products/CoursePrice';
+import { ZeroTotalCheckout } from '../checkout/ZeroTotalCheckout';
 import { ArrowRight, ShoppingBag, Trash2 } from 'lucide-react';
 import { formatMessage, translateMessages } from '../../shared/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -14,7 +16,7 @@ const messages = {
 const card = 'rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900';
 const primary = 'site-button inline-flex min-h-12 items-center justify-center gap-2 rounded-xl! border-0! bg-blue-800! px-4 font-semibold! text-white! hover:bg-blue-900! dark:bg-sky-300! dark:text-slate-950! dark:hover:bg-sky-200!';
 
-export function Cart() {
+export function Cart({ authenticated = false }: { authenticated?: boolean }) {
   const locale = document.documentElement.lang || 'fa';
   const t = translateMessages(messages, locale.startsWith('fa') ? 'fa' : 'en');
   const client = useQueryClient();
@@ -52,7 +54,7 @@ export function Cart() {
             <div className="min-w-0 flex-1">
               <a className="break-words font-semibold no-underline! hover:underline!" href={productUrl(product.slug)}>{product.title}</a>
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                <span className="text-sm font-semibold">{format(total_price)} {t.currency}</span>
+                <span className="text-sm font-semibold"><CoursePrice product={{ ...product, price: total_price }} /></span>
                   <button type="button" className="site-button inline-flex size-11 items-center justify-center rounded-lg border-0! p-0! text-slate-600! hover:bg-red-50! hover:text-red-800! dark:text-slate-300! dark:hover:bg-red-950! dark:hover:text-red-200!"
                     aria-label={formatMessage('Remove {course}', { course: product.title })} disabled={mutation.isPending}
                     onClick={() => mutation.mutate(`/api/v1/cart/${product.id}/`)}>
@@ -69,10 +71,10 @@ export function Cart() {
           <span className="text-sm text-slate-600 dark:text-slate-300">{t.total}</span>
           <strong className="text-lg">{format(total_price)} {t.currency}</strong>
         </p>
-        <a className={`${primary} w-full ${mutation.isPending ? 'opacity-70' : ''}`} href="/order/create/" aria-disabled={mutation.isPending || undefined}
+        {total_price === 0 ? <ZeroTotalCheckout ids={items.map(item => item.product.id)} authenticated={authenticated} disabled={mutation.isPending} className={`${primary} w-full`} /> : <a className={`${primary} w-full ${mutation.isPending ? 'opacity-70' : ''}`} href="/order/create/" aria-disabled={mutation.isPending || undefined}
           onClick={event => { if (mutation.isPending) event.preventDefault(); }}>
           {t.checkout}<ArrowRight size={18} aria-hidden="true" className="rtl:rotate-180" />
-        </a>
+        </a>}
         <a href="/courses/" className="mt-3 block text-center text-sm font-medium">{t.browse}</a>
       </aside>
     </div>

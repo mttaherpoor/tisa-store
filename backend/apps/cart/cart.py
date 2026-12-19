@@ -58,7 +58,7 @@ class Cart:
         for product in products:
             item = self.cart[str(product.id)].copy()
             item['product_obj'] = product
-            item['total_price'] = item['product_obj'].price * item['quantity']
+            item['total_price'] = item['product_obj'].final_price * item['quantity']
             yield item
 
     def __len__(self):
@@ -71,7 +71,7 @@ class Cart:
     def get_total_price(self):
         products = Product.objects.filter(id__in=self.cart.keys())
         return sum(
-            self.cart[str(product.id)]['quantity'] * product.price
+            self.cart[str(product.id)]['quantity'] * product.final_price
             for product in products
         )
 

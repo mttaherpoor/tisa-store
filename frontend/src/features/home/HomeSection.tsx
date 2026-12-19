@@ -1,6 +1,6 @@
+import { CoursePrice } from '../products/CoursePrice';
 import { translateMessages } from '../../shared/i18n';
 import axios from 'axios';
-import { formatLocalizedNumber } from '../../shared/catalog';
 import { Loading, RetryError } from '../../shared/ui/AsyncState';
 import { useQuery } from '@tanstack/react-query';
 import type { LucideIcon } from 'lucide-react';
@@ -10,7 +10,7 @@ type Schemas = components['schemas'];
 type Item = Schemas['Product'] | Schemas['Post'] | Schemas['Path'] | Schemas['FAQ'];
 export type SectionKind = 'products' | 'posts' | 'learning-paths' | 'faqs';
 export type SectionConfig = { kind: SectionKind; endpoint: string; detailBase: string; locale: string; icon?: LucideIcon };
-const messages = { loading: 'Loading…', error: 'Unable to load this section. Please try again.', retry: 'Try again', empty: 'No content available yet.', open: 'View details', toman: 'Toman' };
+const messages = { loading: 'Loading…', error: 'Unable to load this section. Please try again.', retry: 'Try again', empty: 'No content available yet.', open: 'View details' };
 const api = axios.create({ withCredentials: true, timeout: 10000, headers: { Accept: 'application/json' } });
 export function useHomeSectionQuery(kind: SectionKind, endpoint: string, locale: string) {
   return useQuery({
@@ -42,7 +42,7 @@ export function HomeSection({ kind, endpoint, detailBase, locale, icon: Icon }: 
           {categoryName && <p className="card-badge mb-2 rounded-full px-2.5 py-1 text-xs font-medium">{categoryName}</p>}
           <h3 className="mb-2 text-lg font-bold [overflow-wrap:anywhere]" dir="auto">{item.title}</h3>
           {description && <p className="mb-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300" dir="auto">{description}</p>}
-          {'price' in item && typeof item.price === 'number' && <p className="mb-1 text-sm font-bold">{formatLocalizedNumber(item.price, language)} {t.toman}</p>}
+          {'price' in item && typeof item.price === 'number' && <p className="mb-1 text-sm font-bold"><CoursePrice product={item} language={language} /></p>}
           <a className="site-button card-link home-item-link mt-auto" href={`${detailBase}${encodeURIComponent(item.slug)}/`}>{t.open}<span className="sr-only">: {item.title}</span></a>
         </div>
       </article>;

@@ -494,6 +494,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orders/enroll/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["orders_enroll_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/posts/": {
         parameters: {
             query?: never;
@@ -693,6 +709,9 @@ export interface components {
             answer: string;
             /** ترتیب نمایش */
             order?: number;
+        };
+        FreeEnrollment: {
+            product_ids: number[];
         };
         LinkResponse: {
             /** Format: uri */
@@ -1002,7 +1021,10 @@ export interface components {
             short_description?: string;
             /** Product description */
             description: string;
-            price?: number;
+            readonly original_price: number;
+            /** درصد تخفیف */
+            discount_percent?: number;
+            readonly price: number;
             /**
              * Product Image
              * Format: uri
@@ -1999,6 +2021,30 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Order"];
                 };
+            };
+        };
+    };
+    orders_enroll_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FreeEnrollment"];
+                "application/x-www-form-urlencoded": components["schemas"]["FreeEnrollment"];
+                "multipart/form-data": components["schemas"]["FreeEnrollment"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

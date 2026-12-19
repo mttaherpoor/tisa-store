@@ -25,6 +25,8 @@ class ProductAdmin(ModelAdminJalaliMixin, admin.ModelAdmin):
     list_display: ClassVar = [
         "title",
         "price",
+        "discount_percent",
+        "final_price",
         "active",
         "slug",
     ]

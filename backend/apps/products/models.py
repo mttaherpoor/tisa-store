@@ -1,6 +1,6 @@
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.core.validators import MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.shortcuts import reverse
 from django.templatetags.static import static
@@ -35,12 +35,23 @@ class Product(models.Model):
     description = CKEditor5Field(_("Product description"), config_name="extends")
     short_description = models.TextField(blank=True)
     price = models.PositiveIntegerField(blank=True)
+    discount_percent = models.PositiveSmallIntegerField("درصد تخفیف", default=0, validators=[MaxValueValidator(100)])
     inventory = models.IntegerField(validators=[MinValueValidator(0)])
     image = models.ImageField(_("Product Image"),upload_to="product/product_cover/",blank=True)
     active = models.BooleanField(default=True)
 
     datetime_created = models.DateTimeField(auto_now_add=True)
     datetime_modified = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints: ClassVar = [
+            models.CheckConstraint(condition=models.Q(discount_percent__lte=100), name="product_discount_at_most_100"),
+        ]
+
+    @property
+    def final_price(self):
+        # Round the discount down to whole tomans so only 100% makes a paid course free.
+        return self.price - self.price * self.discount_percent // 100
 
     DEFAULT_IMAGE = "images/default picture.webp"
 

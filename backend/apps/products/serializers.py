@@ -11,11 +11,13 @@ class ProductCategorySerializer(serializers.ModelSerializer):
         fields = ("id", "title", "description")
 
 class ProductSerializer(serializers.ModelSerializer):
+    original_price = serializers.IntegerField(source="price", read_only=True)
+    price = serializers.IntegerField(source="final_price", read_only=True)
     category = ProductCategorySerializer(read_only=True)
 
     class Meta:
         model = Product
-        fields = ("id", "slug", "title", "short_description", "description", "price", "image", "category")
+        fields = ("id", "slug", "title", "short_description", "description", "original_price", "discount_percent", "price", "image", "category")
 
 
     def to_representation(self, instance):

@@ -30,5 +30,9 @@ class CheckoutSerializer(serializers.ModelSerializer):
         fields = ('checkout_key', 'first_name', 'last_name', 'phone_number', 'address', 'order_notes')
 
 
+class FreeEnrollmentSerializer(serializers.Serializer):
+    product_ids = serializers.ListField(child=serializers.IntegerField(min_value=1), allow_empty=False)
+
+
 class PaymentStartSerializer(serializers.Serializer):
     payment_url = serializers.URLField()

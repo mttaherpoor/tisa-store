@@ -944,6 +944,28 @@ paths:
               schema:
                 $ref: '#/components/schemas/Order'
           description: ''
+  /api/v1/orders/enroll/:
+    post:
+      operationId: orders_enroll_create
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FreeEnrollment'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FreeEnrollment'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FreeEnrollment'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/posts/:
     get:
       operationId: posts_list
@@ -1385,6 +1407,16 @@ components:
       - answer
       - id
       - question
+    FreeEnrollment:
+      type: object
+      properties:
+        product_ids:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+      required:
+      - product_ids
     LinkResponse:
       type: object
       properties:
@@ -2008,10 +2040,17 @@ components:
         description:
           type: string
           title: Product description
+        original_price:
+          type: integer
+          readOnly: true
+        discount_percent:
+          type: integer
+          maximum: 100
+          minimum: 0
+          title: درصد تخفیف
         price:
           type: integer
-          maximum: 2147483647
-          minimum: 0
+          readOnly: true
         image:
           type: string
           format: uri
@@ -2024,6 +2063,8 @@ components:
       - category
       - description
       - id
+      - original_price
+      - price
       - slug
       - title
     ProductCategory:

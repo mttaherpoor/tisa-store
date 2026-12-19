@@ -1,7 +1,7 @@
+import { CoursePrice } from './CoursePrice';
 import { ArrowLeft, BookOpen, ChevronLeft, Layers } from 'lucide-react';
 import { translateMessages } from '../../shared/i18n';
 import { useQuery } from '@tanstack/react-query';
-import { formatLocalizedNumber } from '../../shared/catalog';
 import { Loading, RetryError } from '../../shared/ui/AsyncState';
 import { accountApi, errorMessage } from '../../shared/api/account-api';
 import type { components } from '../../schema';
@@ -9,7 +9,7 @@ import { ProductActions } from './ProductActions';
 import { ProductComments } from './ProductComments';
 
 type Product = components['schemas']['Product'];
-const messages = { loading: 'Loading course…', retry: 'Try again', course: 'Online course', about: 'About this course', toman: 'Toman', academy: 'Academy', price: 'Course price', details: 'Course details', explore: 'Explore courses' };
+const messages = { loading: 'Loading course…', retry: 'Try again', course: 'Online course', about: 'About this course', academy: 'Academy', price: 'Course price', details: 'Course details', explore: 'Explore courses' };
 
 export function ProductDetail({ slug, authenticated }: { slug: string; authenticated: boolean }) {
   const language = (document.documentElement.lang || 'fa').startsWith('fa') ? 'fa' : 'en';
@@ -49,7 +49,7 @@ export function ProductDetail({ slug, authenticated }: { slug: string; authentic
         </div>
         <aside className="card-surface rounded-3xl border border-slate-200 bg-white p-6 shadow-lg shadow-slate-200/50 lg:sticky lg:top-6 dark:border-slate-700 dark:bg-slate-900 dark:shadow-none">
           <p className="mb-2 text-sm font-medium text-slate-500 dark:text-slate-400">{t.price}</p>
-          <p className="mb-6 text-3xl font-extrabold">{formatLocalizedNumber(item.price ?? 0, language)} <span className="text-base font-medium">{t.toman}</span></p>
+          <p className="mb-6 text-3xl font-extrabold"><CoursePrice product={item} /></p>
           <ProductActions productId={item.id} />
           <a href="/courses/" className="site-button card-link mt-6 inline-flex items-center gap-2 p-0 text-sm font-semibold no-underline! hover:underline!">{t.explore}<ArrowLeft size={16} aria-hidden="true" className="ltr:rotate-180" /></a>
         </aside>

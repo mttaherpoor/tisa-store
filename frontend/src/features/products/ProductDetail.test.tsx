@@ -25,3 +25,12 @@ it('allows retry if product retrieval fails', async () => {
   fireEvent.click(await screen.findByRole('button', { name: 'تلاش دوباره' }));
   expect(await screen.findByRole('heading', { name: 'GIS' })).toBeInTheDocument();
 });
+
+it('shows the original price struck through and shows a zero price for a full discount', async () => {
+  get.mockResolvedValue({ data: { id: 7, slug: 'gis', title: 'GIS', price: 0, original_price: 500, discount_percent: 100, description: '' } });
+  allPages.mockResolvedValue([]);
+  mount();
+  expect(await screen.findByText('۵۰۰ تومان', { selector: 'del' })).toHaveClass('decoration-red-600');
+  expect(screen.getByText('۰ تومان')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'افزودن به سبد' })).toBeInTheDocument();
+});

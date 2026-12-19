@@ -32,6 +32,45 @@ class OrderApiTests(TestCase):
         session.save()
         self.data = {'checkout_key': str(uuid4()), 'first_name':'Test', 'last_name':'Buyer', 'phone_number':'09120000000'}
 
+    def test_partial_discount_applies_to_cart_and_order(self):
+        self.product.discount_percent = 25
+        self.product.save()
+        cart = self.client.get('/api/v1/cart/').data
+        self.assertEqual(cart['items'][0]['product']['original_price'], 500)
+        self.assertEqual(cart['items'][0]['product']['price'], 375)
+        self.assertEqual(cart['total_price'], 375)
+        order = self.order()
+        self.assertFalse(order.is_paid)
+        self.assertEqual(order.get_total_price(), 375)
+
+    def test_free_registration_preserves_paid_cart_and_grants_files_once(self):
+        self.product.discount_percent = 100
+        self.product.save()
+        paid = Product.objects.create(title='Paid', slug='paid', category=self.product.category, price=100, inventory=1)
+        self.client.post('/api/v1/cart/', {'product_id': paid.pk}, **self.headers)
+        url = '/api/v1/orders/enroll/'
+        for _ in range(2):
+            response = self.client.post(url, {'product_ids': [self.product.pk]}, format='json', **self.headers)
+            self.assertEqual(response.status_code, 204)
+        order = Order.objects.get(user=self.user, is_paid=True)
+        self.assertEqual(order.get_total_price(), 0)
+        self.assertEqual(len(self.client.get(f'/api/v1/orders/{order.pk}/files/').data), 1)
+        self.assertEqual(self.client.get('/api/v1/cart/').data['total_price'], 100)
+        self.assertEqual(list(self.client.session['cart']), [str(paid.pk)])
+        self.assertEqual(self.client.post(f'/api/v1/orders/{order.pk}/pay/', **self.headers).status_code, 409)
+
+    def test_enrollment_rechecks_server_price(self):
+        response = self.client.post('/api/v1/orders/enroll/', {'product_ids': [self.product.pk], 'price': 0},
+                                    format='json', **self.headers)
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(Order.objects.exists())
+
+    def test_zero_base_price_completes_checkout_without_payment(self):
+        self.product.price = 0
+        self.product.save()
+        self.assertTrue(self.order().is_paid)
+        self.assertFalse(self.client.session.get('cart'))
+
     def checkout(self):
         return self.client.post('/api/v1/orders/checkout/', self.data, format='json', **self.headers)
 
@@ -252,7 +291,7 @@ class FinancialHistoryTests(TestCase):
             user.delete()
         self.assertEqual(order.get_total_price(), 100)
 
-    def test_zero_price_rejected_by_checkout_service(self):
+    def test_zero_price_out_of_stock_rejected_by_checkout_service(self):
         from rest_framework.exceptions import ValidationError
 
         from django.test import RequestFactory

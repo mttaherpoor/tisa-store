@@ -20,8 +20,8 @@ from apps.payment.services import start_payment
 from apps.products.models import VideoFile
 
 from .models import Order
-from .serializers import CheckoutSerializer, OrderSerializer, PaymentStartSerializer
-from .services import create_checkout
+from .serializers import CheckoutSerializer, FreeEnrollmentSerializer, OrderSerializer, PaymentStartSerializer
+from .services import create_checkout, enroll_free
 
 
 @method_decorator(login_required, name='dispatch')
@@ -59,6 +59,14 @@ class OrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Ge
         serializer.is_valid(raise_exception=True)
         order, created = create_checkout(request, serializer.validated_data)
         return Response(OrderSerializer(order).data, status=201 if created else 200)
+
+    @extend_schema(request=FreeEnrollmentSerializer, responses={204: None})
+    @action(detail=False, methods=['post'])
+    def enroll(self, request):
+        serializer = FreeEnrollmentSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        enroll_free(request, serializer.validated_data['product_ids'])
+        return Response(status=204)
 
     @extend_schema(request=None, responses=PaymentStartSerializer)
     @action(detail=True, methods=['post'])
