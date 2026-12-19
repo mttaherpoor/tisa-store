@@ -18,6 +18,12 @@ from unittest.mock import patch
 from django.core.management import call_command
 os.environ['DJANGO_SETTINGS_MODULE'] = 'config.setting.test'
 django.setup()
+from django.contrib.auth import get_user_model
+from apps.orders.models import Order, OrderItem
+from apps.products.models import Product
+buyer = get_user_model().objects.get(mobile='09120000002')
+course = Product.objects.get(slug='e2e-gis')
+OrderItem.objects.create(order=Order.objects.create(user=buyer, is_paid=True), product=course, price=course.price)
 with patch('apps.core.telegram.generate_code', return_value=os.environ['TISA_E2E_CODE']), patch('apps.core.telegram.allowed', return_value=True):
     call_command('runserver', '127.0.0.1:' + os.environ.get('TISA_E2E_PORT', '8099'), use_reloader=False)
 `;

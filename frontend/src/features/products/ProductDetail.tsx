@@ -11,7 +11,7 @@ import { ProductComments } from './ProductComments';
 type Product = components['schemas']['Product'];
 const messages = { loading: 'Loading course…', retry: 'Try again', course: 'Online course', about: 'About this course', academy: 'Academy', price: 'Course price', details: 'Course details', explore: 'Explore courses' };
 
-export function ProductDetail({ slug, authenticated }: { slug: string; authenticated: boolean }) {
+export function ProductDetail({ slug, authenticated, canReview }: { slug: string; authenticated: boolean; canReview?: boolean }) {
   const language = (document.documentElement.lang || 'fa').startsWith('fa') ? 'fa' : 'en';
   const t = translateMessages(messages, language);
   const product = useQuery({
@@ -55,7 +55,7 @@ export function ProductDetail({ slug, authenticated }: { slug: string; authentic
         </aside>
       </div>
       <div className="card-surface mt-10 rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
-        <ProductComments slug={slug} authenticated={authenticated} />
+        <ProductComments slug={slug} canReview={canReview} authenticated={authenticated} />
       </div>
     </div>
   </div>;

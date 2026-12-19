@@ -233,8 +233,12 @@ test('React catalog filters courses and adds one to the cart', async ({page}, te
 
 test('React course comments submit for moderation', async ({page}, testInfo) => {
   const fa = true;
-  await signIn(page);
+  await signIn(page, true);
   await page.goto('/courses/e2e-gis/');
+  const third = page.getByRole('radio', { name: '۳ از ۵' });
+  await third.check();
+  await third.press('ArrowDown');
+  await expect(page.getByRole('radio', { name: '۴ از ۵' })).toBeChecked();
   await page.getByLabel(fa ? 'متن دیدگاه' : 'Comment', {exact:true}).fill('A helpful course');
   await page.getByRole('button', {name:fa ? 'ارسال دیدگاه' : 'Submit comment'}).click();
   await expect(page.getByRole('status')).toContainText(fa ? 'پس از تأیید' : 'after moderation');

@@ -9,6 +9,7 @@ from django.test import TestCase
 from unittest.mock import patch
 
 from apps.blog.models import Category as BlogCategory, Comment as PostComment, Post
+from apps.orders.models import Order, OrderItem
 from apps.products.models import Category as ProductCategory, Comment as ProductComment, Product
 
 
@@ -47,7 +48,26 @@ class CommentApiTests(TestCase):
         self.assertEqual(self.client.get('/api/v1/courses/hidden/comments/').status_code, 404)
         self.assertEqual(self.client.get('/api/v1/posts/draft/comments/').status_code, 404)
 
+    def purchase(self, product, paid=True, price=100):
+        order = Order.objects.create(user=self.user, is_paid=paid)
+        OrderItem.objects.create(order=order, product=product, price=price)
+
+    def test_only_buyers_can_review_the_specific_course_but_blog_is_open(self):
+        headers = self.login()
+        payload = {'body': 'Review', 'stars': '4'}
+        self.purchase(self.inactive_product)
+        self.purchase(self.product, paid=False)
+        self.assertContains(self.client.get('/courses/public/'), 'data-can-review="false"')
+        path = '/api/v1/courses/public/comments/'
+        self.assertEqual(self.client.post(path, payload, format='json', **headers).status_code, 403)
+        self.assertFalse(ProductComment.objects.exists())
+        self.assertEqual(self.client.post('/api/v1/posts/published/comments/', payload, format='json', **headers).status_code, 201)
+        self.purchase(self.product, price=0)
+        self.assertContains(self.client.get('/courses/public/'), 'data-can-review="true"')
+        self.assertEqual(self.client.post(path, payload, format='json', **headers).status_code, 201)
+
     def test_submissions_require_session_csrf_and_moderation(self):
+        self.purchase(self.product)
         paths = ('/api/v1/courses/public/comments/', '/api/v1/posts/published/comments/')
         for path in paths:
             self.assertEqual(self.client.post(path, {'body': 'Guest', 'stars': '5'}, format='json').status_code, 403)
@@ -67,6 +87,7 @@ class CommentApiTests(TestCase):
         self.assertEqual(self.client.post('/api/v1/posts/draft/comments/', {'body': 'No', 'stars': '5'}, format='json', **headers).status_code, 404)
 
     def test_comment_submission_is_rate_limited(self):
+        self.purchase(self.product)
         headers = self.login()
         with patch.dict(ScopedRateThrottle.THROTTLE_RATES, {'comment': '1/hour'}):
             path = '/api/v1/courses/public/comments/'

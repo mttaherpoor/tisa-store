@@ -1,6 +1,7 @@
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view, inline_serializer
 from rest_framework import mixins, serializers, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
@@ -24,6 +25,11 @@ class ProductViewSet(CommentActionMixin, PublicViewSet):
     serializer_class = ProductSerializer
     lookup_field = "slug"
     search_fields: ClassVar = ["title", "description"]
+
+    def check_object_permissions(self, request, obj):
+        super().check_object_permissions(request, obj)
+        if self.action == 'submit_comment' and not obj.purchased_by(request.user):
+            raise PermissionDenied('فقط خریداران این دوره می‌توانند دیدگاه ثبت کنند.')
 
     def get_queryset(self):
         queryset = super().get_queryset()

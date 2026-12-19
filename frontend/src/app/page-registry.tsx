@@ -42,7 +42,7 @@ const pages: Readonly<Record<string, (data: DOMStringMap) => ReactElement | null
   checkout: () => <CheckoutPage />,
   products: () => <ProductCatalog />,
   'product-detail': data => data.productSlug
-    ? <ProductDetail slug={data.productSlug} authenticated={data.authenticated === 'true'} />
+    ? <ProductDetail slug={data.productSlug} canReview={data.canReview === 'true'} authenticated={data.authenticated === 'true'} />
     : null,
   'learning-paths': () => <LearningPathList />,
   'learning-path-detail': data => data.learningSlug ? <LearningPathDetail slug={data.learningSlug} /> : null,

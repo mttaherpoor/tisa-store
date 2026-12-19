@@ -58,6 +58,9 @@ class Product(models.Model):
     def __str__(self):
         return self.title
 
+    def purchased_by(self, user):
+        return user.is_authenticated and self.order_items.filter(order__user=user, order__is_paid=True).exists()
+
     def get_absolute_url(self):
         return reverse("product-detail", args=[self.slug])
 

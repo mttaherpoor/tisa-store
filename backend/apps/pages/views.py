@@ -55,6 +55,7 @@ class PublicPageViewSet(viewsets.ViewSet):
             'product': course,
             'react_page': 'product-detail', 'react_page_title': course.title,
             'react_product_slug': course.slug,
+            'can_review': course.purchased_by(request.user),
         })
 
     def home(self, request):
