@@ -49,7 +49,8 @@ class CustomUser(AbstractUser):
 
     @property
     def public_name(self):
-        return self.get_full_name() or 'کاربر'
+        full_name = self.get_full_name().strip()
+        return full_name or f'{self.mobile[:4]}***{self.mobile[-4:]}'
 
     def __str__(self):
         return self.public_name

@@ -163,7 +163,14 @@ class TelegramTests(TestCase):
     def test_mobile_does_not_leak_in_public_name(self):
         user = self.linked()
         self.assertNotIn(self.mobile, str(user))
-        self.assertNotIn(self.mobile, user.public_name)
+        self.assertEqual(user.public_name, '0912***6789')
+
+    def test_public_name_prefers_full_name(self):
+        user = self.linked()
+        user.first_name = 'Sara'
+        user.last_name = 'Ahmadi'
+        user.save()
+        self.assertEqual(user.public_name, 'Sara Ahmadi')
 
     def test_inactive_user_cannot_consume(self):
         user = self.linked()
