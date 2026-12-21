@@ -1,11 +1,17 @@
-from unittest.mock import patch
-
 from rest_framework.test import APIClient
 
 from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db import transaction
 from django.test import TestCase
 
-from apps.core.models import Ticket
+from io import BytesIO
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+from PIL import Image
+
+from apps.core.models import Profile, Ticket
 from apps.products.models import Category, Product, Wishlist
 
 
@@ -36,6 +42,91 @@ class AccountApiTests(TestCase):
         self.assertFalse(self.owner.is_staff)
         self.assertEqual(self.owner.mobile, '09120000001')
         self.assertNotIn('password', response.data)
+
+    def test_profile_follows_user_lifecycle(self):
+        user_id = self.owner.pk
+        self.assertEqual(self.owner.profile.pk, user_id)
+        self.owner.save()
+        self.assertEqual(Profile.objects.filter(user_id=user_id).count(), 1)
+        self.owner.delete()
+        self.assertFalse(Profile.objects.filter(user_id=user_id).exists())
+        self.assertTrue(Profile.objects.filter(user=self.other).exists())
+
+    def test_deleting_profile_or_user_removes_photo_after_commit(self):
+        with TemporaryDirectory() as directory, self.settings(MEDIA_ROOT=directory):
+            for user, target in [(self.owner, self.owner.profile), (self.other, self.other)]:
+                with self.subTest(target=type(target).__name__):
+                    image = user.profile.profile_image
+                    content = BytesIO()
+                    Image.new('RGB', (8, 4)).save(content, 'PNG')
+                    image.save('avatar.png', SimpleUploadedFile('avatar.png', content.getvalue()))
+                    with self.captureOnCommitCallbacks(execute=True):
+                        target.delete()
+                        self.assertTrue(image.storage.exists(image.name))
+                    self.assertFalse(image.storage.exists(image.name))
+
+    def test_profile_deletion_preserves_shared_and_rolled_back_photos(self):
+        name = 'accounts/profile_image/shared.png'
+        Profile.objects.filter(user__in=[self.owner, self.other]).update(profile_image=name)
+        with patch.object(self.owner.profile.profile_image.storage, 'delete') as delete:
+            with self.captureOnCommitCallbacks(execute=True):
+                self.owner.delete()
+            delete.assert_not_called()
+            with self.captureOnCommitCallbacks(execute=True), transaction.atomic():
+                Profile.objects.filter(user=self.other).delete()
+                transaction.set_rollback(True)
+            delete.assert_not_called()
+
+    def test_profile_photo_replace_and_remove(self):
+        headers = self.login()
+        image = BytesIO()
+        Image.new('RGB', (8, 4)).save(image, 'PNG')
+
+        def update(**fields):
+            with self.captureOnCommitCallbacks(execute=True):
+                response = self.client.patch('/api/v1/me/', fields, format='multipart', **headers)
+            self.assertEqual(response.status_code, 200)
+            self.owner.refresh_from_db()
+            return self.owner.profile.profile_image
+
+        with TemporaryDirectory() as directory, self.settings(MEDIA_ROOT=directory):
+            first = update(profile_image=SimpleUploadedFile('avatar.png', image.getvalue()))
+            self.assertTrue(first.storage.exists(first.name))
+            self.assertEqual(update(first_name='Updated').name, first.name)
+            self.assertEqual(self.owner.profile.image_data.url, first.url)
+            self.assertEqual(self.client.get('/api/v1/me/').data['profile_image_alt'], 'Updated')
+            second = update(profile_image=SimpleUploadedFile('avatar.png', image.getvalue()))
+            self.assertFalse(first.storage.exists(first.name))
+            self.assertTrue(second.storage.exists(second.name))
+            self.assertFalse(update(profile_image=''))
+            self.assertFalse(second.storage.exists(second.name))
+            self.assertIsNone(self.client.get('/api/v1/me/').data['profile_image'])
+            self.assertEqual(self.owner.profile.image_data.url, '')
+            self.assertEqual(self.owner.profile.image_data.alt, '')
+
+    def test_profile_photo_cleanup_skips_rollbacks_and_shared_files(self):
+        profile = self.owner.profile
+        image = 'accounts/profile_image/shared.png'
+        Profile.objects.filter(user__in=[self.owner, self.other]).update(profile_image=image)
+        profile.refresh_from_db()
+        with patch.object(profile.profile_image.storage, 'delete') as delete:
+            with self.captureOnCommitCallbacks(execute=True):
+                profile.profile_image = ''
+                profile.save()
+            delete.assert_not_called()
+
+            other = self.other.profile
+            other.refresh_from_db()
+            with self.captureOnCommitCallbacks(execute=True), transaction.atomic():
+                other.profile_image = ''
+                other.save()
+                transaction.set_rollback(True)
+            delete.assert_not_called()
+
+            with self.captureOnCommitCallbacks(execute=True):
+                other.save()
+                delete.assert_not_called()
+            delete.assert_called_once_with(image)
 
     def test_authenticated_mutations_require_csrf(self):
         self.login()

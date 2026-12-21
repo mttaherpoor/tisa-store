@@ -1917,6 +1917,10 @@ components:
         profile_image:
           type: string
           format: uri
+          nullable: true
+        profile_image_alt:
+          type: string
+          readOnly: true
     Path:
       type: object
       properties:
@@ -2132,9 +2136,14 @@ components:
         profile_image:
           type: string
           format: uri
+          nullable: true
+        profile_image_alt:
+          type: string
+          readOnly: true
       required:
       - id
       - mobile
+      - profile_image_alt
     PurchasedFile:
       type: object
       properties:

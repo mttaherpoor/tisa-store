@@ -7,6 +7,9 @@ from django.utils.translation import gettext_lazy as _
 
 from typing import ClassVar
 
+from config.services.images import ImageData
+
+from .fields import ProfileImageField
 from .validators import normalize_mobile
 
 
@@ -33,7 +36,6 @@ class CustomUser(AbstractUser):
     email = None
     mobile = models.CharField(max_length=11, unique=True, validators=[RegexValidator(r'\A09[0-9]{9}\Z')])
     telegram_chat_id = models.PositiveBigIntegerField(unique=True, null=True, blank=True)
-    profile_image = models.ImageField(_("Profile Image"), upload_to="accounts/profile_image/", blank=True)
     USERNAME_FIELD = 'mobile'
     REQUIRED_FIELDS: ClassVar = []
     objects = CustomUserManager()
@@ -42,11 +44,30 @@ class CustomUser(AbstractUser):
         constraints: ClassVar = [models.CheckConstraint(condition=models.Q(mobile__regex=r'^09[0-9]{9}$'), name='valid_iran_mobile')]
 
     @property
+    def account_name(self):
+        return self.get_full_name() or self.mobile
+
+    @property
     def public_name(self):
         return self.get_full_name() or 'کاربر'
 
     def __str__(self):
         return self.public_name
+
+
+class Profile(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='profile', primary_key=True)
+    profile_image = ProfileImageField(_("Profile Image"), upload_to="accounts/profile_image/", blank=True)
+
+    def __str__(self):
+        return self.user.public_name
+
+    @property
+    def image_data(self) -> ImageData:
+        if self.profile_image:
+            return ImageData(self.profile_image.url, self.user.public_name)
+        # An empty URL lets the client render its built-in account icon.
+        return ImageData('', '')
 
 
 class TelegramLink(models.Model):

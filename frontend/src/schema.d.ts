@@ -977,7 +977,8 @@ export interface components {
             /** نام خانوادگی */
             last_name?: string;
             /** Format: uri */
-            profile_image?: string;
+            profile_image?: string | null;
+            readonly profile_image_alt?: string;
         };
         Path: {
             readonly id: number;
@@ -1055,7 +1056,8 @@ export interface components {
             /** نام خانوادگی */
             last_name?: string;
             /** Format: uri */
-            profile_image?: string;
+            profile_image?: string | null;
+            readonly profile_image_alt: string;
         };
         PurchasedFile: {
             readonly id: number;
