@@ -6,9 +6,32 @@ async function signIn(page: Page, editor = false) {
   await page.getByLabel('شماره موبایل').fill(editor ? '09120000002' : '09120000001');
   await page.getByText('ارسال کد ورود در تلگرام').click();
   await page.getByLabel('کد ورود', { exact: true }).fill(process.env.TISA_E2E_CODE!);
-  await page.getByText('تأیید و ورود').click();
   await page.waitForURL(url => url.pathname === '/');
 }
+
+test('Telegram login verifies only complete codes and retries on correction', async ({ page }) => {
+  const code = process.env.TISA_E2E_CODE!;
+  const prefix = code.slice(0, -1);
+  const wrong = prefix + (code.endsWith('0') ? '1' : '0');
+  const attempts: string[] = [];
+  page.on('request', request => {
+    if (request.url().endsWith('/auth/telegram/verify/')) attempts.push(request.postDataJSON().code);
+  });
+  await page.goto('/accounts/login/?next=/accounts/profile/');
+  await page.getByLabel('شماره موبایل').fill('09120000001');
+  await page.getByText('ارسال کد ورود در تلگرام').click();
+  const input = page.getByLabel('کد ورود', { exact: true });
+  await input.pressSequentially(prefix);
+  await expect(page.getByText('تأیید و ورود')).toBeDisabled();
+  expect(attempts).toEqual([]);
+  await input.press(wrong.slice(-1));
+  await expect(page.getByRole('alert')).toContainText('کد ورود اشتباه');
+  await input.press('Backspace');
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await input.press(code.slice(-1));
+  await page.waitForURL(url => url.pathname === '/accounts/profile/');
+  expect(attempts).toEqual([wrong, code]);
+});
 
 test('Telegram login shows a responsive connection guide', async ({ page }) => {
   await page.goto('/accounts/login/');

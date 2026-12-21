@@ -42,9 +42,12 @@ it.each([['/cart/', '/cart/'], ['//example.org/', '/']])('verifies six digits an
   const input = await screen.findByLabelText('کد ورود');
   expect(post).toHaveBeenCalledWith('/api/v1/auth/telegram/code/', { mobile: '09123456789' });
   expect(input).toHaveAttribute('autocomplete', 'one-time-code');
+  fireEvent.change(input, { target: { value: '۰۱۲۳۴' } });
+  expect(screen.getByText('تأیید و ورود')).toBeDisabled();
+  expect(post).toHaveBeenCalledTimes(1);
   fireEvent.change(input, { target: { value: '۰۱۲۳۴۵' } });
-  fireEvent.click(screen.getByText('تأیید و ورود'));
   await waitFor(() => expect(done).toHaveBeenCalledWith(expected));
+  expect(post).toHaveBeenCalledTimes(2);
   expect(post).toHaveBeenCalledWith('/api/v1/auth/telegram/verify/', { mobile: '09123456789', code: '012345' });
 });
 it('shows how to activate an unlinked Telegram account', async () => {

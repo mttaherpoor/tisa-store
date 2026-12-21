@@ -17,6 +17,8 @@ export function safeLoginDestination(next: string | null, origin: string): strin
 }
 
 
+const CODE_LENGTH = 6;
+
 function digits(value: string) {
   return value.replace(/[۰-۹٠-٩]/g, digit => String(digit.charCodeAt(0) & 15));
 }
@@ -49,19 +51,30 @@ export function LoginPage({ onAuthenticated = destination => window.location.ass
   const [code, setCode] = useState('');
   const request = useMutation({
     retry: false,
-    mutationFn: (step: 'link' | 'code' | 'verify') => accountApi.post(
-      '/api/v1/auth/telegram/' + (step === 'link' ? '' : step + '/'),
-      step === 'verify' ? { mobile, code } : { mobile },
-    ),
+    mutationFn: (step: 'link' | 'code' | { code: string }) => {
+      const action = typeof step === 'object' ? 'verify' : step;
+      return accountApi.post(
+        '/api/v1/auth/telegram/' + (action === 'link' ? '' : action + '/'),
+        typeof step === 'object' ? { mobile, code: step.code } : { mobile },
+      );
+    },
     onSuccess: ({ data }, step) => {
       if (step === 'link') setLink(data.link);
       if (step === 'code') { setSent(true); setCode(''); }
-      if (step === 'verify') onAuthenticated(safeLoginDestination(new URLSearchParams(location.search).get('next'), location.origin));
+      if (typeof step === 'object') onAuthenticated(safeLoginDestination(new URLSearchParams(location.search).get('next'), location.origin));
     },
   });
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!request.isPending) request.mutate(sent ? 'verify' : link ? 'code' : 'link');
+    if (request.isPending || (sent && code.length !== CODE_LENGTH)) return;
+    request.mutate(sent ? { code } : link ? 'code' : 'link');
+  }
+  function changeCode(value: string) {
+    const next = digits(value).replace(/[^0-9]/g, '');
+    if (request.isPending || next === code) return;
+    if (request.isError) request.reset();
+    setCode(next);
+    if (next.length === CODE_LENGTH) request.mutate({ code: next });
   }
   function reset(value: string) {
     request.reset();
@@ -78,9 +91,9 @@ export function LoginPage({ onAuthenticated = destination => window.location.ass
         required maxLength={40} readOnly={sent || request.isPending} value={mobile} onChange={event => reset(event.target.value)} />
       {link && !sent && <ConnectionGuide link={link} />}
       {sent && <AuthField label="کد ورود" name="code" dir="ltr" inputMode="numeric" autoComplete="one-time-code"
-        autoFocus required maxLength={6} pattern="[0-9]{6}" value={code} onChange={event => setCode(digits(event.target.value).replace(/[^0-9]/g, ''))} />}
+        autoFocus required readOnly={request.isPending} maxLength={CODE_LENGTH} value={code} onChange={event => changeCode(event.target.value)} />}
       {request.isError && <AuthNotice error>{error || 'درخواست انجام نشد. دوباره تلاش کنید.'}</AuthNotice>}
-      <AuthSubmit pending={request.isPending}>{request.isPending ? 'لطفاً صبر کنید…' : sent ? 'تأیید و ورود' : link ? 'ارسال کد ورود در تلگرام' : 'اتصال شماره به ربات تلگرام'}</AuthSubmit>
+      <AuthSubmit pending={request.isPending || (sent && code.length !== CODE_LENGTH)}>{request.isPending ? 'لطفاً صبر کنید…' : sent ? 'تأیید و ورود' : link ? 'ارسال کد ورود در تلگرام' : 'اتصال شماره به ربات تلگرام'}</AuthSubmit>
       {!link && !sent && <button className="site-button w-full" type="button" disabled={!mobile.trim() || request.isPending} onClick={() => request.mutate('code')}>ارسال کد ورود در تلگرام</button>}
       {sent && <button type="button" className="site-button w-full" disabled={request.isPending} onClick={() => request.mutate('code')}>ارسال دوبارهٔ کد</button>}
       {(sent || link) && <button type="button" className="site-button w-full" disabled={request.isPending} onClick={() => reset(mobile)}>بازگشت به مرحلهٔ اول</button>}
