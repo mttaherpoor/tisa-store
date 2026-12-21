@@ -1,3 +1,5 @@
+import { notify } from '../../shared/notifications';
+import { isValidationError, notifyFormFailure } from '../../shared/api/action-feedback';
 import { Star } from 'lucide-react';
 import { translateMessages } from '../../shared/i18n';
 import { useState, type FormEvent } from 'react';
@@ -26,10 +28,10 @@ export function ProductComments({ slug, authenticated, canReview = false, resour
   const [preview, setPreview] = useState(0);
   const score = (value: number) => `${value.toLocaleString(language)} ${t.stars}`;
   const shown = preview || Number(rating);
-  const submitComment = useMutation({ mutationFn: async () => {
+  const submitComment = useMutation({ onError: notifyFormFailure, mutationFn: async () => {
     await accountApi.get('/api/v1/cart/');
     return accountApi.post(endpoint, { body: body.trim(), stars: rating });
-  }, onSuccess: () => { setBody(''); setRating(''); } });
+  }, onSuccess: () => { setBody(''); setRating(''); notify.success(t.submitted); } });
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (rating && body.trim() && !submitComment.isPending) submitComment.mutate();
@@ -63,8 +65,7 @@ export function ProductComments({ slug, authenticated, canReview = false, resour
           <span className="text-sm font-semibold">{shown > 0 && score(shown)}</span>
         </div>
       </fieldset>
-      {submitComment.isError && <ActionError>{errorMessage(submitComment.error)}</ActionError>}
-      {submitComment.isSuccess && <p role="status">{t.submitted}</p>}
+      {submitComment.isError && isValidationError(submitComment.error) && <ActionError>{errorMessage(submitComment.error)}</ActionError>}
       <button type="submit" disabled={submitComment.isPending || !body.trim() || !rating}>{submitComment.isPending ? t.sending : t.submit}</button>
     </form> : <p className="mt-8">{t.login} <a href={loginUrl}>{t.loginLink}</a></p>}
   </section>;

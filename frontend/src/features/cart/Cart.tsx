@@ -1,15 +1,17 @@
+import { notify } from '../../shared/notifications';
+import { notifyFailure } from '../../shared/api/action-feedback';
 import { CoursePrice } from '../products/CoursePrice';
 import { ZeroTotalCheckout } from '../checkout/ZeroTotalCheckout';
 import { ArrowRight, ShoppingBag, Trash2 } from 'lucide-react';
 import { formatMessage, translateMessages } from '../../shared/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { productUrl } from '../../shared/catalog';
-import { Loading, RetryError, ActionError } from '../../shared/ui/AsyncState';
+import { Loading, RetryError } from '../../shared/ui/AsyncState';
 import { accountApi, errorMessage } from '../../shared/api/account-api';
 import type { components } from '../../schema';
 
 const messages = {
-  loading: 'Loading cart…', retry: 'Try again', empty: 'Your cart is empty.',
+  updated: 'Cart updated.', loading: 'Loading cart…', retry: 'Try again', empty: 'Your cart is empty.',
   total: 'Total:', currency: 'Toman', clear: 'Clear cart',
   checkout: 'Continue to checkout', browse: 'Browse courses', summary: 'Order summary', courses: 'Selected courses',
 };
@@ -22,7 +24,12 @@ export function Cart({ authenticated = false }: { authenticated?: boolean }) {
   const client = useQueryClient();
   const query = useQuery({ queryKey: ['cart'], queryFn: async () => (await accountApi.get<components['schemas']['Cart']>('/api/v1/cart/')).data, retry: false });
   const mutation = useMutation({ mutationFn: async (url: string) => (await accountApi.request({ method: 'delete', url })).data,
-    onSuccess: data => client.setQueryData(['cart'], data) });
+    onError: notifyFailure,
+    onSuccess: data => {
+      client.setQueryData(['cart'], data);
+      notify.success(t.updated);
+    },
+  });
   const format = (value: number) => new Intl.NumberFormat(locale).format(value);
   if (query.isPending) return <div className={`${card} p-6`}><Loading>{t.loading}</Loading></div>;
   if (query.isError) return <div className={`${card} p-6`}>
@@ -37,7 +44,6 @@ export function Cart({ authenticated = false }: { authenticated?: boolean }) {
     <a className={primary} href="/courses/">{t.browse}<ArrowRight size={18} aria-hidden="true" className="rtl:rotate-180" /></a>
   </div>;
   return <div className="space-y-4">
-    {mutation.isError && <ActionError>{errorMessage(mutation.error)}</ActionError>}
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <section className={`${card} p-4 sm:p-6`} aria-labelledby="cart-items-heading">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">

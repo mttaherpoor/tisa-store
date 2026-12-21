@@ -34,12 +34,6 @@ html[data-theme="dark"] .hero__overlay {
     background: linear-gradient(180deg, rgb(4 17 36 / .35), rgb(4 17 36 / .76) 35%, rgb(4 17 36 / .98));
   }
 }
-.roadmap-step { transition: transform .3s ease, box-shadow .3s ease; }
-.roadmap-step:hover { transform: translateY(-10px); box-shadow: 0 10px 20px rgb(0 0 0 / .1); }
-@media (prefers-reduced-motion: reduce) {
-  .roadmap-step { transition: none; }
-  .roadmap-step:hover { transform: none; }
-}
 .home-primary {
   @apply rounded-xl bg-teal-200 px-4 font-bold text-slate-950 hover:bg-teal-100;
 }

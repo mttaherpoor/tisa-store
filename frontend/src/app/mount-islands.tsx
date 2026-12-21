@@ -1,3 +1,4 @@
+import { notifyServerMessage, ToastViewport } from '../shared/notifications';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { HomeChrome } from './HomeChrome';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -18,7 +19,14 @@ if (page && content) {
 const header = document.querySelector<HTMLElement>('#site-header');
 const notices = document.getElementById('home-notices');
 if (header) createRoot(header).render(<QueryClientProvider client={client}>
-  {notices ? <HomeChrome host={header} notices={notices} /> : <SiteHeader host={header} />}
+  {notices ? <HomeChrome host={header} /> : <SiteHeader host={header} />}
 </QueryClientProvider>);
 const footer = document.getElementById('site-footer');
 if (footer) createRoot(footer).render(<SiteFooter />);
+
+const messages = document.getElementById('server-messages');
+messages?.querySelectorAll<HTMLElement>('[data-tag]').forEach(node => {
+  notifyServerMessage(node.textContent ?? '', node.dataset.tag ?? '');
+});
+messages?.remove();
+createRoot(document.body.appendChild(document.createElement('div'))).render(<ToastViewport />);

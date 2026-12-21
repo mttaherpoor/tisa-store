@@ -1,9 +1,11 @@
+import { notify } from '../../shared/notifications';
+import { isValidationError, notifyFormFailure } from '../../shared/api/action-feedback';
 import { translate } from '../../shared/i18n';
 import type { FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { components } from '../../schema';
-import { accountApi, allPages } from '../../shared/api/account-api';
-import { AccountChangeStatus, AccountPanel, useAccountProfile } from './AccountPanel';
+import { errorMessage, accountApi, allPages } from '../../shared/api/account-api';
+import { AccountPanel, useAccountProfile } from './AccountPanel';
 
 const endpoint = '/api/v1/tickets/';
 const subjects = {
@@ -24,9 +26,13 @@ export function TicketsPanel() {
     retry: false,
   });
   const mutation = useMutation({
+    onError: notifyFormFailure,
     mutationFn: (data: { subject: FormDataEntryValue | null; message: FormDataEntryValue | null }) =>
       accountApi.request({ method: 'post', url: endpoint, data }),
-    onSuccess: () => { void client.invalidateQueries({ queryKey: ['account'] }); },
+    onSuccess: () => {
+      notify.success(translate('Ticket submitted.'));
+      void client.invalidateQueries({ queryKey: ['account'] });
+    },
   });
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -37,7 +43,7 @@ export function TicketsPanel() {
 
   return <AccountPanel profile={profile} query={tickets}>
     <h2 className="account-heading">{translate('Support')}</h2>
-    <AccountChangeStatus saved={mutation.isSuccess} failed={mutation.isError} error={mutation.error} />
+    {mutation.isError && isValidationError(mutation.error) && <p className="notice notice-error" role="alert">{errorMessage(mutation.error)}</p>}
     <form onSubmit={submit} className="account-form">
       <label className="block">{translate('Subject')}<select className="site-field" name="subject">
         {Object.entries(subjects).map(([value, label]) => <option key={value} value={value}>{translate(label)}</option>)}

@@ -59,9 +59,9 @@
   <div id="site-header" data-free-resources="{{ free_resources_url }}" data-cart-count="{{ cart|length }}"{% if user.is_authenticated %} data-account-name="{{ user.account_name }}"{% with image=user.profile.image_data %}{% if image.url %} data-account-image="{{ image.url }}"{% endif %}{% endwith %}{% endif %}></div>
 
   {% if messages %}
-    <div class="site-container mt-3">
+    <div id="server-messages" class="site-container mt-3">
       {% for message in messages %}
-        <div class="notice notice-{{ message.tags }}" role="alert">{{ message }}</div>
+        <div data-tag="{{ message.level_tag }}" class="notice notice-{{ message.tags }}" role="alert">{{ message|force_escape }}</div>
       {% endfor %}
     </div>
   {% endif %}

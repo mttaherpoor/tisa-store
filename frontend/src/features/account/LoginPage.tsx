@@ -1,3 +1,5 @@
+import { notify } from '../../shared/notifications';
+import { translate } from '../../shared/i18n';
 import { LogIn } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useMutation } from '@tanstack/react-query';
@@ -28,7 +30,8 @@ function ConnectionGuide({ link }: { link: string }) {
   async function copy() {
     try {
       await navigator.clipboard.writeText(link);
-      setNotice('لینک کپی شد.');
+      setNotice('');
+      notify.success(translate('Link copied.'));
     } catch {
       setNotice('برای کپی، روی دکمهٔ باز کردن ربات نگه دارید و کپی لینک را بزنید.');
     }

@@ -1,3 +1,5 @@
+import { notify } from '../../shared/notifications';
+import { notifyFailure } from '../../shared/api/action-feedback';
 import { CoursePrice } from '../products/CoursePrice';
 import { Heart } from 'lucide-react';
 import { translate } from '../../shared/i18n';
@@ -5,7 +7,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { components } from '../../schema';
 import { accountApi, allPages } from '../../shared/api/account-api';
 import { productUrl } from '../../shared/catalog';
-import { AccountChangeStatus, AccountPanel, useAccountProfile } from './AccountPanel';
+import { AccountPanel, useAccountProfile } from './AccountPanel';
 
 type WishlistAction = { remove: number } | { addToCart: number };
 
@@ -28,12 +30,16 @@ export function WishlistPanel() {
         data: { product_id: action.addToCart, quantity: 1 },
       });
     },
-    onSuccess: () => { void client.invalidateQueries({ queryKey: ['account'] }); },
+    onError: notifyFailure,
+    onSuccess: (_, action) => {
+      notify.success(translate('remove' in action ? 'Removed from wishlist.' : 'Added to cart.'));
+      void client.invalidateQueries({ queryKey: ['account'] });
+    },
   });
 
   return <AccountPanel profile={profile} query={wishlist}>
     <h2 className="account-heading">{translate('Wishlist')}</h2>
-    <AccountChangeStatus saved={mutation.isSuccess} failed={mutation.isError} error={mutation.error} />
+
     {!wishlist.data?.length && <div className="account-empty"><span className="account-icon"><Heart size={20} aria-hidden="true" /></span><p className="account-muted m-0">{translate('Your wishlist is empty.')}</p></div>}
     {wishlist.data?.map(item => <article key={item.id} className="account-box flex flex-wrap items-center gap-3">
       <a className="min-w-0 grow break-words font-semibold" href={productUrl(item.product.slug)}>{item.product.title}</a>

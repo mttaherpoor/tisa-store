@@ -8,6 +8,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   base: '/static/home/',
   build: {
+    target: 'es2022',
     outDir: 'dist',
     manifest: true,
     rollupOptions: {

@@ -36,12 +36,3 @@ export function AccountPanel({
   }
   return <div className="space-y-4">{children}</div>;
 }
-
-export function AccountChangeStatus({ saved, failed, error }: {
-  saved: boolean; failed: boolean; error: unknown;
-}) {
-  return <>
-    {saved && <p className="notice notice-success" role="status">{translate('Changes saved.')}</p>}
-    {failed && <p className="notice notice-error" role="alert">{errorMessage(error)}</p>}
-  </>;
-}

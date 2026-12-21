@@ -1,9 +1,11 @@
+import { notify } from '../../shared/notifications';
+import { notifyFailure } from '../../shared/api/action-feedback';
 import { CoursePrice } from './CoursePrice';
 import { ArrowRight, ChevronDown, GraduationCap, ShoppingCart } from 'lucide-react';
 import { translate, translateMessages } from '../../shared/i18n';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { formatLocalizedNumber, productUrl } from '../../shared/catalog';
-import { Loading, RetryError, ActionError } from '../../shared/ui/AsyncState';
+import { Loading, RetryError } from '../../shared/ui/AsyncState';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { accountApi, allPages, errorMessage } from '../../shared/api/account-api';
 import type { components } from '../../schema';
@@ -85,7 +87,7 @@ export function ProductCatalog() {
   const cart = useMutation({ mutationFn: async (id: number) => {
     await accountApi.get('/api/v1/cart/');
     await accountApi.post('/api/v1/cart/', { product_id: id, quantity: 1 });
-  } });
+  }, onError: notifyFailure, onSuccess: () => { notify.success(t.added); } });
   return <section className="card-course mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
     <h1 className="mb-6 text-3xl! font-extrabold! sm:text-4xl!">{t.title}</h1>
     <form method="get" role="search" aria-label={t.search} onSubmit={submitFilters} className="card-surface mb-7 grid grid-cols-1 items-end gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,12rem)_auto] dark:border-slate-700 dark:bg-slate-900">
@@ -115,8 +117,6 @@ export function ProductCatalog() {
       <button type="submit" className={`${primary} min-h-12!`}>{t.apply}</button>
     </form>
     {categories.isError && <RetryError message={errorMessage(categories.error)} onRetry={() => void categories.refetch()} retryLabel={t.retry} />}
-    {cart.isError && <ActionError>{errorMessage(cart.error)}</ActionError>}
-    {cart.isSuccess && <p role="status" className="rounded-xl bg-emerald-50 px-4 py-3 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">{t.added}</p>}
     {products.isPending ? <Loading>{t.loading}</Loading> : products.isError ? <RetryError message={errorMessage(products.error)} onRetry={() => void products.refetch()} retryLabel={t.retry} /> : <>
       {!products.data.results.length && <p className="card-surface rounded-2xl border border-slate-200 bg-white px-4 py-10 text-center dark:border-slate-700 dark:bg-slate-900">{t.empty}</p>}
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">

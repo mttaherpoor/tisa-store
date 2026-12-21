@@ -1,10 +1,12 @@
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/preflight.css" layer(base);
-@import "tailwindcss/utilities.css" layer(utilities);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
 @import "../../features/pages/home.css";
 @import "../../features/account/account.css";
+@import "../notifications/toast.css";
 @source "../../**/*.tsx";
+@source not "../../**/*.test.tsx";
 @source "../../../templates";
 @custom-variant dark (&:where(html[data-theme="dark"], html[data-theme="dark"] *));
 
@@ -128,11 +130,10 @@
       text-slate-950 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-60
       dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus-visible:outline-sky-300;
   }
-  .site-field-compact { @apply px-2 py-1 text-sm; }
   .notice { @apply mb-4 rounded-lg border border-slate-300 bg-slate-100 p-3 text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100; }
   .notice-info { @apply border-blue-200 bg-blue-50 text-blue-950 dark:border-sky-700 dark:bg-sky-950 dark:text-sky-100; }
   .notice-success { @apply border-emerald-200 bg-emerald-50 text-emerald-950 dark:border-emerald-700 dark:bg-emerald-950 dark:text-emerald-100; }
-  .notice-error, .notice-danger { @apply border-red-200 bg-red-50 text-red-950 dark:border-rose-700 dark:bg-rose-950 dark:text-rose-100; }
+  .notice-error { @apply border-red-200 bg-red-50 text-red-950 dark:border-rose-700 dark:bg-rose-950 dark:text-rose-100; }
   .notice-warning { @apply border-amber-200 bg-amber-50 text-amber-950 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100; }
   .skip-link { @apply sr-only focus:not-sr-only focus:absolute focus:z-50 focus:rounded-lg focus:bg-white focus:p-3; }
 }

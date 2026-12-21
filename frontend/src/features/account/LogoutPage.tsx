@@ -1,8 +1,8 @@
+import { notify } from '../../shared/notifications';
 import { useMutation } from '@tanstack/react-query';
 import { LoaderCircle, LogOut } from 'lucide-react';
 import { accountApi } from '../../shared/api/account-api';
 import { translate } from '../../shared/i18n';
-import { AuthNotice } from './AuthCard';
 import { safeLoginDestination } from './LoginPage';
 
 function LogoutIllustration() {
@@ -23,6 +23,7 @@ export function LogoutPage({ onLoggedOut = destination => window.location.assign
   const logout = useMutation({
     retry: false,
     mutationFn: () => accountApi.post('/api/v1/auth/logout/'),
+    onError: () => { notify.error(translate('Sign out failed. Please try again.')); },
     onSuccess: () => {
       sessionStorage.removeItem('tisa-checkout-key');
       sessionStorage.removeItem('tisa-checkout-order-id');
@@ -36,7 +37,6 @@ export function LogoutPage({ onLoggedOut = destination => window.location.assign
       <div className="px-5 pb-7 sm:px-8 sm:pb-8">
         <h1 id="logout-title" className="mb-3 text-2xl font-bold text-slate-950 dark:text-white">{translate('Sign out', undefined, 'heading')}</h1>
         <p className="m-0 text-sm leading-7 text-slate-600 dark:text-slate-300">{translate('Do you want to sign out?')}</p>
-        {logout.isError && <div className="mt-4"><AuthNotice error>{translate('Sign out failed. Please try again.')}</AuthNotice></div>}
         <div className="mt-7 grid gap-3 min-[380px]:grid-cols-2">
           <button type="button" className="site-button site-button-primary min-h-12 rounded-xl font-semibold" disabled={logout.isPending} aria-busy={logout.isPending} onClick={() => logout.mutate()}>
             {logout.isPending && <LoaderCircle aria-hidden="true" size={18} className="motion-safe:animate-spin" />}

@@ -1,12 +1,13 @@
+import { notify, ToastViewport } from '../../shared/notifications';
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 const { get, post, allPages, request } = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), allPages: vi.fn(), request: vi.fn() }));
 vi.mock('../../shared/api/account-api', () => ({ accountApi: { get, post, request }, allPages, errorMessage: () => 'خطا' }));
 import { ProfilePage } from './ProfilePage';
-afterEach(() => { cleanup(); get.mockReset(); post.mockReset(); allPages.mockReset(); request.mockReset(); history.replaceState(null, '', '/'); });
+afterEach(() => { cleanup(); notify.dismissAll(); get.mockReset(); post.mockReset(); allPages.mockReset(); request.mockReset(); history.replaceState(null, '', '/'); });
 function mount() {
-  return render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><ProfilePage /></QueryClientProvider>);
+  return render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><ProfilePage /><ToastViewport /></QueryClientProvider>);
 }
 it('opens the orders section from its existing URL hash', async () => {
   history.replaceState(null, '', '/#orders');

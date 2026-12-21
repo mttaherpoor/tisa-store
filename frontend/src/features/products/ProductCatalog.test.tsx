@@ -1,3 +1,4 @@
+import { notify, ToastViewport } from '../../shared/notifications';
 import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -5,9 +6,9 @@ const { get, post, allPages } = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(),
 vi.mock('../../shared/api/account-api', () => ({ accountApi: { get, post }, allPages, errorMessage: () => 'خطا' }));
 import { ProductCatalog } from './ProductCatalog';
 const product = { id: 7, slug: 'gis', title: 'GIS', price: 100, image: null, short_description: 'Course' };
-afterEach(() => { cleanup(); vi.useRealTimers(); get.mockReset(); post.mockReset(); allPages.mockReset(); history.replaceState(null, '', '/'); });
+afterEach(() => { cleanup(); notify.dismissAll(); vi.useRealTimers(); get.mockReset(); post.mockReset(); allPages.mockReset(); history.replaceState(null, '', '/'); });
 function mount() {
-  return render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><ProductCatalog /></QueryClientProvider>);
+  return render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><ProductCatalog /><ToastViewport /></QueryClientProvider>);
 }
 it('uses existing search and category links and preserves filters in pagination', async () => {
   history.replaceState(null, '', '/?q=map&category=GIS&page=2');

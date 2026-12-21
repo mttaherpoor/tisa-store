@@ -1,8 +1,10 @@
+import { notify } from '../../shared/notifications';
+import { isValidationError, notifyFormFailure } from '../../shared/api/action-feedback';
 import { translate } from '../../shared/i18n';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { accountApi } from '../../shared/api/account-api';
-import { AccountChangeStatus, AccountPanel, useAccountProfile } from './AccountPanel';
+import { errorMessage, accountApi } from '../../shared/api/account-api';
+import { AccountPanel, useAccountProfile } from './AccountPanel';
 
 export function ProfileSettings() {
   const client = useQueryClient();
@@ -13,11 +15,13 @@ export function ProfileSettings() {
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
   const image = preview === undefined ? profile.data?.profile_image : preview;
   const mutation = useMutation({
+    onError: notifyFormFailure,
     mutationFn: (data: FormData) => accountApi.request({ method: 'patch', url: '/api/v1/me/', data }),
     onSuccess: ({ data }) => {
       client.setQueryData(['account', 'profile'], data);
       if (picker.current) picker.current.value = '';
       setPreview(undefined);
+      notify.success(translate('Changes saved.'));
     },
   });
 
@@ -31,7 +35,7 @@ export function ProfileSettings() {
 
   return <AccountPanel profile={profile}>
     <h2 className="account-heading">{translate('Account information')}</h2>
-    <AccountChangeStatus saved={mutation.isSuccess} failed={mutation.isError} error={mutation.error} />
+    {mutation.isError && isValidationError(mutation.error) && <p className="notice notice-error" role="alert">{errorMessage(mutation.error)}</p>}
     <form onSubmit={submit} className="account-form" key={profile.data?.id}>
       <p className="account-box break-all" dir="ltr">{profile.data?.mobile}</p>
       <label className="block">{translate('Name')}<input className="site-field" name="first_name" maxLength={150} defaultValue={profile.data?.first_name} /></label>

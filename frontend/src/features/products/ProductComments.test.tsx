@@ -1,12 +1,13 @@
+import { notify, ToastViewport } from '../../shared/notifications';
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 const { get, post, allPages } = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), allPages: vi.fn() }));
 vi.mock('../../shared/api/account-api', () => ({ accountApi: { get, post }, allPages, errorMessage: () => 'خطا' }));
 import { ProductComments } from './ProductComments';
-afterEach(() => { cleanup(); get.mockReset(); post.mockReset(); allPages.mockReset(); });
+afterEach(() => { cleanup(); notify.dismissAll(); get.mockReset(); post.mockReset(); allPages.mockReset(); });
 function mount(authenticated = false, canReview = false, resource: 'courses' | 'posts' = 'courses') {
-  return render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><ProductComments slug="gis" canReview={canReview} resource={resource} authenticated={authenticated} /></QueryClientProvider>);
+  return render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><ProductComments slug="gis" canReview={canReview} resource={resource} authenticated={authenticated} /><ToastViewport /></QueryClientProvider>);
 }
 it('renders approved comments as text and offers login to guests', async () => {
   allPages.mockResolvedValue([{ id: 1, author: 'Writer', body: '<img src=x onerror=alert(1)>', stars: '4', datetime_created: '2026-01-01T10:00:00Z' }]);

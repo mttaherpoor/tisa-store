@@ -30,8 +30,6 @@ class Cart:
     def add(self, product):
         self.cart[str(product.id)] = {'quantity': 1}
 
-        messages.success(self.request, _('Product successfully added to cart'))
-
         self.save()
 
     def remove(self, product):

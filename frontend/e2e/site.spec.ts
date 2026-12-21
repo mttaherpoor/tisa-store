@@ -190,9 +190,10 @@ test('login, cart and idempotent checkout reach an explicit mocked payment', asy
   await page.goto('/courses/e2e-gis/');
   await expect.poll(() => page.locator('main img').first().evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
   await page.getByRole('button',{name:fa ? 'افزودن به سبد' : 'Add to cart',exact:true}).click();
-  await expect(page.getByRole('status')).toHaveText(fa ? 'ثبت شد.' : 'Saved.');
+  await expect(page.getByRole('status')).toHaveText(fa ? 'به سبد اضافه شد.' : 'Added to cart.');
   await page.goto('/cart/');
   await expect(page.getByRole('link',{name:'E2E GIS Course',exact:true})).toBeVisible();
+  await expect(page.locator('.toast-card')).toHaveCount(0);
   const summary = page.getByRole('complementary', { name: fa ? 'خلاصه خرید' : 'Order summary' });
   await expect(summary).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -392,7 +393,7 @@ test('React public pages retain navigation and the contact form', async ({page},
   await page.getByLabel(fa ? 'ایمیل' : 'Email', {exact:true}).fill('contact-test@example.test');
   await page.getByLabel(fa ? 'پیام' : 'Message', {exact:true}).fill('This is an isolated browser test.');
   await page.getByRole('button', {name:fa ? 'ارسال پیام' : 'Send message', exact:true}).click();
-  await expect(page.getByRole('alert')).toContainText('Your message has been sent successfully!');
+  await expect(page.getByRole('status')).toContainText('Your message has been sent successfully!');
 });
 
 test('React category creation saves and returns to article creation', async ({page}, testInfo) => {
