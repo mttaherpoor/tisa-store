@@ -3,6 +3,7 @@ import { storefrontLocale, translate } from '../shared/i18n';
 import { useEffect, useState } from 'react';
 import { formatLocalizedNumber } from '../shared/catalog';
 import { cartCountChanged } from '../shared/api/account-api';
+import { useAccountProfile } from '../features/account/AccountPanel';
 import { ThemeControl } from './ThemeControl';
 import { CourseSearch } from '../features/products/CourseSearch';
 
@@ -15,7 +16,7 @@ const links = [
   ['aboutus/', 'About Us', Info],
   ['contactus/', 'Contact Us', Mail],
 ] as const;
-type HeaderContext = { accountName?: string; cartCount?: string | number; freeResources?: string };
+type HeaderContext = { accountName?: string; accountImage?: string; cartCount?: string | number; freeResources?: string };
 
 function NavLink({ href, label, icon: Icon, current, count, palette }: {
   href: string; label: string; icon: LucideIcon; current?: boolean; count?: number; palette?: string;
@@ -35,9 +36,21 @@ function NavLink({ href, label, icon: Icon, current, count, palette }: {
   </a>;
 }
 
+function AccountAvatar({ src }: { src?: string | null }) {
+  const [failed, setFailed] = useState(false);
+  if (!src || failed) return <CircleUserRound size={20} aria-hidden="true" />;
+  return <img src={src} alt="" className="size-7 shrink-0 rounded-full object-cover" onError={() => setFailed(true)} />;
+}
+
 export function SiteHeader({ host, context = host.dataset }: { host: HTMLElement; context?: HeaderContext }) {
   const [open, setOpen] = useState(false);
-  const { accountName, cartCount, freeResources } = context;
+  const { cartCount, freeResources } = context;
+  // Observe profile edits without fetching the profile on every page.
+  const { data: profile } = useAccountProfile(false);
+  const accountName = profile
+    ? [profile.first_name, profile.last_name].join(' ').trim() || profile.mobile
+    : context.accountName;
+  const accountImage = profile ? profile.profile_image : context.accountImage;
   const [updatedCartCount, setUpdatedCartCount] = useState<number>();
   useEffect(() => {
     const update = (event: Event) => setUpdatedCartCount((event as CustomEvent<number>).detail);
@@ -94,8 +107,8 @@ export function SiteHeader({ host, context = host.dataset }: { host: HTMLElement
                 }
               }}>
                 <summary className="account-menu-trigger">
-                  <CircleUserRound size={20} aria-hidden="true" />
-                  <bdi className="max-w-24 truncate">{accountName}</bdi>
+                  <AccountAvatar key={accountImage} src={accountImage} />
+                  <bdi className="max-w-48 truncate" title={accountName}>{accountName}</bdi>
                   <ChevronDown size={16} aria-hidden="true" />
                 </summary>
                 <ul className="account-menu site-panel">

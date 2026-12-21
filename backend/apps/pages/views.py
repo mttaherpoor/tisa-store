@@ -122,7 +122,8 @@ class HomeContextViewSet(viewsets.ViewSet):
         user = request.user
         cart = request.session.get('cart', {})
         return JsonResponse({
-            'accountName': user.mobile if user.is_authenticated else '',
+            'accountName': user.account_name if user.is_authenticated else '',
+            'accountImage': user.profile.image_data.url if user.is_authenticated else '',
             'cartCount': len(cart),
             'freeResources': free_resources_url(request)['free_resources_url'],
             'messages': [{'text': str(message), 'tag': message.level_tag} for message in messages.get_messages(request)],

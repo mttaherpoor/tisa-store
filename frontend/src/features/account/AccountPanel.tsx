@@ -4,8 +4,9 @@ import { useQuery } from '@tanstack/react-query';
 import type { components } from '../../schema';
 import { accountApi, errorMessage } from '../../shared/api/account-api';
 
-export function useAccountProfile() {
+export function useAccountProfile(enabled = true) {
   return useQuery({
+    enabled,
     queryKey: ['account', 'profile'],
     queryFn: async () => (await accountApi.get<components['schemas']['Profile']>('/api/v1/me/')).data,
     retry: false,

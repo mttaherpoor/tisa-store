@@ -25,7 +25,8 @@ class HybridHomeTests(TestCase):
         self.assertIn('no-store', response.headers['Cache-Control'])
         self.assertIn('Cookie', response.headers['Vary'])
         self.assertEqual(response.json(), {
-            'accountName': '09120000001',
+            'accountName': 'Buyer',
+            'accountImage': '',
             'cartCount': 1,
             'freeResources': '/blog/',
             'messages': [{'text': 'Payment confirmed', 'tag': 'success'}],
@@ -34,8 +35,34 @@ class HybridHomeTests(TestCase):
         self.client.logout()
         guest = self.client.get('/api/v1/home-context/')
         self.assertEqual(guest.json()['accountName'], '')
+        self.assertEqual(guest.json()['accountImage'], '')
         self.assertEqual(guest.json()['cartCount'], 0)
         self.assertNotIn('sessionid', guest.cookies)
+
+    def test_account_image_is_available_only_to_its_owner(self):
+        user = get_user_model().objects.create_user(mobile='09120000001')
+        user.profile.profile_image = 'accounts/profile_image/avatar.png'
+        user.profile.save()
+        self.client.force_login(user)
+        self.assertEqual(self.client.get('/api/v1/home-context/').json()['accountImage'], user.profile.profile_image.url)
+        self.assertContains(self.client.get('/accounts/profile/'), f'data-account-image="{user.profile.profile_image.url}"')
+        self.client.force_login(get_user_model().objects.create_user(mobile='09120000002'))
+        self.assertEqual(self.client.get('/api/v1/home-context/').json()['accountImage'], '')
+        self.assertNotContains(self.client.get('/accounts/profile/'), 'data-account-image')
+
+    def test_account_menu_uses_full_name_or_mobile_on_both_page_types(self):
+        user = get_user_model().objects.create_user(mobile='09120000001')
+        self.client.force_login(user)
+        for first, last, expected in [
+            ('', '', user.mobile),
+            ('', 'کریمی', 'کریمی'),
+            ('سارا', 'کریمی', 'سارا کریمی'),
+        ]:
+            with self.subTest(first=first, last=last):
+                user.first_name, user.last_name = first, last
+                user.save(update_fields=['first_name', 'last_name'])
+                self.assertEqual(self.client.get('/api/v1/home-context/').json()['accountName'], expected)
+                self.assertContains(self.client.get('/accounts/profile/'), f'data-account-name="{expected}"')
 
     def test_fallback_hides_nonpublic_content_and_mounts_sections(self):
         category = Category.objects.create(title='Courses')

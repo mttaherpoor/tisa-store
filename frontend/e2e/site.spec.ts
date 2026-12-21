@@ -33,6 +33,34 @@ test('Telegram login verifies only complete codes and retries on correction', as
   expect(attempts).toEqual([wrong, code]);
 });
 
+test('account menu shows the profile image and falls back to the user icon', async ({ page }) => {
+  await signIn(page);
+  let image: string | null = null;
+  await page.route('**/api/v1/me/', route => route.fulfill({
+    json: { id: 1, mobile: '09120000001', first_name: 'سارا', last_name: 'کریمی', profile_image: image },
+  }));
+  await page.goto('/accounts/profile/#profile-info');
+  const menu = page.locator('.account-menu-trigger');
+  const toggle = page.locator('[aria-controls="mainNavbar"]');
+  if (await toggle.isVisible()) await toggle.click();
+  await expect(menu).toHaveText('سارا کریمی');
+  await expect(menu.locator('svg:first-child')).toBeVisible();
+  const save = page.getByRole('button', { name: 'ذخیره تغییرات' });
+  image = '/static/images/hero.webp';
+  await save.click();
+  const avatar = menu.locator('img');
+  await expect(avatar).toHaveAttribute('src', image);
+  await expect.poll(() => avatar.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  const box = await avatar.boundingBox();
+  expect(box?.width).toBe(box?.height);
+  await expect(menu.locator('svg:first-child')).toHaveCount(0);
+  image = '/media/missing-avatar.png';
+  await page.route('**/missing-avatar.png', route => route.fulfill({ status: 404 }));
+  await save.click();
+  await expect(menu.locator('svg:first-child')).toBeVisible();
+  await expect(avatar).toHaveCount(0);
+});
+
 test('Telegram login shows a responsive connection guide', async ({ page }) => {
   await page.goto('/accounts/login/');
   const main = page.getByRole('main');

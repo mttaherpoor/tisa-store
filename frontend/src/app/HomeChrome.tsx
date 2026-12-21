@@ -5,6 +5,7 @@ import { SiteHeader } from './SiteChrome';
 
 type HomeContext = {
   accountName?: string;
+  accountImage?: string;
   cartCount: number;
   freeResources: string;
   messages: { text: string; tag: string }[];
