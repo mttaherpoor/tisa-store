@@ -34,6 +34,26 @@ it('saves profile details without sending an empty image', async () => {
   expect(submitted.data.has('profile_image')).toBe(false);
 });
 
+it('lets the user undo photo removal before saving', async () => {
+  history.replaceState(null, '', '/#profile-info');
+  const profile = { id: 1, mobile: '09123456789', profile_image: '/media/current.png' };
+  get.mockResolvedValue({ data: profile });
+  request.mockResolvedValue({ data: { ...profile, profile_image: null } });
+  mount();
+  const photo = await screen.findByAltText('تصویر پروفایل');
+  expect(photo).toHaveAttribute('src', profile.profile_image);
+  fireEvent.click(screen.getByText('حذف عکس'));
+  expect(photo).not.toBeInTheDocument();
+  fireEvent.click(screen.getByText('انصراف'));
+  expect(screen.getByAltText('تصویر پروفایل')).toHaveAttribute('src', profile.profile_image);
+  expect(request).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText('حذف عکس'));
+  fireEvent.click(screen.getByText('ذخیره تغییرات'));
+  await screen.findByText('تغییرات ثبت شد.');
+  expect(request.mock.calls[0][0].data.get('profile_image')).toBe('');
+  expect(screen.queryByAltText('تصویر پروفایل')).toBeNull();
+});
+
 it('submits a support ticket from the support tab', async () => {
   history.replaceState(null, '', '/#support');
   get.mockResolvedValue({ data: {} });
