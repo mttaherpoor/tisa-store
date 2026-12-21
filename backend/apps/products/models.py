@@ -7,14 +7,12 @@ from django.templatetags.static import static
 from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 
-from collections import namedtuple
 from typing import ClassVar
 
 from django_ckeditor_5.fields import CKEditor5Field
 
 from config.services.content import clean_rich_text
-
-ImageData = namedtuple("ImageData", ["url", "alt"])
+from config.services.images import ImageData
 
 
 class Category(models.Model):
