@@ -22,4 +22,3 @@ def download_link(file):
         error = APIException("دریافت لینک فایل ممکن نشد. دوباره تلاش کنید.")
         error.status_code = 503
         raise error from exc
-

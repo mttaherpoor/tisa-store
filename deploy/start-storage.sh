@@ -12,7 +12,9 @@ weed server -ip=seaweedfs -ip.bind=0.0.0.0 -dir=/data -s3 -s3.config=/tmp/s3.jso
 pid=$!
 trap 'kill -TERM "$pid"; wait "$pid"' TERM INT
 until wget -qO- http://localhost:8888/ >/dev/null; do kill -0 "$pid"; sleep 1; done
-echo "s3.bucket.create -name $S3_BUCKET_NAME" | weed shell -master=localhost:9333
+if ! wget -qO- "http://localhost:8888/buckets/$S3_BUCKET_NAME/" >/dev/null; then
+    echo "s3.bucket.create -name $S3_BUCKET_NAME" | weed shell -master=localhost:9333
+fi
 wget -qO- "http://localhost:8888/buckets/$S3_BUCKET_NAME/" >/dev/null
 touch /tmp/ready
 wait "$pid"

@@ -73,7 +73,7 @@ class BlogPostTest(TestCase):
         api = self.client.get('/api/v1/posts/post1/').json()
         self.assertEqual(api['text'], self.post1.text)
         self.assertNotIn('author', api)
-        self.assertContains(response, 'data-blog-author="کاربر"')
+        self.assertContains(response, 'data-blog-author="0912***0001"')
 
     def test_status_404_if_post_id_not_exist(self):
         response = self.client.get(reverse("post_detail", args=["missing-post"]))
