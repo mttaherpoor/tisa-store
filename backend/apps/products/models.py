@@ -1,4 +1,5 @@
 from django.conf import settings
+from config.services.storage import video_storage
 from django.contrib.auth import get_user_model
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
@@ -132,7 +133,7 @@ class Video(models.Model):
 
 class VideoFile(models.Model):
     video = models.ForeignKey(Video, on_delete=models.CASCADE, related_name="files")
-    file = models.FileField(upload_to=video_upload_path, storage=settings.PROTECTED_VIDEO_STORAGE)
+    file = models.FileField(upload_to=video_upload_path, storage=video_storage)
     filename = models.CharField(max_length=255, blank=True)
 
     def __str__(self):
