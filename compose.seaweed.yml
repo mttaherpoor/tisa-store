@@ -1,0 +1,30 @@
+services:
+  backend:
+    networks:
+      storage:
+    depends_on:
+      seaweedfs:
+        condition: service_healthy
+  seaweedfs:
+    image: chrislusf/seaweedfs:3.97
+    restart: unless-stopped
+    networks: [storage]
+    entrypoint: ["/bin/sh", "/start-storage.sh"]
+    environment:
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?set S3_ACCESS_KEY}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?set S3_SECRET_KEY}
+      S3_BUCKET_NAME: ${S3_BUCKET_NAME:-videos}
+    volumes:
+      - seaweed_data:/data
+      - ./deploy/start-storage.sh:/start-storage.sh:ro
+    ports:
+      - "127.0.0.1:${S3_LOCAL_PORT:-8333}:8333"
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /tmp/ready && wget -qO- http://localhost:9333/cluster/status >/dev/null"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+volumes:
+  seaweed_data:
+networks:
+  storage:

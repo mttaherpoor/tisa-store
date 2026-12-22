@@ -47,11 +47,17 @@ services:
       - DJANGO_CSRF_TRUSTED_ORIGINS=${DOCKER_COMPOSE_DJANGO_CSRF_TRUSTED_ORIGINS}
       - DJANGO_SITE_URL=${DJANGO_SITE_URL:-https://tisavista.ir}
       - DJANGO_MEDIA_ROOT=${DJANGO_MEDIA_ROOT:-/app/media}
-      - DJANGO_S3_ENDPOINT_URL=${DJANGO_S3_ENDPOINT_URL:-http://minio:9000}
+      - S3_ENDPOINT_URL=${S3_ENDPOINT_URL:-${DJANGO_S3_ENDPOINT_URL:-http://seaweedfs:8333}}
+      - S3_PUBLIC_ENDPOINT_URL=${S3_PUBLIC_ENDPOINT_URL:-}
+      - S3_ACCESS_KEY=${S3_ACCESS_KEY:-${DOCKER_COMPOSE_MINIO_ROOT_USER:-}}
+      - S3_SECRET_KEY=${S3_SECRET_KEY:-${DOCKER_COMPOSE_MINIO_ROOT_PASSWORD:-}}
+      - S3_BUCKET_NAME=${S3_BUCKET_NAME:-videos}
+      - S3_REGION_NAME=${S3_REGION_NAME:-us-east-1}
+      - S3_ADDRESSING_STYLE=${S3_ADDRESSING_STYLE:-path}
+      - S3_SIGNATURE_VERSION=${S3_SIGNATURE_VERSION:-s3v4}
+      - S3_SIGNED_URL_EXPIRE=${S3_SIGNED_URL_EXPIRE:-600}
       - DJANGO_SECURE_SSL_REDIRECT=${DJANGO_SECURE_SSL_REDIRECT:-True}
       - DJANGO_HSTS_SECONDS=${DJANGO_HSTS_SECONDS:-0}
-      - DOCKER_COMPOSE_MINIO_ROOT_USER=${DOCKER_COMPOSE_MINIO_ROOT_USER}
-      - DOCKER_COMPOSE_MINIO_ROOT_PASSWORD=${DOCKER_COMPOSE_MINIO_ROOT_PASSWORD}
 
     secrets:
       - django_secret_key
@@ -117,26 +123,6 @@ services:
         aliases:
           - tisa-db-host
 
-  minio:
-    image: minio/minio
-    container_name: tisa_minio
-    command: server /data --console-address ":9001"
-    restart: always
-
-    ports:
-      - "9000:9000"
-      - "9001:9001"
-
-    environment:
-      MINIO_ROOT_USER: ${DOCKER_COMPOSE_MINIO_ROOT_USER}
-      MINIO_ROOT_PASSWORD: ${DOCKER_COMPOSE_MINIO_ROOT_PASSWORD}
-
-    volumes:
-      - tisa_minio:/data
-
-    networks:
-      - tisa_network
-
 
 volumes:
   tisa_static:
@@ -155,7 +141,6 @@ volumes:
     external: true
     name: tisa_protected
 
-  tisa_minio:
 
 
 networks:
