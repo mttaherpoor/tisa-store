@@ -79,7 +79,7 @@ class OrderApiTests(TestCase):
         self.assertEqual(response.status_code, 201)
         return Order.objects.get(pk=response.data['id'])
 
-    @patch('apps.core.services.boto3.client')
+    @patch('apps.core.services.signed_download')
     @patch('apps.payment.services.requests.post')
     def test_checkout_payment_callback_and_download_end_to_end(self, post, s3):
         order = self.order()
@@ -103,12 +103,12 @@ class OrderApiTests(TestCase):
         self.assertEqual(files.status_code, 200)
         self.assertNotIn('protected/', str(files.data))
         self.assertNotIn('download_url', str(files.data))
-        s3.return_value.generate_presigned_url.return_value = 'https://storage.example/signed-test'
+        s3.return_value = 'https://storage.example/signed-test'
         response = self.client.post(f'/api/v1/files/{self.file.pk}/download/', **self.headers)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data['expires_in'], 600)
         self.assertIn('no-store', response['Cache-Control'])
-        self.assertEqual(s3.return_value.generate_presigned_url.call_args.kwargs['ExpiresIn'], 600)
+        s3.assert_called_once_with(self.file.file.name, self.file.filename)
 
     @patch('apps.payment.services.requests.post')
     def test_cart_survives_gateway_redirect_and_cancellation_until_retry_succeeds(self, post):
@@ -244,7 +244,7 @@ class OrderApiTests(TestCase):
         self.assertEqual(client.get('/api/v1/orders/').status_code, 403)
         self.assertEqual(client.post(f'/api/v1/files/{self.file.pk}/download/').status_code, 403)
 
-    @patch('apps.core.services.boto3.client')
+    @patch('apps.core.services.signed_download')
     def test_signing_failure_returns_retryable_error_without_caching(self, s3):
         from botocore.exceptions import BotoCoreError
         order = self.order()
