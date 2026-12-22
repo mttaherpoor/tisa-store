@@ -16,9 +16,8 @@ from pathlib import Path
 
 from environs import Env
 
-from config.services import ckeditor, minio
+from config.services import ckeditor, object_storage
 from config.services.secrets import read_secret
-from config.services.storage import VideoStorage
 
 # for environment variables
 env = Env()
@@ -157,8 +156,6 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = env('DJANGO_MEDIA_ROOT', str(BASE_DIR / 'media'))
 PROTECTED_VIDEO_ROOT = '/var/www/tisa/protected'
-PROTECTED_VIDEO_STORAGE = VideoStorage()
-# PROTECTED_VIDEO_STORAGE = FileSystemStorage(location=PROTECTED_VIDEO_ROOT)
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.0/ref/settings/#default-auto-field
@@ -231,26 +228,12 @@ SPECTACULAR_SETTINGS = {
     "SCHEMA_PATH_PREFIX": r"/api/v1",
 }
 
-#minio
 # Limit non-file request data. Multipart files have separate validators and
 # are streamed to disk when the upload crosses the in-memory file threshold.
 DATA_UPLOAD_MAX_MEMORY_SIZE = env.int('DJANGO_DATA_UPLOAD_MAX_MEMORY_SIZE', 6 * 1024 * 1024)
 FILE_UPLOAD_MAX_MEMORY_SIZE = env.int('DJANGO_FILE_UPLOAD_MAX_MEMORY_SIZE', 2_621_440)
 
-AWS_ACCESS_KEY_ID = minio.AWS_ACCESS_KEY_ID
-AWS_SECRET_ACCESS_KEY = minio.AWS_SECRET_ACCESS_KEY
-
-AWS_STORAGE_BUCKET_NAME = minio.AWS_STORAGE_BUCKET_NAME
-AWS_S3_REGION_NAME = minio.AWS_S3_REGION_NAME
-
-AWS_S3_ENDPOINT_URL = minio.AWS_S3_ENDPOINT_URL
-
-AWS_S3_SIGNATURE_VERSION = minio.AWS_S3_SIGNATURE_VERSION
-
-AWS_S3_FILE_OVERWRITE = minio.AWS_S3_FILE_OVERWRITE
-AWS_DEFAULT_ACL = minio.AWS_DEFAULT_ACL
-
-AWS_QUERYSTRING_AUTH = minio.AWS_QUERYSTRING_AUTH
+STORAGES = object_storage.storage_settings(env)
 
 # Release settings: TLS terminates at a trusted reverse proxy.
 SITE_URL = env('DJANGO_SITE_URL', 'https://tisavista.ir').rstrip('/')
