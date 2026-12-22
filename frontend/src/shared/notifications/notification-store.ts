@@ -17,11 +17,15 @@ function publish() {
   listeners.forEach(listener => listener());
 }
 
-export function enqueue(item: Omit<Notification, 'id'>) {
+export function enqueue(item: Omit<Notification, 'id' | 'count'>) {
   const match = queue.find(entry => entry.kind === item.kind && entry.message === item.message);
-  if (match) return match.id;
+  if (match) {
+    queue[queue.indexOf(match)] = { ...match, count: match.count + 1 };
+    publish();
+    return match.id;
+  }
   const id = ++nextId;
-  queue.push({ ...item, id });
+  queue.push({ ...item, id, count: 1 });
   publish();
   return id;
 }

@@ -11,13 +11,12 @@ const variants = {
   info: [Info, '#3b82f6'],
 } as const;
 
-export function Toast({ item, inactive }: { item: Notification; inactive: boolean }) {
+export function Toast({ item, inactive, depth }: { item: Notification; inactive: boolean; depth: number }) {
   const { id, kind, message, duration } = item;
   const [Icon, color] = variants[kind];
-  const [hover, setHover] = useState(false);
-  const [focus, setFocus] = useState(false);
+
   const [closing, setClosing] = useState(false);
-  const paused = inactive || hover || focus;
+  const paused = inactive;
   const remaining = useRef(duration);
 
   useEffect(() => {
@@ -34,15 +33,14 @@ export function Toast({ item, inactive }: { item: Notification; inactive: boolea
     };
   }, [paused, closing, id, duration]);
 
-  return <div className="toast-row" data-closing={closing}>
+  return <div className="toast-row" data-closing={closing}
+    style={depth && !closing ? { gridTemplateRows: "10px", scale: (1 - depth * 0.05) + " 1" } : undefined}>
     <div className="min-h-0 overflow-hidden">
-      <div className="toast-card relative mt-2 flex items-center gap-3 overflow-hidden rounded-2xl border p-3 text-sm shadow-sm"
-        data-kind={kind} style={{ borderColor: color + '80' }}
-        onPointerEnter={event => { if (event.pointerType === 'mouse') setHover(true); }}
-        onPointerLeave={() => setHover(false)}
-        onFocus={() => setFocus(true)} onBlur={() => setFocus(false)}>
+      <div className="toast-card relative flex items-center gap-3 overflow-hidden rounded-2xl border p-3 text-sm shadow-sm"
+        data-kind={kind} style={{ borderColor: color + "80", marginTop: depth ? 0 : 8 }}>
         <Icon className="shrink-0" color={color} size={21} aria-hidden="true" />
         <span className="min-w-0 grow overflow-y-auto break-words" role={kind === 'error' ? 'alert' : 'status'}>{message}</span>
+        {item.count > 1 && <b className="text-xs" dir="ltr" aria-live="polite">×{item.count}</b>}
         <button className="rounded-full p-2 hover:bg-slate-100 dark:hover:bg-slate-800" type="button" aria-label={translate('Dismiss notification')} onClick={() => setClosing(true)}>
           <X size={18} aria-hidden="true" />
         </button>

@@ -29,16 +29,16 @@ it('drains ten notifications in order, deduplicating queued and visible messages
 
 it('starts timers on display, supports manual dismissal and clears the queue', () => {
   for (const message of ['one', 'two', 'three']) notify.info(message, { duration: Infinity });
-  notify.error('one', { duration: 500 });
+  notify.warning('timed', { duration: 500 });
   render(<ToastViewport />);
   tick(60000);
   expect(screen.getAllByRole('status')).toHaveLength(3);
   fireEvent.click(screen.getAllByRole('button')[1]);
   tick(180);
-  expect(screen.getByRole('alert')).toHaveTextContent('one');
+  expect(screen.getByText('timed')).toBeVisible();
   tick(500);
   tick(180);
-  expect(screen.queryByRole('alert')).toBeNull();
+  expect(screen.queryByText('timed')).toBeNull();
   act(() => { notify.info('four'); notify.info('five'); notify.dismissAll(); });
   expect(screen.queryByRole('status')).toBeNull();
 });
@@ -77,8 +77,23 @@ it('maps server tags and renders untrusted messages as plain text', () => {
   tick(1820);
   tick(180);
   expect(screen.queryByRole('status')).toBeNull();
+  tick(60000);
   expect(screen.getByRole('alert')).toHaveTextContent('failed');
-  tick(1820);
+  fireEvent.click(screen.getByRole('button'));
   tick(180);
   expect(screen.queryByRole('alert')).toBeNull();
+});
+
+it('counts repeats and gives long text more time', () => {
+  notify.info('short');
+  notify.info('short');
+  notify.info('a'.repeat(100));
+  render(<ToastViewport />);
+  expect(screen.getByText('×2')).toBeVisible();
+  tick(4000);
+  tick(180);
+  expect(screen.getByRole('status')).toHaveTextContent('a'.repeat(100));
+  tick(3820);
+  tick(180);
+  expect(screen.queryByRole('status')).toBeNull();
 });

@@ -23,10 +23,16 @@ for (const dir of ['rtl', 'ltr']) {
     await expect(cards.first()).toHaveCSS('background-color', 'rgb(255, 255, 255)');
     await page.locator('html').evaluate(node => node.dataset.theme = 'dark');
     await expect(cards.first()).toHaveCSS('background-color', 'rgb(15, 23, 42)');
+    const back = stack.locator(".toast-row").first();
+    await expect(back).toHaveCSS("height", "10px");
     if (!isMobile) {
-      await cards.first().hover();
-      await expect(cards.first().locator('.toast-progress')).toHaveCSS('animation-play-state', 'paused');
+      await cards.last().hover();
+      await expect(cards.last().locator('.toast-progress')).toHaveCSS('animation-play-state', 'paused');
     }
+    else await cards.last().locator('span').tap();
+    await expect(stack).toHaveAttribute('data-expanded', 'true');
+    await expect.poll(async () => (await back.boundingBox())?.height).toBeGreaterThan(40);
+    await expect(cards.first().locator('.toast-progress')).toHaveCount(0);
     await cards.nth(1).getByRole('button').click();
     await expect(cards).toHaveText(['First', 'Third', 'Fourth']);
   });

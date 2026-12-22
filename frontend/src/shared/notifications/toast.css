@@ -7,7 +7,6 @@
   inset-inline-start: calc(var(--gap) + var(--edge));
   bottom: calc(var(--gap) + env(safe-area-inset-bottom));
   width: min(380px, 100% - 2 * (var(--gap) + var(--edge)));
-  pointer-events: none;
 }
 @media (min-width: 640px) {
   .toast-stack { --gap: 24px; }
@@ -15,7 +14,7 @@
 .toast-row {
   display: grid;
   grid-template-rows: 1fr;
-  transition: grid-template-rows .18s, opacity .18s, translate .18s;
+  transition: all .18s;
 }
 .toast-row[data-closing=true] {
   grid-template-rows: 0fr;
@@ -25,7 +24,7 @@
 @starting-style {
   .toast-row { grid-template-rows: 0fr; opacity: 0; translate: 0 8px; }
 }
-.toast-card { background: white; color: #0f172a; pointer-events: auto; }
+.toast-card { background: white; color: #0f172a; }
 html[data-theme=dark] .toast-card { background: #0f172a; color: #f8fafc; }
 .toast-card span { max-height: 18dvh; }
 .toast-progress {
