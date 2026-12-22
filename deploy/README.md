@@ -3,8 +3,10 @@
 The production image builds React with the locked pnpm dependencies, then copies its hashed assets and manifest into Django. Both Compose files now use the repository root as their build context. `.env`, local environments, credentials and node_modules are excluded from the context.
 
 ## Configuration
+For bundled SeaweedFS, run `export COMPOSE_FILE=docker-compose.yml:compose.seaweed.yml` before the Compose commands below on Linux. For external S3 use only the base file.
 
-Create `secrets/django_secret_key.txt`, `secrets/postgres_password.txt`, `secrets/telegram_bot_token.txt`, `secrets/telegram_webhook_secret.txt`, `secrets/contact_mail_url.txt` and `secrets/zarinpal_merchant_id.txt` on the deployment host before running production Compose, using the `.example` files as guides. They are excluded from Git and the build context. Ensure the backend container user can read the mounted files. For an existing PostgreSQL volume, the password file must match the existing database role password; changing the file alone does not rotate that password. MinIO credentials remain in the existing untracked `.env`.
+
+Create `secrets/django_secret_key.txt`, `secrets/postgres_password.txt`, `secrets/telegram_bot_token.txt`, `secrets/telegram_webhook_secret.txt`, `secrets/contact_mail_url.txt` and `secrets/zarinpal_merchant_id.txt` on the deployment host before running production Compose, using the `.example` files as guides. They are excluded from Git and the build context. Ensure the backend container user can read the mounted files. For an existing PostgreSQL volume, the password file must match the existing database role password; changing the file alone does not rotate that password. Keep S3 credentials in the untracked `.env`.
 
 Required deployment values include the existing Django/database/Zarinpal variables and:
 
@@ -12,7 +14,7 @@ Required deployment values include the existing Django/database/Zarinpal variabl
 - `DOCKER_COMPOSE_DJANGO_ALLOWED_HOSTS`: the public hostname plus `localhost` for the container health check.
 - `DOCKER_COMPOSE_DJANGO_CSRF_TRUSTED_ORIGINS`: exact public HTTPS origin(s).
 - `DJANGO_SITE_URL`: public HTTPS origin used for canonical URLs and sitemap, e.g. `https://tisavista.ir`.
-- `DJANGO_S3_ENDPOINT_URL`: public HTTPS endpoint reachable by customers, e.g. `https://files.example.com`. A private `minio:9000` hostname produces download links that browsers cannot reach. Keep the videos bucket private; never add anonymous bucket access.
+- For private video storage, follow [the S3 deployment and migration guide](storage.md) before restarting the backend.
 - `DJANGO_MEDIA_ROOT=/app/media` for the mounted public image volume (the container default).
 - `DJANGO_SECURE_SSL_REDIRECT=True` in HTTPS production. For a deliberately local HTTP smoke check only, set this false and use the existing preview settings; secure session/CSRF cookies require HTTPS in production.
 - `DJANGO_HSTS_SECONDS`: default 0. Enable a bounded value only after validating TLS and rollback for the deployed hostname. Subdomain/preload HSTS remains disabled by default.
