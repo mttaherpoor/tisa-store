@@ -3,6 +3,7 @@ services:
   backend:
     networks:
       tisa_network: {} # Keep the database network when merging the storage overlay.
+      proxy_net: {} # Allow the existing Caddy container to reach Django.
     command: >
       sh -c 'python manage.py migrate && python manage.py collectstatic --noinput &&
       exec gunicorn config.wsgi:application --bind 0.0.0.0:8000
@@ -25,9 +26,17 @@ services:
     restart: "no"
   seaweedfs:
     ports: !reset []
+    networks:
+      tisa_files_proxy: {}
 networks:
   storage:
     internal: true
+  proxy_net:
+    external: true
+    name: proxy_net
+  tisa_files_proxy:
+    external: true
+    name: tisa_files_proxy
 volumes:
   tisa_frontend:
     external: true

@@ -24,3 +24,8 @@ backups/
 /secrets/*
 !/secrets/README.md
 !/secrets/*.example
+
+
+# Local production secrets
+/secrets/*.txt
+!/secrets/*.txt.example

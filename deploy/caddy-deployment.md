@@ -38,7 +38,7 @@ export COMPOSE_PROJECT_NAME=REPLACE_WITH_EXISTING_PROJECT_NAME
 export DJANGO_SITE_URL=https://tisavista.ir
 export S3_PUBLIC_ENDPOINT_URL=https://files.example.com
 export TISA_GUNICORN_WORKERS=2
-# S3_ACCESS_KEY and S3_SECRET_KEY must already be in the operator environment.
+# S3 credentials are mounted from secrets/s3_access_key.txt and secrets/s3_secret_key.txt.
 docker volume inspect tisa_frontend >/dev/null 2>&1 || docker volume create tisa_frontend
 docker compose -f docker-compose.yml -f compose.seaweed.yml -f compose.caddy.yml config --quiet
 docker compose -f docker-compose.yml -f compose.seaweed.yml -f compose.caddy.yml build backend frontend-assets
