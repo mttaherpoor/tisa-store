@@ -1,4 +1,4 @@
-import { BookOpen, ChevronDown, CircleUserRound, GraduationCap, House, Info, Camera, Briefcase, LogIn, LogOut, Mail, Map, Menu, Newspaper, Package, Send, ShoppingCart, X, type LucideIcon } from 'lucide-react';
+import { BookOpen, ChevronDown, CircleUserRound, GraduationCap, House, Info, Camera, Briefcase, Send, LogIn, LogOut, Mail, Map, Menu, Newspaper, Package, ShoppingCart, X, type LucideIcon } from 'lucide-react';
 import { storefrontLocale, translate } from '../shared/i18n';
 import { useEffect, useState } from 'react';
 import { formatLocalizedNumber } from '../shared/catalog';
@@ -6,7 +6,9 @@ import { cartCountChanged } from '../shared/api/account-api';
 import { useAccountProfile } from '../features/account/AccountPanel';
 import { ThemeControl } from './ThemeControl';
 import { CourseSearch } from '../features/products/CourseSearch';
+import { useSiteSettings } from '../shared/site-settings';
 
+const socialIcons: Record<string, LucideIcon> = { telegram: Send, instagram: Camera, linkedin: Briefcase };
 const site = '/';
 const links = [
   ['', 'Home', House],
@@ -44,6 +46,8 @@ function AccountAvatar({ src }: { src?: string | null }) {
 
 export function SiteHeader({ host, context = host.dataset }: { host: HTMLElement; context?: HeaderContext }) {
   const [open, setOpen] = useState(false);
+  const { data: settings } = useSiteSettings();
+  const name = storefrontLocale().startsWith('fa') ? settings?.site_name : settings?.site_name_en;
   const { cartCount, freeResources } = context;
   // Observe profile edits without fetching the profile on every page.
   const { data: profile } = useAccountProfile(false);
@@ -80,8 +84,9 @@ export function SiteHeader({ host, context = host.dataset }: { host: HTMLElement
                 <feComposite in2="SourceGraphic" operator="in" />
               </filter>
             </svg>
-            <img src="/static/images/logo.png" width={64} height={58} className="h-auto w-12 shrink-0 mix-blend-multiply min-[992px]:w-16 dark:mix-blend-normal dark:[filter:url(#navbar-logo-dark)]" alt="" />
-            <span className="truncate text-xl sm:text-2xl">TisaVista</span>
+            <img src={settings?.logo || "/static/images/logo.png"} width={64} height={58} className={`h-auto w-12 shrink-0 min-[992px]:w-16 ${settings?.logo_dark ? "dark:hidden" : "mix-blend-multiply dark:mix-blend-normal dark:[filter:url(#navbar-logo-dark)]"}`} alt="" />
+            {settings?.logo_dark && <img src={settings.logo_dark} width={64} height={58} className="hidden h-auto w-12 shrink-0 min-[992px]:w-16 dark:block" alt="" />}
+            <span className="truncate text-xl sm:text-2xl">{name || "TisaVista"}</span>
           </a>
           <div className="flex shrink-0 items-center gap-2 min-[992px]:order-last">
             <ThemeControl />
@@ -135,23 +140,40 @@ export function SiteHeader({ host, context = host.dataset }: { host: HTMLElement
 }
 
 export function SiteFooter() {
+  const { data: settings } = useSiteSettings();
+  const social = settings?.social_links.length ? settings.social_links : [
+    { label: 'Telegram', url: 'https://t.me/tisavista' },
+    { label: 'Instagram', url: 'https://www.instagram.com/tisavista' },
+    { label: 'LinkedIn', url: 'https://www.linkedin.com/company/tisavista' },
+  ];
+  useEffect(() => {
+    if (!settings?.favicon) return;
+    document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.setAttribute('href', settings.favicon);
+  }, [settings?.favicon]);
   return <>
     <section className="newsletter-section bg-slate-50! py-5 text-center dark:bg-slate-900!">
       <div className="site-container">
         <h2 className="text-2xl">{translate('Stay Ahead with GIS, Spatial Analysis & Smarter Spatial Decisions')}</h2>
         <p>{translate('Free GIS resources, spatial analysis tutorials, Python workflows, and real-world planning case studies.')}</p>
-        <div className="flex justify-center gap-4">
-          <a href="https://t.me/tisavista" className="inline-flex h-11 w-11 items-center justify-center text-xl text-slate-700! dark:text-slate-200!" aria-label="Telegram"><Send size={22} aria-hidden="true" /></a>
-          <a href="https://www.instagram.com/tisavista" className="inline-flex h-11 w-11 items-center justify-center text-xl text-slate-700! dark:text-slate-200!" aria-label="Instagram"><Camera size={22} aria-hidden="true" /></a>
-          <a href="https://www.linkedin.com/company/tisavista" className="inline-flex h-11 w-11 items-center justify-center text-xl text-slate-700! dark:text-slate-200!" aria-label="LinkedIn"><Briefcase size={22} aria-hidden="true" /></a>
-        </div>
+        {settings?.show_social_links !== false && <div className="flex justify-center gap-4">
+          {social.map(link => {
+            const Icon = socialIcons[link.label.toLowerCase()];
+            return <a key={`${link.label}-${link.url}`} href={link.url} aria-label={link.label} className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-slate-700! dark:text-slate-200!">{Icon ? <Icon size={22} aria-hidden="true" /> : link.label}</a>;
+          })}
+        </div>}
       </div>
     </section>
     <footer className="bg-slate-900 py-5 text-slate-100">
       <div className="site-container">
-        <p className="font-bold">TisaVista</p>
-        <p>{translate('Spatial Intelligence for Planning & Decision Support')}</p>
-        <small>© {new Date().getFullYear()} TisaVista</small>
+        <p className="font-bold">{settings?.site_name_en || "TisaVista"}</p>
+        <p>{settings?.footer_description || settings?.site_description || translate('Spatial Intelligence for Planning & Decision Support')}</p>
+        {settings?.footer_groups.map(group => <nav key={group.title} aria-label={group.title}><h2 className="font-bold">{group.title}</h2><ul>{group.links.map(link => <li key={`${link.label}-${link.url}`}><a href={link.url}>{link.label}</a></li>)}</ul></nav>)}
+        {settings?.support_phone && <p><bdi>{settings.support_phone}</bdi></p>}
+        {settings?.support_email && <p><bdi>{settings.support_email}</bdi></p>}
+        {settings?.support_telegram && <p><a href={settings.support_telegram}>Telegram</a></p>}
+        {settings?.contact_address && <p>{settings.contact_address}</p>}
+        {settings?.working_hours && <p>{settings.working_hours}</p>}
+        <small>{settings?.copyright_text || `© ${new Date().getFullYear()} TisaVista`}</small>
       </div>
     </footer>
   </>;

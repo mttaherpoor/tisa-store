@@ -1,0 +1,79 @@
+# REVIEW PROPOSAL ONLY: do not use without replacing placeholders and validating the release plan.
+# Standalone site blocks to merge/import into the EXISTING Caddy configuration.
+# Replace hostnames and absolute volume mountpoints. Never replace other sites.
+# Caddy must be able to read these paths; no protected volume is mounted here.
+tisavista.ir, www.tisavista.ir {
+	encode zstd gzip
+	@large_upload path_regexp large ^/(blog/(create|[0-9]+/update)|api/v1/manage/posts(/[0-9]+)?|accounts/profile|api/v1/me|admin/core/profile/[0-9]+/change)/$
+	route {
+		route @large_upload {
+			@too_large expression `{http.request.header.Content-Length} != "" && int({http.request.header.Content-Length}) > 11534336`
+			respond @too_large 413
+			request_body {
+				max_size 11534336
+			}
+		}
+		@normal not path_regexp ^/(blog/(create|[0-9]+/update)|api/v1/manage/posts(/[0-9]+)?|accounts/profile|api/v1/me|admin/core/profile/[0-9]+/change)/$
+		route @normal {
+			@too_large expression `{http.request.header.Content-Length} != "" && int({http.request.header.Content-Length}) > 6291456`
+			respond @too_large 413
+			request_body {
+				max_size 6291456
+			}
+		}
+		@home path /
+		handle @home {
+			reverse_proxy 127.0.0.1:8089
+		}
+		@site_media path /media/site-settings /media/site-settings/* /media/private-site-settings /media/private-site-settings/*
+		handle @site_media {
+			reverse_proxy 127.0.0.1:8089
+		}
+		handle /static/home/assets/* {
+			root * /REPLACE/tisa_frontend/_data
+			header Cache-Control "public, max-age=31536000, immutable"
+			file_server
+		}
+		handle /static/home/* {
+			root * /REPLACE/tisa_frontend/_data
+			header Cache-Control "no-cache"
+			file_server
+		}
+		handle_path /static/* {
+			root * /REPLACE/tisa_static/_data
+			header Cache-Control "public, max-age=3600"
+			header X-Content-Type-Options nosniff
+			file_server
+		}
+		handle_path /media/* {
+			root * /REPLACE/tisa_media/_data
+			header Content-Disposition attachment
+			header X-Content-Type-Options nosniff
+			file_server
+		}
+		handle {
+			# Caddy sets X-Forwarded-Proto from the incoming connection.
+			reverse_proxy 127.0.0.1:8089
+		}
+	}
+}
+
+# Use a dedicated hostname matching S3_PUBLIC_ENDPOINT_URL and the signed Host.
+# Replace the IP with SeaweedFS's internal container IP before validating.
+# Caddy must have network access to this address; never publish port 8333.
+files.example.com {
+	log {
+		output discard
+	}
+	@download {
+		method GET HEAD
+		path_regexp object ^/videos/.+
+		query X-Amz-Algorithm=AWS4-HMAC-SHA256 X-Amz-Credential=* X-Amz-Date=* X-Amz-Expires=* X-Amz-SignedHeaders=* X-Amz-Signature=*
+	}
+	handle @download {
+		reverse_proxy REPLACE_SEAWEED_INTERNAL_IP:8333
+	}
+	handle {
+		respond 403
+	}
+}

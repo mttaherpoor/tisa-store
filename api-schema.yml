@@ -1111,6 +1111,20 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/v1/site-settings/:
+    get:
+      operationId: site_settings_retrieve
+      tags:
+      - site-settings
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SiteSettings'
+          description: ''
   /api/v1/tickets/:
     get:
       operationId: tickets_list
@@ -1255,6 +1269,34 @@ paths:
           description: No response body
 components:
   schemas:
+    Banner:
+      type: object
+      properties:
+        title:
+          type: string
+          title: عنوان
+          maxLength: 200
+        description:
+          type: string
+          title: توضیح
+        desktop_image:
+          type: string
+          nullable: true
+        mobile_image:
+          type: string
+          nullable: true
+        target_url:
+          type: string
+          title: نشانی مقصد
+          maxLength: 500
+        placement:
+          allOf:
+          - $ref: '#/components/schemas/PlacementEnum'
+          title: جایگاه
+      required:
+      - desktop_image
+      - mobile_image
+      - title
     BlogCategory:
       type: object
       properties:
@@ -1400,13 +1442,42 @@ components:
           title: پاسخ
         order:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
           title: ترتیب نمایش
       required:
       - answer
       - id
       - question
+    FooterGroup:
+      type: object
+      properties:
+        title:
+          type: string
+          title: عنوان گروه
+          maxLength: 120
+        links:
+          type: array
+          items:
+            $ref: '#/components/schemas/FooterLink'
+      required:
+      - links
+      - title
+    FooterLink:
+      type: object
+      properties:
+        label:
+          type: string
+          title: عنوان پیوند
+          maxLength: 120
+        url:
+          type: string
+          title: نشانی
+          maxLength: 500
+      required:
+      - label
+      - url
     FreeEnrollment:
       type: object
       properties:
@@ -1417,6 +1488,46 @@ components:
             minimum: 1
       required:
       - product_ids
+    Hero:
+      type: object
+      properties:
+        title:
+          type: string
+          title: عنوان
+          maxLength: 200
+        subtitle:
+          type: string
+          title: زیرعنوان
+          maxLength: 200
+        description:
+          type: string
+          title: توضیح
+        desktop_image:
+          type: string
+          nullable: true
+        mobile_image:
+          type: string
+          nullable: true
+        primary_button_label:
+          type: string
+          title: متن دکمه اصلی
+          maxLength: 100
+        primary_button_url:
+          type: string
+          title: نشانی دکمه اصلی
+          maxLength: 500
+        secondary_button_label:
+          type: string
+          title: متن دکمه دوم
+          maxLength: 100
+        secondary_button_url:
+          type: string
+          title: نشانی دکمه دوم
+          maxLength: 500
+      required:
+      - desktop_image
+      - mobile_image
+      - title
     LinkResponse:
       type: object
       properties:
@@ -1555,8 +1666,9 @@ components:
           readOnly: true
         price:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
       required:
       - id
       - price
@@ -1964,6 +2076,11 @@ components:
           format: uri
       required:
       - payment_url
+    PlacementEnum:
+      enum:
+      - home
+      type: string
+      description: '* `home` - صفحه نخست'
     Post:
       type: object
       properties:
@@ -2160,6 +2277,155 @@ components:
       - filename
       - id
       - title
+    Section:
+      type: object
+      properties:
+        section_key:
+          allOf:
+          - $ref: '#/components/schemas/SectionKeyEnum'
+          title: بخش
+        title:
+          type: string
+          title: عنوان جایگزین
+          maxLength: 160
+      required:
+      - section_key
+    SectionKeyEnum:
+      enum:
+      - learning-paths
+      - products
+      - posts
+      type: string
+      description: |-
+        * `learning-paths` - مسیرهای یادگیری
+        * `products` - دوره‌ها
+        * `posts` - منابع رایگان
+    SiteSettings:
+      type: object
+      properties:
+        configured:
+          type: boolean
+        sections_configured:
+          type: boolean
+        site_name:
+          type: string
+          title: نام سایت
+          maxLength: 120
+        site_name_en:
+          type: string
+          title: نام انگلیسی
+          maxLength: 120
+        site_description:
+          type: string
+          title: معرفی سایت
+        logo:
+          type: string
+          nullable: true
+        logo_dark:
+          type: string
+          nullable: true
+        favicon:
+          type: string
+          nullable: true
+        default_og_image:
+          type: string
+          nullable: true
+        seo_title:
+          type: string
+          title: عنوان سئو صفحه نخست
+          maxLength: 160
+        seo_description:
+          type: string
+          title: توضیح سئو صفحه نخست
+          maxLength: 300
+        robots_index_enabled:
+          type: boolean
+          title: اجازه نمایه‌سازی صفحات عمومی
+        support_phone:
+          type: string
+          title: تلفن پشتیبانی
+          maxLength: 80
+        support_email:
+          type: string
+          format: email
+          title: ایمیل پشتیبانی
+          maxLength: 254
+        support_telegram:
+          type: string
+          title: نشانی تلگرام پشتیبانی
+          maxLength: 500
+        contact_address:
+          type: string
+          title: نشانی
+        working_hours:
+          type: string
+          title: ساعات کاری
+          maxLength: 255
+        footer_description:
+          type: string
+          title: توضیح پابرگ
+        copyright_text:
+          type: string
+          title: متن حق نشر
+          maxLength: 255
+        show_hero:
+          type: boolean
+          title: نمایش بخش اصلی
+        show_banners:
+          type: boolean
+          title: نمایش بنرها
+        show_featured_products:
+          type: boolean
+          title: نمایش دوره‌های منتخب
+        show_social_links:
+          type: boolean
+          title: نمایش شبکه‌های اجتماعی
+        social_links:
+          type: array
+          items:
+            $ref: '#/components/schemas/Social'
+        footer_groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/FooterGroup'
+        hero:
+          allOf:
+          - $ref: '#/components/schemas/Hero'
+          nullable: true
+        banners:
+          type: array
+          items:
+            $ref: '#/components/schemas/Banner'
+        sections:
+          type: array
+          items:
+            $ref: '#/components/schemas/Section'
+      required:
+      - banners
+      - configured
+      - default_og_image
+      - favicon
+      - footer_groups
+      - hero
+      - logo
+      - logo_dark
+      - sections
+      - sections_configured
+      - social_links
+    Social:
+      type: object
+      properties:
+        label:
+          type: string
+          title: نام شبکه
+          maxLength: 80
+        url:
+          type: string
+          title: نشانی
+          maxLength: 500
+      required:
+      - label
+      - url
     StarsEnum:
       enum:
       - '1'
@@ -2187,8 +2453,9 @@ components:
           type: string
         order:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         course:
           type: object
           additionalProperties: {}
@@ -2202,8 +2469,9 @@ components:
           description: Optional step in the learning path.
         estimated_hours:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         resource_url:
           type: string
           format: uri

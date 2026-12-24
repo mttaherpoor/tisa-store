@@ -578,6 +578,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/site-settings/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["site_settings_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tickets/": {
         parameters: {
             query?: never;
@@ -646,6 +662,18 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Banner: {
+            /** عنوان */
+            title: string;
+            /** توضیح */
+            description?: string;
+            desktop_image: string | null;
+            mobile_image: string | null;
+            /** نشانی مقصد */
+            target_url?: string;
+            /** جایگاه */
+            placement?: components["schemas"]["PlacementEnum"];
+        };
         BlogCategory: {
             readonly id: number;
             name: string;
@@ -707,11 +735,43 @@ export interface components {
             question: string;
             /** پاسخ */
             answer: string;
-            /** ترتیب نمایش */
+            /**
+             * ترتیب نمایش
+             * Format: int64
+             */
             order?: number;
+        };
+        FooterGroup: {
+            /** عنوان گروه */
+            title: string;
+            links: components["schemas"]["FooterLink"][];
+        };
+        FooterLink: {
+            /** عنوان پیوند */
+            label: string;
+            /** نشانی */
+            url: string;
         };
         FreeEnrollment: {
             product_ids: number[];
+        };
+        Hero: {
+            /** عنوان */
+            title: string;
+            /** زیرعنوان */
+            subtitle?: string;
+            /** توضیح */
+            description?: string;
+            desktop_image: string | null;
+            mobile_image: string | null;
+            /** متن دکمه اصلی */
+            primary_button_label?: string;
+            /** نشانی دکمه اصلی */
+            primary_button_url?: string;
+            /** متن دکمه دوم */
+            secondary_button_label?: string;
+            /** نشانی دکمه دوم */
+            secondary_button_url?: string;
         };
         LinkResponse: {
             /** Format: uri */
@@ -770,6 +830,7 @@ export interface components {
             readonly title: string;
             readonly slug: string;
             readonly quantity: number;
+            /** Format: int64 */
             price: number;
         };
         PaginatedBlogCategoryList: {
@@ -995,6 +1056,11 @@ export interface components {
             /** Format: uri */
             payment_url: string;
         };
+        /**
+         * @description * `home` - صفحه نخست
+         * @enum {string}
+         */
+        PlacementEnum: "home";
         Post: {
             readonly id: number;
             slug: string;
@@ -1064,6 +1130,75 @@ export interface components {
             readonly filename: string;
             readonly title: string;
         };
+        Section: {
+            /** بخش */
+            section_key: components["schemas"]["SectionKeyEnum"];
+            /** عنوان جایگزین */
+            title?: string;
+        };
+        /**
+         * @description * `learning-paths` - مسیرهای یادگیری
+         *     * `products` - دوره‌ها
+         *     * `posts` - منابع رایگان
+         * @enum {string}
+         */
+        SectionKeyEnum: "learning-paths" | "products" | "posts";
+        SiteSettings: {
+            configured: boolean;
+            sections_configured: boolean;
+            /** نام سایت */
+            site_name?: string;
+            /** نام انگلیسی */
+            site_name_en?: string;
+            /** معرفی سایت */
+            site_description?: string;
+            logo: string | null;
+            logo_dark: string | null;
+            favicon: string | null;
+            default_og_image: string | null;
+            /** عنوان سئو صفحه نخست */
+            seo_title?: string;
+            /** توضیح سئو صفحه نخست */
+            seo_description?: string;
+            /** اجازه نمایه‌سازی صفحات عمومی */
+            robots_index_enabled?: boolean;
+            /** تلفن پشتیبانی */
+            support_phone?: string;
+            /**
+             * ایمیل پشتیبانی
+             * Format: email
+             */
+            support_email?: string;
+            /** نشانی تلگرام پشتیبانی */
+            support_telegram?: string;
+            /** نشانی */
+            contact_address?: string;
+            /** ساعات کاری */
+            working_hours?: string;
+            /** توضیح پابرگ */
+            footer_description?: string;
+            /** متن حق نشر */
+            copyright_text?: string;
+            /** نمایش بخش اصلی */
+            show_hero?: boolean;
+            /** نمایش بنرها */
+            show_banners?: boolean;
+            /** نمایش دوره‌های منتخب */
+            show_featured_products?: boolean;
+            /** نمایش شبکه‌های اجتماعی */
+            show_social_links?: boolean;
+            social_links: components["schemas"]["Social"][];
+            footer_groups: components["schemas"]["FooterGroup"][];
+            hero: components["schemas"]["Hero"] | null;
+            banners: components["schemas"]["Banner"][];
+            sections: components["schemas"]["Section"][];
+        };
+        Social: {
+            /** نام شبکه */
+            label: string;
+            /** نشانی */
+            url: string;
+        };
         /**
          * @description * `1` - خیلی بدددددددددد
          *     * `2` - بد
@@ -1077,6 +1212,7 @@ export interface components {
             readonly id: number;
             title: string;
             description?: string;
+            /** Format: int64 */
             order?: number;
             readonly course: {
                 [key: string]: unknown;
@@ -1085,6 +1221,7 @@ export interface components {
             is_project?: boolean;
             /** @description Optional step in the learning path. */
             is_optional?: boolean;
+            /** Format: int64 */
             estimated_hours?: number;
             /** Format: uri */
             resource_url?: string;
@@ -2174,6 +2311,25 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    site_settings_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteSettings"];
                 };
             };
         };

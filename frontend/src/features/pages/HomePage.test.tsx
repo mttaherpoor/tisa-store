@@ -2,6 +2,8 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, expect, it, vi } from 'vitest';
 
+vi.mock('../../shared/site-settings', () => ({ useSiteSettings: () => ({ data: undefined }) }));
+
 vi.mock('axios', () => ({ default: { create: () => ({
   get: (url: string) => Promise.resolve({ data: {
     count: url.includes('/courses/') ? 7 : url.includes('/posts/') ? 19 : 0,

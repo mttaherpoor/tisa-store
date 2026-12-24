@@ -58,6 +58,7 @@ class PublicPageViewSet(viewsets.ViewSet):
             'can_review': course.purchased_by(request.user),
         })
 
+    @method_decorator(never_cache)
     def home(self, request):
         return render(request, 'react_page.html', {
             'react_page': 'home',

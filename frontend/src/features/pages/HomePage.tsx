@@ -2,6 +2,8 @@ import { ArrowLeft, ArrowRight, BookOpen, GraduationCap, Map } from 'lucide-reac
 import { storefrontLocale, translate } from '../../shared/i18n';
 import { HomeSection, useHomeSectionQuery } from '../home/HomeSection';
 import { formatLocalizedNumber } from '../../shared/catalog';
+import { useSiteSettings } from '../../shared/site-settings';
+import { useEffect } from 'react';
 
 const collections = [
   {
@@ -35,6 +37,29 @@ const founders = [
 ];
 
 export function HomePage({ locale = storefrontLocale() }: { locale?: string }) {
+  const { data: settings } = useSiteSettings();
+  const hero = settings?.hero;
+  useEffect(() => {
+    if (!settings?.configured) return;
+    if (settings.seo_title) {
+      document.title = settings.seo_title;
+      document.querySelector<HTMLMetaElement>('meta[property="og:title"]')?.setAttribute('content', settings.seo_title);
+      document.querySelector<HTMLMetaElement>('meta[name="twitter:title"]')?.setAttribute('content', settings.seo_title);
+    }
+    if (settings.seo_description) {
+      document.querySelector<HTMLMetaElement>('meta[name="description"]')?.setAttribute('content', settings.seo_description);
+      document.querySelector<HTMLMetaElement>('meta[property="og:description"]')?.setAttribute('content', settings.seo_description);
+      document.querySelector<HTMLMetaElement>('meta[name="twitter:description"]')?.setAttribute('content', settings.seo_description);
+    }
+    if (settings.default_og_image) document.querySelector<HTMLMetaElement>('meta[property="og:image"]')?.setAttribute('content', new URL(settings.default_og_image, location.origin).href);
+    document.querySelector<HTMLMetaElement>('meta[name="robots"]')?.setAttribute('content', settings.robots_index_enabled ? 'index, follow' : 'noindex, nofollow');
+  }, [settings]);
+  const visibleCollections = settings?.sections_configured
+    ? settings.sections.flatMap(section => {
+        const found = collections.find(item => item.kind === section.section_key);
+        return found ? [{ ...found, title: section.title || found.title }] : [];
+      })
+    : collections;
   const courses = useHomeSectionQuery('products', collections[1].endpoint, locale);
   const resources = useHomeSectionQuery('posts', collections[2].endpoint, locale);
   const language = locale.startsWith('fa') ? 'fa' : 'en';
@@ -49,28 +74,37 @@ export function HomePage({ locale = storefrontLocale() }: { locale?: string }) {
   ];
 
   return <div className="home-page">
-    <section className="hero">
+    {settings?.show_hero !== false && <section className="hero">
+      {(hero?.desktop_image || hero?.mobile_image) && <picture className="absolute inset-0 -z-10"><source media="(max-width: 768px)" srcSet={hero.mobile_image || hero.desktop_image || undefined} /><img src={hero.desktop_image || "/static/images/hero.webp"} alt="" className="size-full object-cover" /></picture>}
       <div className="hero__overlay absolute inset-0 -z-10" aria-hidden="true" />
       <div className="site-container relative z-10 w-full rtl:max-w-none rtl:lg:ps-10">
         <div className="w-full max-w-[650px] py-[70px] text-start me-auto max-md:max-w-full max-md:pt-[90px] max-md:pb-[60px]">
           <h1 className="hero__title">
-            {t('Spatial Intelligence for Urban Planning,')}<br />
-            <span className="text-teal-200">{t('GIS & Better Decision Making')}</span>
+            {hero ? hero.title : t('Spatial Intelligence for Urban Planning,')}<br />
+            <span className="text-teal-200">{hero ? hero.subtitle : t('GIS & Better Decision Making')}</span>
           </h1>
           <p className="hero__description">
-            {t('Master GIS, Spatial Analysis, Python for GIS and Spatial Decision Support through real-world urban projects, professional workflows and practical datasets.')}
+            {hero ? hero.description : t('Master GIS, Spatial Analysis, Python for GIS and Spatial Decision Support through real-world urban projects, professional workflows and practical datasets.')}
           </p>
           <div className="hero__actions">
-            <a href="/courses/" className="site-button hero__button hero__button--primary">
-              {t('Explore Academy')}
-            </a>
-            <a href="/blog/?free_resources=true" className="site-button hero__button hero__button--secondary">
-              {t('Start with Free Resources')}
-            </a>
+            {(!hero || (hero.primary_button_url && hero.primary_button_label)) && <a href={hero?.primary_button_url || "/courses/"} className="site-button hero__button hero__button--primary">
+              {hero ? hero.primary_button_label : t('Explore Academy')}
+            </a>}
+            {(!hero || (hero.secondary_button_url && hero.secondary_button_label)) && <a href={hero?.secondary_button_url || "/blog/?free_resources=true"} className="site-button hero__button hero__button--secondary">
+              {hero ? hero.secondary_button_label : t('Start with Free Resources')}
+            </a>}
           </div>
         </div>
       </div>
-    </section>
+    </section>}
+
+    {settings?.show_banners !== false && settings?.banners.length ? <div className="site-container grid gap-4 py-6">
+      {settings.banners.map((banner, index) => <article key={`${banner.title}-${index}`} className="site-panel overflow-hidden p-4">
+        {(banner.desktop_image || banner.mobile_image) && <picture><source media="(max-width: 768px)" srcSet={banner.mobile_image || banner.desktop_image || undefined} /><img src={banner.desktop_image || banner.mobile_image || undefined} alt="" loading="lazy" className="max-h-80 w-full object-cover" /></picture>}
+        <h2 className="text-xl font-bold">{banner.title}</h2><p>{banner.description}</p>
+        {banner.target_url && <a href={banner.target_url}>{banner.title}</a>}
+      </article>)}
+    </div> : null}
 
     <div className="site-container">
       <div className="home-stats">
@@ -81,7 +115,7 @@ export function HomePage({ locale = storefrontLocale() }: { locale?: string }) {
       </div>
 
       <div className="home-collections">
-        {collections.map(({ kind, id, title, endpoint, href, link, linkHref, palette, Icon }) => (
+        {visibleCollections.filter(item => item.kind !== 'products' || settings?.show_featured_products !== false).map(({ kind, id, title, endpoint, href, link, linkHref, palette, Icon }) => (
           <section key={kind} aria-labelledby={id} className={`home-collection ${palette}`}>
             <div className="home-section-heading">
               <div className="flex min-w-0 items-center gap-3">

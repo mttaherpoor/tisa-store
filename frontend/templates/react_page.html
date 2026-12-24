@@ -14,7 +14,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <title>
-    {{ react_page_title|default:metadata.title }}
+    {{ metadata.home_title|default:react_page_title|default:metadata.title }}
   </title>
 
   <meta name="description" content="{{ metadata.description }}">
@@ -35,7 +35,7 @@
   <meta property="og:description" content="{{ metadata.description }}">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="{{ metadata.locale }}">
-  <meta property="og:site_name" content="TisaVista">
+  <meta property="og:site_name" content="{{ metadata.site_name }}">
   <meta property="og:image" content="{{ metadata.image }}">
 
   <!-- Twitter Card -->
@@ -45,7 +45,7 @@
 
   <link rel="canonical" href="{{ metadata.canonical }}">
 
-  <link rel="icon" href="{% static 'images/favicon.png' %}">
+  <link rel="icon" href="{{ metadata.favicon }}">
 
 
 
