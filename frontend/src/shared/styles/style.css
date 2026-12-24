@@ -148,7 +148,7 @@
 .tisa-home a:not(.site-button) { @apply text-blue-800 dark:text-sky-300; }
 .tisa-home summary { @apply cursor-pointer p-4 font-semibold; }
 .tisa-home details { @apply border-b border-slate-300 dark:border-slate-700; }
-.tisa-home button:not(.site-button, .ck *) {
+.tisa-home button:not(.site-button, .country-picker-button, .ck *) {
   @apply min-h-11 rounded-lg border border-blue-800 bg-white px-4 py-2 text-blue-800
     dark:border-sky-400 dark:bg-slate-900 dark:text-sky-300;
 }

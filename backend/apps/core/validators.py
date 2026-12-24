@@ -17,9 +17,16 @@ def normalize_mobile(value):
         raise ValidationError(_('Invalid mobile number.'))
     number = ''.join(str(unicodedata.decimal(c, c)) for c in value.strip() if c not in ' -')
     number = re.sub(r'^(?:\+98|0098|98)(?=9[0-9]{9}$)', '0', number)
-    if not re.fullmatch(r'09[0-9]{9}', number):
-        raise ValidationError(_('Enter an Iranian mobile number.'))
+    if re.fullmatch(r'09[0-9]{9}', number):
+        return number
+    if number.startswith('00'):
+        number = '+' + number[2:]
+    elif not number.startswith('+') and not number.startswith('0'):
+        number = '+' + number
+    if not re.fullmatch(r'\+[1-9][0-9]{7,14}', number):
+        raise ValidationError(_('Enter a valid international phone number.'))
     return number
+
 
 
 def validate_image_size(uploaded_file) -> None:

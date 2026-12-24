@@ -57,7 +57,7 @@ def handle(request, action):
     try:
         mobile = normalize_mobile(serializer.validated_data['mobile'])
     except ValidationError:
-        return Response({'detail': 'شماره موبایل ایران را درست وارد کنید.'}, status=400)
+        return Response({'detail': 'شماره موبایل و پیش‌شماره کشور را درست وارد کنید.'}, status=400)
     if not (telegram.allowed(action + ':ip', request.META.get('REMOTE_ADDR', ''), 100)
             and telegram.allowed(action + ':mobile', mobile, {'link': 5, 'code': 3, 'verify': 20}[action])):
         return Response({'detail': 'درخواست بیش از حد مجاز است. چند دقیقه دیگر تلاش کنید.'}, status=429)

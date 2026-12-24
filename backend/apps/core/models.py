@@ -34,14 +34,14 @@ class CustomUserManager(BaseUserManager):
 class CustomUser(AbstractUser):
     username = None
     email = None
-    mobile = models.CharField(max_length=11, unique=True, validators=[RegexValidator(r'\A09[0-9]{9}\Z')])
+    mobile = models.CharField(max_length=16, unique=True, validators=[RegexValidator(r'\A(?:09[0-9]{9}|\+[1-9][0-9]{7,14})\Z')])
     telegram_chat_id = models.PositiveBigIntegerField(unique=True, null=True, blank=True)
     USERNAME_FIELD = 'mobile'
     REQUIRED_FIELDS: ClassVar = []
     objects = CustomUserManager()
 
     class Meta:
-        constraints: ClassVar = [models.CheckConstraint(condition=models.Q(mobile__regex=r'^09[0-9]{9}$'), name='valid_iran_mobile')]
+        constraints: ClassVar = [models.CheckConstraint(condition=models.Q(mobile__regex=r'^(09[0-9]{9}|\+[1-9][0-9]{7,14})$'), name='valid_international_mobile')]
 
     @property
     def account_name(self):
@@ -72,7 +72,7 @@ class Profile(models.Model):
 
 
 class TelegramLink(models.Model):
-    mobile = models.CharField(max_length=11)
+    mobile = models.CharField(max_length=16)
     token = models.CharField(max_length=64, unique=True)  # SHA-256 digest of the deep link token
     expires_at = models.DateTimeField(db_index=True)
     telegram_chat_id = models.PositiveBigIntegerField(null=True, db_index=True)

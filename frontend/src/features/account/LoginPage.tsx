@@ -5,6 +5,7 @@ import { useState, type FormEvent } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { accountApi } from '../../shared/api/account-api';
 import { AuthCard, AuthField, AuthNotice, AuthSubmit } from './AuthCard';
+import { CountryCodePicker } from './CountryCodePicker';
 
 export function safeLoginDestination(next: string | null, origin: string): string {
   const fallback = '/';
@@ -49,6 +50,9 @@ function ConnectionGuide({ link }: { link: string }) {
 
 export function LoginPage({ onAuthenticated = destination => window.location.assign(destination) }: { onAuthenticated?: (destination: string) => void }) {
   const [mobile, setMobile] = useState('');
+  const [countryCode, setCountryCode] = useState('+98');
+  const internationalMobile = mobile.trim().startsWith('+') || mobile.trim().startsWith('00')
+    ? mobile : countryCode === '+98' && mobile.startsWith('0') ? mobile : countryCode + mobile;
   const [link, setLink] = useState('');
   const [sent, setSent] = useState(false);
   const [code, setCode] = useState('');
@@ -58,7 +62,7 @@ export function LoginPage({ onAuthenticated = destination => window.location.ass
       const action = typeof step === 'object' ? 'verify' : step;
       return accountApi.post(
         '/api/v1/auth/telegram/' + (action === 'link' ? '' : action + '/'),
-        typeof step === 'object' ? { mobile, code: step.code } : { mobile },
+        typeof step === 'object' ? { mobile: internationalMobile, code: step.code } : { mobile: internationalMobile },
       );
     },
     onSuccess: ({ data }, step) => {
@@ -88,10 +92,15 @@ export function LoginPage({ onAuthenticated = destination => window.location.ass
   }
   const error = (request.error as { response?: { data?: { detail?: string } } } | null)?.response?.data?.detail;
   return <div dir="rtl"><AuthCard icon={LogIn} title="ورود با تلگرام"
-    description={sent ? 'کد شش‌رقمی را وارد کنید. کد تا دو دقیقه معتبر است.' : 'برای ورود یا ساخت حساب، از شماره موبایل ایرانِ متصل به تلگرام استفاده کنید.'}>
+    description={sent ? 'کد شش‌رقمی را وارد کنید. کد تا دو دقیقه معتبر است.' : 'برای ورود یا ساخت حساب، از شماره موبایل متصل به تلگرام استفاده کنید.'}>
     <form onSubmit={submit} className="space-y-4">
-      <AuthField label="شماره موبایل" name="mobile" type="tel" dir="ltr" autoComplete="tel" placeholder="09123456789"
+      <div className="relative grid grid-cols-[minmax(0,1fr)_max-content] items-start gap-2">
+      <AuthField label="شماره موبایل" name="mobile" type="tel" dir="ltr" autoComplete="tel" placeholder={countryCode === '+98' ? '9123456789' : 'شماره موبایل'}
         required maxLength={40} readOnly={sent || request.isPending} value={mobile} onChange={event => reset(event.target.value)} />
+      <CountryCodePicker value={countryCode} disabled={sent || request.isPending}
+        onChange={value => { setCountryCode(value); reset(mobile); }} />
+      </div>
+      <p className="text-sm text-slate-600 dark:text-slate-300">کشور خود را انتخاب کنید و شماره را وارد کنید. شمارهٔ ایران را می‌توانید با صفر یا بدون صفر بنویسید.</p>
       {link && !sent && <ConnectionGuide link={link} />}
       {sent && <AuthField label="کد ورود" name="code" dir="ltr" inputMode="numeric" autoComplete="one-time-code"
         autoFocus required readOnly={request.isPending} maxLength={CODE_LENGTH} value={code} onChange={event => changeCode(event.target.value)} />}

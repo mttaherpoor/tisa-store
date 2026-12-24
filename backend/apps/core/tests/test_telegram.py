@@ -54,6 +54,17 @@ class TelegramTests(TestCase):
             with self.assertRaises(ValidationError):
                 normalize_mobile(value)
 
+    def test_international_number_binding(self):
+        self.mobile = '+447911123456'
+        self.assertEqual(normalize_mobile('00447911123456'), self.mobile)
+        self.assertEqual(normalize_mobile('447911123456'), self.mobile)
+        token = self.post().json()['link'].split('start=')[1]
+        self.hook(text='/start ' + token)
+        self.hook(contact={'user_id': 123, 'phone_number': '447911123456'})
+        self.assertEqual(CustomUser.objects.get(mobile=self.mobile).telegram_chat_id, 123)
+        code = self.issue()
+        self.assertEqual(self.post('verify/', code=code).status_code, 204)
+
     def test_no_password_or_old_routes(self):
         user = CustomUser.objects.create_superuser(self.mobile)
         self.assertTrue(user.is_staff and user.is_superuser)

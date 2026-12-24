@@ -57,3 +57,24 @@ it('shows how to activate an unlinked Telegram account', async () => {
   fireEvent.click(screen.getByText('ارسال کد ورود در تلگرام'));
   expect(await screen.findByRole('alert')).toHaveTextContent('ابتدا شماره موبایل را به ربات تلگرام متصل کنید.');
 });
+
+it('submits the country code with a foreign number', async () => {
+  post.mockResolvedValue({ data: { link: 'https://t.me/test_bot?start=test' } });
+  mount();
+  fireEvent.change(screen.getByLabelText('کد کشور'), { target: { value: '+44' } });
+  fireEvent.change(screen.getByLabelText('شماره موبایل'), { target: { value: '7911123456' } });
+  fireEvent.click(screen.getByText('اتصال شماره به ربات تلگرام'));
+  await waitFor(() => expect(post).toHaveBeenCalledWith('/api/v1/auth/telegram/', { mobile: '+447911123456' }));
+});
+
+it('finds and selects a country by name or calling code', async () => {
+  post.mockResolvedValue({ data: { link: 'https://t.me/test_bot?start=test' } });
+  mount();
+  fireEvent.click(screen.getByRole('button', { name: 'انتخاب کشور' }));
+  fireEvent.change(screen.getByLabelText('جستجوی کشور'), { target: { value: 'ترکیه' } });
+  fireEvent.click(screen.getByRole('button', { name: /ترکیه/ }));
+  expect(screen.getByLabelText('کد کشور')).toHaveValue('+90');
+  fireEvent.change(screen.getByLabelText('شماره موبایل'), { target: { value: '5321234567' } });
+  fireEvent.click(screen.getByText('اتصال شماره به ربات تلگرام'));
+  await waitFor(() => expect(post).toHaveBeenCalledWith('/api/v1/auth/telegram/', { mobile: '+905321234567' }));
+});

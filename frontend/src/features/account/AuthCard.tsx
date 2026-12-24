@@ -5,14 +5,14 @@ export function AuthCard({ title, description, icon: Icon, children, footer }: {
   title: string; description?: string; icon: LucideIcon; children: ReactNode; footer?: ReactNode;
 }) {
   return <section className="bg-linear-to-b from-slate-100 to-blue-50 px-4 py-8 sm:py-14 dark:from-slate-950 dark:to-slate-900">
-    <div className="mx-auto max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
+    <div className="mx-auto max-w-md rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
       <div className="p-6 sm:p-8">
         <div className="mb-4! grid size-12 place-items-center rounded-2xl bg-blue-50 text-blue-800 dark:bg-slate-800 dark:text-sky-300"><Icon size={24} aria-hidden="true" /></div>
         <h1 className="mb-2 text-3xl! leading-tight font-bold! text-slate-950 dark:text-slate-50">{title}</h1>
         {description && <p className="mb-0 text-sm leading-6 text-slate-600 dark:text-slate-300">{description}</p>}
         <div className="mt-6">{children}</div>
       </div>
-      {footer && <div className="border-t border-slate-200 bg-slate-50 px-6 py-4 text-center text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-950/40 dark:text-slate-300">{footer}</div>}
+      {footer && <div className="rounded-b-3xl border-t border-slate-200 bg-slate-50 px-6 py-4 text-center text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-950/40 dark:text-slate-300">{footer}</div>}
     </div>
   </section>;
 }
