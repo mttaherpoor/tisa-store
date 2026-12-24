@@ -28,7 +28,7 @@ pnpm build
 pnpm test
 ```
 
-Vite writes the build and manifest to `frontend/dist/`. For a local Python server, build the frontend before starting Django and open the server root (`/`). For Docker development, use `docker compose -f docker-compose-dev.yml up --build` with the development environment configured. Open `http://localhost:3000/` for the storefront. Nginx serves the frontend build and forwards API requests on that origin to Django.
+Vite writes the build and manifest to `frontend/dist/`. For a local Python server, build the frontend before starting Django and open the server root (`/`). For Docker development, use `docker compose -f docker-compose-dev.yml up --build` with the development environment configured. Open `http://localhost:3000/` for the storefront. Caddy serves the frontend build and forwards API requests on that origin to Django.
 
 The backend and frontend images are built separately. In Docker, Django renders the compatibility document from the read-only template mount and uses the frontend service's stable asset entries. JSON APIs remain under `/api/v1/`, while the storefront uses routes such as `/courses/` and `/blog/`.
 

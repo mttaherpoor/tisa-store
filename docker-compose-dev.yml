@@ -11,12 +11,14 @@ services:
     command: >
       sh -c "
         python manage.py migrate &&
+        python manage.py collectstatic --noinput &&
         python manage.py runserver 0.0.0.0:8000
       "
 
     volumes:
       - ./backend:/app
       - ./frontend/templates:/frontend/templates:ro
+      - static:/app/staticfiles
 
     ports:
       - "127.0.0.1:8080:8000"
@@ -67,15 +69,27 @@ services:
       - contact_mail_url
       - zarinpal_merchant_id
 
-  frontend:
+  frontend-assets:
     build:
       context: ./frontend
-    environment:
-      STOREFRONT_SITE_URL: ${DJANGO_SITE_URL:-http://localhost:3000}
+      args:
+        STOREFRONT_SITE_URL: ${DJANGO_SITE_URL:-http://localhost:3000}
+    volumes:
+      - frontend_assets:/output
+
+  caddy:
+    image: caddy:2.10.2-alpine
     ports:
       - "127.0.0.1:3000:80"
+    volumes:
+      - ./deploy/staging/Caddyfile:/etc/caddy/Caddyfile:ro
+      - frontend_assets:/srv/frontend:ro
+      - static:/srv/static:ro
     depends_on:
-      - backend
+      backend:
+        condition: service_started
+      frontend-assets:
+        condition: service_completed_successfully
 
   db:
     image: postgres:17
@@ -93,6 +107,8 @@ services:
 
 volumes:
   postgres_data:
+  frontend_assets:
+  static:
 
 secrets:
   django_secret_key:

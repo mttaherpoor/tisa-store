@@ -1,0 +1,19 @@
+:80 {
+	@home path /
+	handle @home {
+		root * /srv/frontend/homepages
+		rewrite * /fa.html
+		file_server
+	}
+	handle /static/home/* {
+		root * /srv/frontend
+		file_server
+	}
+	handle_path /static/* {
+		root * /srv/static
+		file_server
+	}
+	handle {
+		reverse_proxy backend:8000
+	}
+}

@@ -4,7 +4,7 @@
 
 TisaVista is a Persian-language storefront for GIS and spatial analysis courses. Learners can follow learning paths, read articles, buy courses through Zarinpal and access purchased files from their account. The storefront also supports wishlists, order history and support tickets.
 
-The React frontend and Django REST API share one origin. Django manages sessions and permissions. In production, Nginx serves the frontend build and routes API traffic to Django. PostgreSQL stores application data, and private course files are accessed through time-limited download links.
+The React frontend and Django REST API share one origin. Django manages sessions and permissions. In production, Caddy serves the frontend build and routes API traffic to Django. PostgreSQL stores application data, and private course files are accessed through time-limited download links.
 
 ## Try it locally
 
@@ -77,4 +77,4 @@ The command calls Telegram’s `setWebhook` and verifies the registered URL with
 | [backend/config](backend/config/) | Settings, routing, storage and secret handling |
 | [frontend/src](frontend/src/) | React pages, shared components, translations and API client |
 | [frontend/e2e](frontend/e2e/) | Playwright scenarios and isolated server |
-| [deploy](deploy/) | Nginx configuration, staging and release procedures |
+| [deploy](deploy/) | Caddy configuration, staging and release procedures |

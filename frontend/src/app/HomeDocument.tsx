@@ -3,7 +3,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderToString } from 'react-dom/server';
 import { HomePage } from '../features/pages/HomePage';
 
-const origin = 'https://storefront-origin.invalid';
 const themeBootstrap = `(() => {
   let preference;
   try { preference = localStorage.getItem('tisa-theme'); } catch {}
@@ -14,7 +13,7 @@ const themeBootstrap = `(() => {
 
 type Assets = { file: string; css?: string[] };
 
-export function renderHomeDocument(locale: 'en' | 'fa', assets: Assets) {
+export function renderHomeDocument(locale: 'en' | 'fa', assets: Assets, origin = 'https://storefront-origin.invalid') {
   const fa = locale === 'fa';
   const title = translate('TisaVista | Spatial Intelligence for Planning & Decision Support', locale);
   const description = translate('Learn GIS, Python, spatial analysis and urban planning through practical projects.', locale);

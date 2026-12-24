@@ -74,34 +74,6 @@ services:
       tisa_network:
       tisa_web:
 
-  frontend:
-    build:
-      context: ./frontend
-    image: ${TISA_FRONTEND_IMAGE:-tisa-frontend:local}
-    environment:
-      STOREFRONT_SITE_URL: ${DJANGO_SITE_URL:-https://tisavista.ir}
-    depends_on:
-      backend:
-        condition: service_healthy
-    networks:
-      - tisa_web
-
-  edge:
-    image: nginx:1.28-alpine
-    ports:
-      - "127.0.0.1:${TISA_HTTP_PORT:-8088}:80"
-    volumes:
-      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
-      - tisa_static:/srv/static:ro
-      - tisa_media:/srv/media:ro
-    depends_on:
-      backend:
-        condition: service_healthy
-      frontend:
-        condition: service_started
-    networks:
-      - tisa_web
-
   db:
     image: postgres:17
     container_name: tisa-db

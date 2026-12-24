@@ -8,15 +8,12 @@ twice). Use only letters, digits, dash, underscore and dot. Keep the old
 credentials exclusively on the migration host. Legacy variable fallbacks are
 temporary. Set an explicit endpoint when using an existing MinIO installation.
 
-    docker compose -f docker-compose.yml -f compose.seaweed.yml up -d seaweedfs
-    docker compose -f docker-compose.yml -f compose.seaweed.yml ps
+For production use all three Compose files and the files host in
+the [Caddy deployment guide](caddy-deployment.md). Preserve Host, path and
+query exactly. Keep storage ports internal and signed URLs out of access logs.
 
-For development substitute docker-compose-dev.yml and set the public URL to
-http://127.0.0.1:8333. Production requires DNS and a TLS certificate. Install
-files.nginx.conf on the host after replacing files.example.com and certificate
-paths. Test with nginx -t before reload. Preserve Host, path and query exactly.
-Only the S3 API binds on loopback. Keep management ports private. Disable
-query logging on upstream proxies too. Treat signed URLs as credentials.
+For a local S3 test, run the SeaweedFS overlay without the Caddy overlay
+and point the public URL to `http://127.0.0.1:8333`.
 
 ## Cutover and rollback
 
@@ -38,13 +35,13 @@ query logging on upstream proxies too. Treat signed URLs as credentials.
    Stop on mismatches. Investigate conflicting keys before retrying.
 4. Pause uploads, deletions and workers. Rerun and require exact inventory,
    sizes, metadata and SHA-256. Keep the destination exclusive throughout.
-   Change S3_* to the verified destination. Run both Compose files with
+   Change S3_* to the verified destination. Run the production Compose files with
    `up -d backend` and no orphan removal. Test a paid download, anonymous
    denial and an upload before resuming writes. Monitor storage space and 403/5xx.
 5. Keep the old container and volume until acceptance. Never use down -v.
    To roll back, freeze writes, back up both ends, swap source and target,
    rerun inventory and copy, reconcile deletions and changed keys manually,
-   then restore the old environment and start the backend with the base file.
+   then restore the old environment and start the saved previous release.
 
 For another S3 provider omit the SeaweedFS overlay and set all S3_* values.
 Use a private bucket and a scoped read/list/write/delete identity. Keep the
