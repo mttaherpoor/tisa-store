@@ -1,5 +1,19 @@
 set -eu
 umask 077
+
+S3_ACCESS_KEY_FILE="${S3_ACCESS_KEY_FILE:-/run/secrets/s3_access_key}"
+S3_SECRET_KEY_FILE="${S3_SECRET_KEY_FILE:-/run/secrets/s3_secret_key}"
+
+for file in "$S3_ACCESS_KEY_FILE" "$S3_SECRET_KEY_FILE"; do
+  if [ ! -r "$file" ] || [ ! -s "$file" ]; then
+    echo "S3 secret file missing or empty" >&2
+    exit 1
+  fi
+done
+
+S3_ACCESS_KEY="$(cat "$S3_ACCESS_KEY_FILE")"
+S3_SECRET_KEY="$(cat "$S3_SECRET_KEY_FILE")"
+
 for value in "$S3_ACCESS_KEY" "$S3_SECRET_KEY" "$S3_BUCKET_NAME"; do
     case "$value" in ''|*[!a-zA-Z0-9._-]*) echo "Use URL-safe storage credentials and bucket name" >&2; exit 1;; esac
 done

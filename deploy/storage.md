@@ -2,11 +2,16 @@
 
 The base Compose files accept an external S3 service. For bundled single-node
 SeaweedFS always add the second Compose file, including during upgrades.
-Copy the storage entries from `.env.example` into the deployment environment.
-Generate separate random access and secret values (e.g. `openssl rand -hex 32`
-twice). Use only letters, digits, dash, underscore and dot. Keep the old
-credentials exclusively on the migration host. Legacy variable fallbacks are
-temporary. Set an explicit endpoint when using an existing MinIO installation.
+For bundled SeaweedFS, store credentials in
+`secrets/s3_access_key.txt` and `secrets/s3_secret_key.txt`.
+Use the corresponding `.txt.example` files as templates, never as real
+credentials. Generate separate cryptographically random values and keep
+the real files outside Git. Docker Compose mounts them at
+`/run/secrets/s3_access_key` and `/run/secrets/s3_secret_key`.
+Do not put production S3 credentials in `.env`.
+Keep source credentials exclusively on the migration host.
+For an external S3 provider, review the provider-specific credential
+configuration separately.
 
 For production use all three Compose files and the files host in
 the [Caddy deployment guide](caddy-deployment.md). Preserve Host, path and
