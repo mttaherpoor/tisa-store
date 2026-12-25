@@ -35,7 +35,8 @@ FROM python-base AS production
 
 ENV DJANGO_SETTINGS_MODULE=config.setting.production
 
-RUN groupadd --system app && useradd --system --gid app app
+RUN groupadd --system app \
+    && useradd --system --gid app --home-dir /home/app --create-home app
 
 COPY --from=builder --chown=app:app /opt/venv /opt/venv
 COPY --from=builder --chown=app:app /app /app
