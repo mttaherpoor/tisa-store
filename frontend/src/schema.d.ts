@@ -773,6 +773,15 @@ export interface components {
             /** نشانی دکمه دوم */
             secondary_button_url?: string;
         };
+        InstructorPublic: {
+            readonly id: number;
+            /** نام نمایشی */
+            readonly display_name: string;
+            /** زندگی‌نامه */
+            readonly biography: string;
+            /** Format: uri */
+            readonly avatar: string | null;
+        };
         LinkResponse: {
             /** Format: uri */
             link: string;
@@ -1098,6 +1107,7 @@ export interface components {
              */
             image?: string;
             readonly category: components["schemas"]["ProductCategory"];
+            readonly instructor: components["schemas"]["InstructorPublic"] | null;
         };
         ProductCategory: {
             readonly id: number;

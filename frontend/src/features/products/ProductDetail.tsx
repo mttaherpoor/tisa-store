@@ -9,7 +9,7 @@ import { ProductActions } from './ProductActions';
 import { ProductComments } from './ProductComments';
 
 type Product = components['schemas']['Product'];
-const messages = { loading: 'Loading course…', retry: 'Try again', course: 'Online course', about: 'About this course', academy: 'Academy', price: 'Course price', details: 'Course details', explore: 'Explore courses' };
+const messages = { loading: 'Loading course…', retry: 'Try again', course: 'Online course', about: 'About this course', academy: 'Academy', price: 'Course price', details: 'Course details', explore: 'Explore courses', instructor: 'Instructor' };
 
 export function ProductDetail({ slug, authenticated, canReview }: { slug: string; authenticated: boolean; canReview?: boolean }) {
   const language = (document.documentElement.lang || 'fa').startsWith('fa') ? 'fa' : 'en';
@@ -46,6 +46,15 @@ export function ProductDetail({ slug, authenticated, canReview }: { slug: string
             {/* The product API sanitizes rich text before returning it. */}
             <div className="product-description leading-8 text-slate-700 dark:text-slate-300" dangerouslySetInnerHTML={{ __html: item.description }} />
           </section>
+          {item.instructor && <section aria-labelledby="course-instructor" className="card-surface mt-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-700 dark:bg-slate-900">
+            <h2 id="course-instructor" className="mb-5 text-2xl font-bold">{t.instructor}</h2>
+            <div className="flex items-start gap-4">
+              {item.instructor.avatar && <img src={item.instructor.avatar} alt="" width={72} height={72} loading="lazy" className="size-[72px] shrink-0 rounded-full object-cover" />}
+              <div className="min-w-0"><h3 className="mb-2 break-words text-lg font-bold"><bdi>{item.instructor.display_name}</bdi></h3>
+                {item.instructor.biography && <p className="mb-0 whitespace-pre-line break-words leading-8 text-slate-700 dark:text-slate-300">{item.instructor.biography}</p>}
+              </div>
+            </div>
+          </section>}
         </div>
         <aside className="card-surface rounded-3xl border border-slate-200 bg-white p-6 shadow-lg shadow-slate-200/50 lg:sticky lg:top-6 dark:border-slate-700 dark:bg-slate-900 dark:shadow-none">
           <p className="mb-2 text-sm font-medium text-slate-500 dark:text-slate-400">{t.price}</p>

@@ -5,7 +5,7 @@ from typing import ClassVar
 from jalali_date.admin import ModelAdminJalaliMixin
 
 from .forms import ProductForm
-from .models import Category, Comment, Product, Video, VideoFile
+from .models import Category, Comment, Instructor, Product, Video, VideoFile
 
 
 class CommentsInline(admin.TabularInline):
@@ -22,8 +22,10 @@ class CommentsInline(admin.TabularInline):
 @admin.register(Product)
 class ProductAdmin(ModelAdminJalaliMixin, admin.ModelAdmin):
     form = ProductForm
+    list_select_related = ('instructor',)
     list_display: ClassVar = [
         "title",
+        "instructor",
         "price",
         "discount_percent",
         "final_price",
@@ -36,6 +38,16 @@ class ProductAdmin(ModelAdminJalaliMixin, admin.ModelAdmin):
     ]
     prepopulated_fields: ClassVar = {"slug": ("title",)}
     # readonly_fields = ("slug",)
+
+
+@admin.register(Instructor)
+class InstructorAdmin(admin.ModelAdmin):
+    list_display = ('display_name', 'user', 'is_active', 'created_at')
+    list_select_related = ('user',)
+    search_fields = ('display_name', 'user__mobile', 'user__first_name', 'user__last_name')
+    list_filter = ('is_active',)
+    raw_id_fields = ('user',)
+    readonly_fields = ('created_at', 'updated_at')
 
 
 @admin.register(Comment)

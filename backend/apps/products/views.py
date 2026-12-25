@@ -21,7 +21,9 @@ from .serializers import ProductCategorySerializer, ProductCommentSerializer, Pr
 class ProductViewSet(CommentActionMixin, PublicViewSet):
     comment_serializer_class = ProductCommentSerializer
     comment_parent_field = "product"
-    queryset = Product.objects.filter(active=True).select_related("category").order_by("-datetime_created", "-pk")
+    queryset = (
+        Product.objects.filter(active=True).select_related("category", "instructor").order_by("-datetime_created", "-pk")
+    )
     serializer_class = ProductSerializer
     lookup_field = "slug"
     search_fields: ClassVar = ["title", "description"]
@@ -66,7 +68,11 @@ class WishlistViewSet(mixins.ListModelMixin, mixins.CreateModelMixin,
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):
             return Wishlist.objects.none()
-        return Wishlist.objects.filter(user=self.request.user, product__active=True).select_related('product__category').order_by('-datetime_created', '-pk')
+        return (
+            Wishlist.objects.filter(user=self.request.user, product__active=True)
+            .select_related('product__category', 'product__instructor')
+            .order_by('-datetime_created', '-pk')
+        )
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)

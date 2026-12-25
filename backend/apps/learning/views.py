@@ -15,7 +15,9 @@ from .serializers import PathSerializer
 
 class PathViewSet(PublicViewSet):
     queryset = LearningPath.objects.filter(is_active=True).order_by("order", "title").prefetch_related(
-        Prefetch("steps", queryset=LearningStep.objects.select_related("course__category").order_by("order", "pk"))
+        Prefetch(
+            "steps", queryset=LearningStep.objects.select_related("course__category", "course__instructor").order_by("order", "pk")
+        )
     )
     serializer_class = PathSerializer
     lookup_field = "slug"

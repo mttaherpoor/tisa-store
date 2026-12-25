@@ -34,3 +34,23 @@ it('shows the original price struck through and shows a zero price for a full di
   expect(screen.getByText('۰ تومان')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'افزودن به سبد' })).toBeInTheDocument();
 });
+
+
+it('renders public instructor details as text with an accessible image', async () => {
+  get.mockResolvedValue({ data: { id: 7, slug: 'gis', title: 'GIS', price: 500, description: '',
+    instructor: { id: 1, display_name: 'مدرس نمونه', biography: '<script>text</script>', avatar: '/media/instructors/avatars/example.webp' } } });
+  allPages.mockResolvedValue([]);
+  mount();
+  expect(await screen.findByRole('heading', { name: 'مدرس نمونه' })).toBeInTheDocument();
+  expect(screen.getByText('<script>text</script>')).toBeInTheDocument();
+  expect(document.querySelector('script')).toBeNull();
+  expect(document.querySelector('img[src="/media/instructors/avatars/example.webp"]')).toHaveAttribute('alt', '');
+});
+
+it('omits the instructor section when none is assigned', async () => {
+  get.mockResolvedValue({ data: { id: 7, slug: 'gis', title: 'GIS', price: 500, description: '', instructor: null } });
+  allPages.mockResolvedValue([]);
+  mount();
+  expect(await screen.findByRole('heading', { name: 'GIS', level: 1 })).toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: 'مدرس', level: 2 })).not.toBeInTheDocument();
+});

@@ -1528,6 +1528,30 @@ components:
       - desktop_image
       - mobile_image
       - title
+    InstructorPublic:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        display_name:
+          type: string
+          readOnly: true
+          title: نام نمایشی
+        biography:
+          type: string
+          readOnly: true
+          title: زندگی‌نامه
+        avatar:
+          type: string
+          format: uri
+          readOnly: true
+          nullable: true
+      required:
+      - avatar
+      - biography
+      - display_name
+      - id
     LinkResponse:
       type: object
       properties:
@@ -2180,10 +2204,16 @@ components:
           allOf:
           - $ref: '#/components/schemas/ProductCategory'
           readOnly: true
+        instructor:
+          allOf:
+          - $ref: '#/components/schemas/InstructorPublic'
+          readOnly: true
+          nullable: true
       required:
       - category
       - description
       - id
+      - instructor
       - original_price
       - price
       - slug

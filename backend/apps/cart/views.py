@@ -40,7 +40,7 @@ class CartViewSet(viewsets.GenericViewSet):
         get_token(request)
         cart = Cart(request)
         cart.normalize_quantities()
-        products = Product.objects.filter(pk__in=cart.cart.keys(), active=True).select_related('category')
+        products = Product.objects.filter(pk__in=cart.cart.keys(), active=True).select_related('category', 'instructor')
         items = [{'product': p, 'quantity': cart.cart[str(p.pk)]['quantity'],
                   'total_price': p.final_price * cart.cart[str(p.pk)]['quantity']} for p in products]
         return Response(CartSerializer({'items': items, 'count': sum(i['quantity'] for i in items),

@@ -2,7 +2,7 @@ from rest_framework import serializers
 
 from config.services.content import clean_rich_text
 
-from .models import Category as ProductCategory, Comment, Product, Wishlist
+from .models import Category as ProductCategory, Comment, Instructor, Product, Wishlist
 
 
 class ProductCategorySerializer(serializers.ModelSerializer):
@@ -10,14 +10,28 @@ class ProductCategorySerializer(serializers.ModelSerializer):
         model = ProductCategory
         fields = ("id", "title", "description")
 
+
+class InstructorPublicSerializer(serializers.ModelSerializer):
+    avatar = serializers.ImageField(read_only=True, allow_null=True)
+
+    class Meta:
+        model = Instructor
+        fields = ('id', 'display_name', 'biography', 'avatar')
+        read_only_fields = fields
+
+
 class ProductSerializer(serializers.ModelSerializer):
     original_price = serializers.IntegerField(source="price", read_only=True)
     price = serializers.IntegerField(source="final_price", read_only=True)
     category = ProductCategorySerializer(read_only=True)
+    instructor = InstructorPublicSerializer(source="public_instructor", read_only=True, allow_null=True)
 
     class Meta:
         model = Product
-        fields = ("id", "slug", "title", "short_description", "description", "original_price", "discount_percent", "price", "image", "category")
+        fields = (
+            "id", "slug", "title", "short_description", "description", "original_price",
+            "discount_percent", "price", "image", "category", "instructor",
+        )
 
 
     def to_representation(self, instance):
@@ -29,7 +43,9 @@ class ProductSerializer(serializers.ModelSerializer):
 class WishlistSerializer(serializers.ModelSerializer):
     product = ProductSerializer(read_only=True)
     product_id = serializers.PrimaryKeyRelatedField(
-        queryset=Product.objects.filter(active=True), source='product', write_only=True
+        queryset=Product.objects.filter(active=True).select_related('category', 'instructor'),
+        source='product',
+        write_only=True,
     )
 
     class Meta:

@@ -1,5 +1,4 @@
 from django.conf import settings
-from config.services.storage import video_storage
 from django.contrib.auth import get_user_model
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
@@ -12,8 +11,10 @@ from typing import ClassVar
 
 from django_ckeditor_5.fields import CKEditor5Field
 
+from apps.core.fields import ProfileImageField
 from config.services.content import clean_rich_text
 from config.services.images import ImageData
+from config.services.storage import video_storage
 
 
 class Category(models.Model):
@@ -27,9 +28,32 @@ class Category(models.Model):
         return self.title
 
 
+class Instructor(models.Model):
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='instructor_profile', verbose_name='کاربر'
+    )
+    display_name = models.CharField('نام نمایشی', max_length=255)
+    biography = models.TextField('زندگی‌نامه', blank=True)
+    avatar = ProfileImageField('تصویر مدرس', upload_to='instructors/avatars/', blank=True)
+    is_active = models.BooleanField('فعال', default=True)
+    created_at = models.DateTimeField('زمان ایجاد', auto_now_add=True)
+    updated_at = models.DateTimeField('زمان ویرایش', auto_now=True)
+
+    class Meta:
+        verbose_name = 'مدرس'
+        verbose_name_plural = 'مدرسان'
+        ordering: ClassVar = ['display_name', 'pk']
+
+    def __str__(self):
+        return self.display_name
+
+
 class Product(models.Model):
     title = models.CharField(max_length=255)
     category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name="products")
+    instructor = models.ForeignKey(
+        Instructor, on_delete=models.PROTECT, null=True, blank=True, related_name="products", verbose_name="مدرس"
+    )
     slug = models.SlugField(unique=True)
     description = CKEditor5Field(_("Product description"), config_name="extends")
     short_description = models.TextField(blank=True)
@@ -46,6 +70,11 @@ class Product(models.Model):
         constraints: ClassVar = [
             models.CheckConstraint(condition=models.Q(discount_percent__lte=100), name="product_discount_at_most_100"),
         ]
+
+    @property
+    def public_instructor(self):
+        instructor = self.instructor if self.instructor_id else None
+        return instructor if instructor and instructor.is_active else None
 
     @property
     def final_price(self):
