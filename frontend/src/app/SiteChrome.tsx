@@ -139,7 +139,7 @@ export function SiteHeader({ host, context = host.dataset }: { host: HTMLElement
   </>;
 }
 
-export function SiteFooter() {
+export function SiteFooter({ isHome = false }: { isHome?: boolean }) {
   const { data: settings } = useSiteSettings();
   const social = settings?.social_links.length ? settings.social_links : [
     { label: 'Telegram', url: 'https://t.me/tisavista' },
@@ -173,6 +173,7 @@ export function SiteFooter() {
         {settings?.support_telegram && <p><a href={settings.support_telegram}>Telegram</a></p>}
         {settings?.contact_address && <p>{settings.contact_address}</p>}
         {settings?.working_hours && <p>{settings.working_hours}</p>}
+        {isHome && <div dangerouslySetInnerHTML={{ __html: "<a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=681033&Code=WNPcQ2KHHxeHUvKiav9DoB7wbK8QjUaW' aria-label='اعتبارسنجی نماد اعتماد الکترونیکی تیسا ویستا'><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=681033&Code=WNPcQ2KHHxeHUvKiav9DoB7wbK8QjUaW' alt='' style='cursor:pointer' code='WNPcQ2KHHxeHUvKiav9DoB7wbK8QjUaW' loading='lazy'></a>" }} />}
         <small>{settings?.copyright_text || `© ${new Date().getFullYear()} TisaVista`}</small>
       </div>
     </footer>

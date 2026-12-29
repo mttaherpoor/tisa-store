@@ -22,7 +22,7 @@ if (header) createRoot(header).render(<QueryClientProvider client={client}>
   {notices ? <HomeChrome host={header} /> : <SiteHeader host={header} />}
 </QueryClientProvider>);
 const footer = document.getElementById('site-footer');
-if (footer) createRoot(footer).render(<QueryClientProvider client={client}><SiteFooter /></QueryClientProvider>);
+if (footer) createRoot(footer).render(<QueryClientProvider client={client}><SiteFooter isHome={page?.dataset.page === 'home'} /></QueryClientProvider>);
 
 const messages = document.getElementById('server-messages');
 messages?.querySelectorAll<HTMLElement>('[data-tag]').forEach(node => {
